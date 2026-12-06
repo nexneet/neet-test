@@ -626,7 +626,7 @@
                             <input id="admin-is-sample" type="checkbox">
                             <span>Mark this as a sample test eligible for cleanup</span>
                         </label>
-                        <p class="help-text" style="margin:8px 0 0 24px;">Sample tests are hidden from students. Only the owner can mark or delete them.</p>
+                        <p class="help-text" style="margin:8px 0 0 24px;">Sample tests remain visible to students and are labeled Sample. Only the owner can mark or delete them.</p>
                     </div>
                     <div class="field-group">
                         <label for="admin-json-file">JSON files</label>
@@ -645,7 +645,7 @@
 
                 <section class="panel" style="margin-top:18px;" aria-labelledby="image-upload-heading">
                     <h2 id="image-upload-heading">Sequential Image Uploader</h2>
-                    <p class="panel-intro">Select a folder or image files. Uploads run one at a time and keep their subject subfolder paths.</p>
+                    <p class="panel-intro">Select a folder or image files. Uploads run one at a time, keep their subject subfolder paths, and save versioned image URLs to the test automatically.</p>
                     <div class="field-group">
                         <label for="admin-image-files">Image folder or files</label>
                         <input id="admin-image-files" type="file" webkitdirectory directory multiple accept="image/*">
@@ -1141,7 +1141,7 @@
                         document.getElementById('admin-is-sample').checked = isSample;
                     }
                     this.setStatus(isSample
-                        ? `${testId} is marked as a sample and hidden from students.`
+                        ? `${testId} is marked as a sample and will be labeled for students.`
                         : `${testId} is no longer marked as a sample.`, 'success');
                     await this.loadExistingTests();
                     await this.loadSampleTests();
@@ -1487,12 +1487,25 @@
                 const failures = [];
                 let uploadedCount = 0;
                 try {
+                    const testSnapshot = await getDoc(doc(db, 'tests', testId));
+                    const savedImageUrls = testSnapshot.exists() ? testSnapshot.data().imageUrls : null;
+                    const imageUrls = savedImageUrls && typeof savedImageUrls === 'object' && !Array.isArray(savedImageUrls)
+                        ? { ...savedImageUrls }
+                        : {};
                     for (let index = 0; index < files.length; index++) {
                         const file = files[index];
                         this.updateImageProgress(index, files.length);
                         try {
                             const publicId = this.getPublicId(file, uploadedRoot, storageFolder);
-                            await this.uploadFileToCloudinary(file, publicId, storageFolder);
+                            const uploadResult = await this.uploadFileToCloudinary(file, publicId, storageFolder);
+                            if (!uploadResult.secure_url || !uploadResult.version) {
+                                throw new Error('Cloudinary did not return a versioned image URL.');
+                            }
+                            const imageKey = `${storageFolder}/${publicId}`
+                                .replace(/\\/g, '/')
+                                .replace(/\/+/g, '/')
+                                .replace(/^\/+|\/+$/g, '');
+                            imageUrls[imageKey] = uploadResult.secure_url;
                             uploadedCount++;
                         } catch (error) {
                             failures.push({ name: file.webkitRelativePath || file.name, message: error.message || 'Upload failed.' });
@@ -1502,7 +1515,10 @@
 
                     if (uploadedCount > 0) {
                         try {
-                            await setDoc(doc(db, 'tests', testId), { imageFolder: storageFolder }, { merge: true });
+                            await setDoc(doc(db, 'tests', testId), {
+                                imageFolder: storageFolder,
+                                imageUrls
+                            }, { merge: true });
                             document.getElementById('admin-image-folder').value = storageFolder;
                         } catch (error) {
                             failures.push({ name: 'Firestore image folder update', message: error.message || 'Could not save the image folder.' });
