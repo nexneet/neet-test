@@ -704,6 +704,12 @@
             font-weight: 700;
         }
 
+        .test-status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
         .test-status.completed {
             background: #e2f5e9;
             color: #176b36;
@@ -717,6 +723,11 @@
         .test-status.new {
             background: var(--accent-soft);
             color: var(--accent);
+        }
+
+        .test-status.sample {
+            background: #f0eafe;
+            color: #6236a0;
         }
 
         .test-tags {
@@ -3274,7 +3285,6 @@
 
             isTestVisible(test) {
                 if (!test) return false;
-                if (test.isSample === true) return false;
                 if (test.status === 'expired' || test.isExpired) return false;
                 const expiryValue = test.expiryDate || test.expireAt || test.endDate || test.expiredAt || test.deadline;
                 if (!expiryValue) return true;
@@ -3438,9 +3448,18 @@
 
                     const details = document.createElement('div');
                     details.className = 'test-card-details';
+                    const statusRow = document.createElement('div');
+                    statusRow.className = 'test-status-row';
                     const statusBadge = document.createElement('span');
                     statusBadge.className = `test-status ${statusClass}`;
                     statusBadge.textContent = statusText;
+                    statusRow.appendChild(statusBadge);
+                    if (test.isSample === true) {
+                        const sampleBadge = document.createElement('span');
+                        sampleBadge.className = 'test-status sample';
+                        sampleBadge.textContent = 'Sample';
+                        statusRow.appendChild(sampleBadge);
+                    }
                     const title = document.createElement('h3');
                     title.className = 'test-card-title';
                     title.textContent = titleText;
@@ -3462,7 +3481,7 @@
                         badge.append(icon, document.createTextNode(label));
                         meta.appendChild(badge);
                     });
-                    details.append(statusBadge, title, description, meta);
+                    details.append(statusRow, title, description, meta);
 
                     if (tagText || syllabusText) {
                         const tags = document.createElement('div');
@@ -4294,23 +4313,6 @@
                 this.updateLegend();
             },
 
-            getQuestionSubjectIndex(subject, qIndex) {
-                const target = (subject || '').toLowerCase();
-                let count = 0;
-                for (let i = 0; i <= qIndex; i++) {
-                    if ((this.questions[i]?.subject || '').toLowerCase() === target) {
-                        count++;
-                    }
-                }
-                return count;
-            },
-
-            getQuestionNumberInSubject(qIndex) {
-                const q = this.questions[qIndex];
-                if (!q) return qIndex + 1;
-                return this.getQuestionSubjectIndex(q.subject, qIndex);
-            },
-
             getStorageImageUrl(path) {
                 const value = (path || '').trim();
                 if (!value) return '';
@@ -4550,7 +4552,7 @@
 
             getCloudinaryUrl(path) {
                 const normalized = (path || '').replace(/^\/+/, '').replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/');
-                return `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/v1/${normalized}`;
+                return `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${normalized}`;
             },
 
             getQuestionImageMarkup(qIndex, renderToken = this.state.currentView === 'test-interface' ? this.imageRenderToken : -1) {
@@ -4560,13 +4562,18 @@
                 let srcCandidates = [];
                 if (src) {
                     srcCandidates = this.getStorageImageCandidates(src);
-                } else if (this.selectedTest?.imageFolder) {
+                }
+                if (this.selectedTest?.imageFolder) {
                     const subject = (q.subject || 'unknown').toLowerCase();
-                    const questionNumber = this.getQuestionNumberInSubject(qIndex);
-                    srcCandidates = this.getImageFolderCandidates(this.selectedTest.imageFolder, subject, [
-                        `q${questionNumber}`,
-                        `${questionNumber}`
-                    ]);
+                    srcCandidates = [
+                        ...new Set([
+                            ...srcCandidates,
+                            ...this.getImageFolderCandidates(this.selectedTest.imageFolder, subject, [
+                                `q${qIndex + 1}`,
+                                `${qIndex + 1}`
+                            ])
+                        ])
+                    ];
                 }
                 if (!srcCandidates.length) return '';
                 this.imagePendingLoads += 1;
@@ -4582,15 +4589,22 @@
                 let srcCandidates = [];
                 if (src) {
                     srcCandidates = this.getStorageImageCandidates(src);
-                } else if (this.selectedTest?.imageFolder) {
+                }
+                if (this.selectedTest?.imageFolder) {
                     const subject = (q.subject || 'unknown').toLowerCase();
-                    const questionNumber = this.getQuestionNumberInSubject(qIndex);
-                    srcCandidates = this.getImageFolderCandidates(this.selectedTest.imageFolder, subject, [
+                    const questionNumber = qIndex + 1;
+                    const imageNames = [
                         `q${questionNumber}_${optIndex}`,
                         `${questionNumber}_${optIndex}`,
                         `q${questionNumber}_${'abcd'[optIndex]}`,
                         `${questionNumber}_${'abcd'[optIndex]}`
-                    ]);
+                    ];
+                    srcCandidates = [
+                        ...new Set([
+                            ...srcCandidates,
+                            ...this.getImageFolderCandidates(this.selectedTest.imageFolder, subject, imageNames)
+                        ])
+                    ];
                 }
                 if (!srcCandidates.length) return '';
                 this.imagePendingLoads += 1;
@@ -5140,6 +5154,9 @@
                     return [this.getStorageImageUrl(cleanBase)].filter(Boolean);
                 }
                 if (/^gs:/i.test(cleanBase)) return [];
+                const imageKey = cleanBase.replace(/\.(?:png|jpe?g|webp)$/i, '');
+                const uploadedImageUrl = this.selectedTest?.imageUrls?.[imageKey];
+                if (typeof uploadedImageUrl === 'string' && uploadedImageUrl) return [uploadedImageUrl];
                 const candidates = [];
                 if (/\.[a-z0-9]+$/i.test(cleanBase)) {
                     candidates.push(this.getStorageImageUrl(cleanBase));
