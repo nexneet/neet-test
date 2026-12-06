@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEET UG 2027 Admin Uploader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --navy: #18283e;
+            --accent: #4f46e5;
+            --success: #059669;
+            --danger: #dc5a5a;
+            --muted: #64748b;
+            --border: #e1e7f0;
+            --surface: #ffffff;
+            --background: #f4f7fb;
+            --shadow: 0 12px 32px rgba(25, 42, 68, 0.09);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--background);
+            color: var(--navy);
+            font-family: Roboto, Arial, sans-serif;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .access-screen {
+            display: grid;
+            min-height: 100vh;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .access-card {
+            width: min(100%, 420px);
+            padding: 32px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .brand-icon {
+            display: grid;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 18px;
+            place-items: center;
+            border-radius: 14px;
+            background: #eef2ff;
+            color: var(--accent);
+            font-size: 20px;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        .access-card h1 {
+            margin-bottom: 8px;
+            font-size: 25px;
+        }
+
+        .subtle,
+        .help-text {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cfd8e5;
+            border-radius: 10px;
+            outline: none;
+            background: #fff;
+            color: var(--navy);
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            background: #fbfcff;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+        }
+
+        .btn {
+            display: inline-flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            cursor: wait;
+            opacity: 0.6;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-quiet {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--navy);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-block {
+            width: 100%;
+            margin-top: 18px;
+        }
+
+        .access-error {
+            min-height: 20px;
+            margin-top: 10px;
+            color: #b42318;
+            font-size: 13px;
+        }
+
+        .owner-admin-panel {
+            margin-bottom: 18px;
+        }
+
+        .owner-admin-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: end;
+            gap: 14px;
+        }
+
+        .owner-admin-form .field-group {
+            min-width: 0;
+        }
+
+        .owner-admin-form button {
+            grid-column: 1 / -1;
+            justify-self: start;
+        }
+
+        .owner-user-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .owner-user-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .owner-user-meta {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+        }
+
+        .owner-user-meta small {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+        }
+
+        .admin-shell {
+            width: min(100%, 1120px);
+            margin: 0 auto;
+            padding: 28px 20px 56px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .topbar h1 {
+            margin-bottom: 5px;
+            font-size: 25px;
+        }
+
+        .topbar p {
+            margin-bottom: 0;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 0.72fr);
+            align-items: start;
+            gap: 18px;
+        }
+
+        .panel {
+            min-width: 0;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .panel h2 {
+            margin-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .panel-intro {
+            margin-bottom: 16px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .field-group + .field-group {
+            margin-top: 16px;
+        }
+
+        .field-group label {
+            margin-top: 0;
+        }
+
+        .two-column-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .status {
+            min-height: 22px;
+            margin-top: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .status[data-type="success"] {
+            color: #087443;
+        }
+
+        .status[data-type="error"] {
+            color: #b42318;
+        }
+
+        .status[data-type="info"] {
+            color: #43536a;
+        }
+
+        .image-summary {
+            margin-top: 14px;
+            padding: 13px;
+            border-radius: 10px;
+            background: #f7f9fc;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .image-summary strong {
+            color: var(--navy);
+        }
+
+        .unusual-files,
+        .failed-files {
+            max-height: 150px;
+            margin: 8px 0 0;
+            padding-left: 20px;
+            overflow: auto;
+            color: #8a2c20;
+            overflow-wrap: anywhere;
+        }
+
+        .progress-wrap {
+            margin-top: 14px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 7px;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .progress-track {
+            height: 12px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #e8edf5;
+        }
+
+        .progress-bar {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #4f46e5, #059669);
+            transition: width 0.2s ease;
+        }
+
+        .failed-heading {
+            margin: 14px 0 0;
+            color: #b42318;
+            font-size: 13px;
+        }
+
+        .existing-tests {
+            margin-top: 18px;
+        }
+
+        .test-list {
+            display: grid;
+            gap: 9px;
+            max-height: 530px;
+            overflow: auto;
+        }
+
+        .test-row {
+            display: grid;
+            gap: 8px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #fff;
+        }
+
+        .test-row:hover {
+            border-color: #9da7f5;
+            background: #fafaff;
+        }
+
+        .test-row-select {
+            display: block;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+        }
+
+        .test-row-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 9px;
+        }
+
+        .sample-test-field {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fbfcff;
+        }
+
+        .sample-test-field label {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin: 0;
+        }
+
+        .sample-test-field input {
+            margin-top: 2px;
+        }
+
+        .sample-cleanup-list {
+            display: grid;
+            gap: 9px;
+        }
+
+        .test-row-title {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .test-row-meta {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-list {
+            padding: 16px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.55);
+        }
+
+        .modal-card {
+            width: min(100%, 430px);
+            padding: 24px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.24);
+        }
+
+        .modal-card h2 {
+            margin-bottom: 8px;
+            font-size: 19px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 780px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .test-list {
+                max-height: 320px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .admin-shell {
+                padding: 18px 12px 36px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .topbar .btn {
+                padding: 9px 10px;
+                font-size: 12px;
+            }
+
+            .panel,
+            .access-card {
+                padding: 18px;
+            }
+
+            .two-column-fields {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .owner-admin-form {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .owner-admin-form button {
+                grid-column: auto;
+                justify-self: stretch;
+            }
+
+            .owner-user-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .modal-actions {
+                flex-direction: column-reverse;
+            }
+
+            .modal-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main id="access-screen" class="access-screen">
+        <form id="access-form" class="access-card">
+            <div class="brand-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+            <h1>Admin Sign In</h1>
+            <p class="subtle">Sign in with the email and password for your Firebase Authentication admin account.</p>
+            <label for="admin-email">Admin email</label>
+            <input id="admin-email" type="email" autocomplete="username" required>
+            <label for="admin-password">Password</label>
+            <input id="admin-password" type="password" autocomplete="current-password" required>
+            <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+            <div id="access-error" class="access-error" role="alert"></div>
+            <p class="help-text">Admin passwords are managed by Firebase Authentication and are never saved in Firestore.</p>
+        </form>
+    </main>
+
+    <div id="admin-app" class="admin-shell" hidden>
+        <header class="topbar">
+            <div>
+                <h1>Test &amp; Image Uploader</h1>
+                <p id="active-admin-label" class="subtle">Manage test documents and question images.</p>
+            </div>
+            <button id="lock-button" class="btn btn-quiet" type="button">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i> Lock / Logout
+            </button>
+        </header>
+
+        <div class="admin-grid">
+            <div>
+                <section id="owner-admin-panel" class="panel owner-admin-panel" hidden aria-labelledby="owner-admin-heading">
+                    <h2 id="owner-admin-heading">Manage Admin Accounts</h2>
+                    <p class="panel-intro">Create separate Firebase sign-in accounts for trusted admins. Passwords are sent only to Firebase Authentication, never stored in Firestore.</p>
+                    <form id="create-admin-form" class="owner-admin-form">
+                        <div class="field-group">
+                            <label for="new-admin-email">New admin email</label>
+                            <input id="new-admin-email" type="email" autocomplete="off" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="new-admin-password">Temporary password</label>
+                            <input id="new-admin-password" type="password" autocomplete="new-password" minlength="6" required>
+                        </div>
+                        <button id="create-admin-button" class="btn btn-primary" type="submit">
+                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Create Admin
+                        </button>
+                    </form>
+                    <p id="owner-admin-status" class="status" role="status" aria-live="polite"></p>
+                    <div id="owner-admin-list" class="owner-user-list" aria-live="polite"></div>
+                </section>
+
+                <section class="panel" aria-labelledby="test-upload-heading">
+                    <h2 id="test-upload-heading">Test Details &amp; JSON Upload</h2>
+                    <p class="panel-intro">Upload one or more subject JSON files, or paste a single test object/questions array.</p>
+                    <div class="two-column-fields">
+                        <div class="field-group">
+                            <label for="admin-test-id">Test Document ID</label>
+                            <input id="admin-test-id" type="text" placeholder="e.g. neet_full_test_1" autocomplete="off">
+                        </div>
+                        <div class="field-group">
+                            <label for="admin-image-folder">Optional Image Folder</label>
+                            <input id="admin-image-folder" type="text" placeholder="Defaults to the test ID" autocomplete="off">
+                        </div>
+                    </div>
+                    <div id="sample-mark-field" class="field-group sample-test-field" hidden>
+                        <label for="admin-is-sample">
+                            <input id="admin-is-sample" type="checkbox">
+                            <span>Mark this as a sample test eligible for cleanup</span>
+                        </label>
+                        <p class="help-text" style="margin:8px 0 0 24px;">Sample tests are hidden from students. Only the owner can mark or delete them.</p>
+                    </div>
+                    <div class="field-group">
+                        <label for="admin-json-file">JSON files</label>
+                        <input id="admin-json-file" type="file" accept="application/json,.json" multiple>
+                        <p class="help-text">Each file can contain a questions array or be a top-level question array. The subject may be inferred from its file name.</p>
+                    </div>
+                    <div class="field-group">
+                        <label for="admin-json-paste">Or paste a single JSON test</label>
+                        <textarea id="admin-json-paste" placeholder='Paste a test object with a "questions" array, or a JSON questions array.'></textarea>
+                    </div>
+                    <button id="upload-json-button" class="btn btn-primary" type="button">
+                        <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Upload JSON to Firestore
+                    </button>
+                    <div id="admin-status" class="status" role="status" aria-live="polite"></div>
+                </section>
+
+                <section class="panel" style="margin-top:18px;" aria-labelledby="image-upload-heading">
+                    <h2 id="image-upload-heading">Sequential Image Uploader</h2>
+                    <p class="panel-intro">Select a folder or image files. Uploads run one at a time and keep their subject subfolder paths.</p>
+                    <div class="field-group">
+                        <label for="admin-image-files">Image folder or files</label>
+                        <input id="admin-image-files" type="file" webkitdirectory directory multiple accept="image/*">
+                    </div>
+                    <div id="image-summary" class="image-summary" aria-live="polite">
+                        <strong>Pre-upload summary</strong>
+                        <div id="image-summary-count">No image files selected.</div>
+                        <div id="image-summary-subjects"></div>
+                        <div id="image-summary-unusual"></div>
+                    </div>
+                    <button id="upload-images-button" class="btn btn-primary" type="button" style="margin-top:14px;">
+                        <i class="fa-solid fa-images" aria-hidden="true"></i> Upload Test Images
+                    </button>
+                    <div id="image-progress" class="progress-wrap" hidden>
+                        <div class="progress-label">
+                            <span id="image-progress-text">Uploading 0 of 0 images...</span>
+                            <strong id="image-progress-count">0 / 0</strong>
+                        </div>
+                        <div class="progress-track" role="progressbar" aria-label="Image upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <div id="image-progress-bar" class="progress-bar"></div>
+                        </div>
+                        <h3 id="failed-files-heading" class="failed-heading" hidden>Files that failed to upload</h3>
+                        <ul id="failed-files" class="failed-files" hidden></ul>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="panel existing-tests" aria-labelledby="existing-tests-heading">
+                <h2 id="existing-tests-heading">Existing Tests</h2>
+                <p class="panel-intro">Select a test to pre-fill its ID and image folder.</p>
+                <div id="existing-tests-list" class="test-list" aria-live="polite">
+                    <div class="empty-list">Sign in to load tests.</div>
+                </div>
+                <section id="sample-cleanup-panel" class="existing-tests" hidden aria-labelledby="sample-cleanup-heading">
+                    <h2 id="sample-cleanup-heading">Sample Test Cleanup</h2>
+                    <p class="panel-intro">Only tests marked as samples are listed. Cleanup removes the test and its matching sessions/results. Cloudinary images remain and must be removed manually.</p>
+                    <div id="sample-cleanup-status" class="status" role="status" aria-live="polite"></div>
+                    <div id="sample-cleanup-list" class="sample-cleanup-list" aria-live="polite">
+                        <div class="empty-list">No sample tests loaded.</div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <div id="sample-delete-modal" class="modal-backdrop" role="presentation" hidden>
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sample-delete-title">
+            <h2 id="sample-delete-title">Delete sample test data?</h2>
+            <p id="sample-delete-summary" class="subtle"></p>
+            <p id="sample-delete-folder" class="subtle"></p>
+            <label for="sample-delete-confirm-id">Type the test ID to confirm</label>
+            <input id="sample-delete-confirm-id" type="text" autocomplete="off">
+            <div class="modal-actions">
+                <button id="cancel-sample-delete" class="btn btn-quiet" type="button">Cancel</button>
+                <button id="confirm-sample-delete" class="btn btn-danger" type="button" disabled>Delete sample data</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="lock-confirmation" class="modal-backdrop" role="presentation" hidden>
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="lock-confirm-title">
+            <h2 id="lock-confirm-title">An operation is still in progress</h2>
+            <p class="subtle">The current operation will finish first. You will be signed out immediately afterward.</p>
+            <div class="modal-actions">
+                <button id="cancel-lock-button" class="btn btn-quiet" type="button">Keep uploading</button>
+                <button id="confirm-lock-button" class="btn btn-danger" type="button">Sign out after it finishes</button>
+            </div>
+        </section>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
+        import { createUserWithEmailAndPassword, deleteUser, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-auth.js";
+        import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, query, serverTimestamp, setDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDf_kq42OfdI1C5jH_-1bOklMs27OecNts",
+            authDomain: "neet-81b48.firebaseapp.com",
+            projectId: "neet-81b48",
+            storageBucket: "neet-81b48.firebasestorage.app",
+            messagingSenderId: "628660354571",
+            appId: "1:628660354571:web:06f90a5bf122ee27a5910e",
+            measurementId: "G-PF497QCE68"
+        };
+
+        const OWNER_UID = 'QZg3UxTHRdMLW972Mv67kLj6TpV2';
+        const CLOUDINARY_CONFIG = {
+            cloudName: 'dnfyxbuc2',
+            apiKey: '937764771869751',
+            apiSecret: 'LNFMCp7SLfVP3rWHSv22A_dDObE'
+        };
+
+        const firebaseApp = initializeApp(firebaseConfig);
+        const auth = getAuth(firebaseApp);
+        const db = getFirestore(firebaseApp);
+        const provisionApp = initializeApp(firebaseConfig, 'admin-user-provisioner');
+        const provisionAuth = getAuth(provisionApp);
+        const subjectNames = new Set(['physics', 'chemistry', 'biology']);
+        const imageNamePattern = /^(?:q?\d+)(?:_[a-d0-3])?\.(?:png|jpe?g|webp)$/i;
+
+        const adminApp = {
+            isUploading: false,
+            logoutAfterUpload: false,
+            currentUser: null,
+            role: null,
+            pendingSampleDeletion: null,
+            testsById: new Map(),
+
+            setStatus(message, type = 'info') {
+                const status = document.getElementById('admin-status');
+                status.textContent = message;
+                status.dataset.type = type;
+            },
+
+            setAccessError(message) {
+                document.getElementById('access-error').textContent = message;
+            },
+
+            friendlyAuthError(error) {
+                const messages = {
+                    'auth/invalid-email': 'Enter a valid email address.',
+                    'auth/invalid-credential': 'The email or password is incorrect.',
+                    'auth/user-not-found': 'The email or password is incorrect.',
+                    'auth/wrong-password': 'The email or password is incorrect.',
+                    'auth/email-already-in-use': 'An account with this email already exists.',
+                    'auth/weak-password': 'Use a password with at least 6 characters.',
+                    'auth/too-many-requests': 'Too many attempts. Wait a while and try again.'
+                };
+                return messages[error.code] || error.message || 'Firebase Authentication failed.';
+            },
+
+            setUploading(isUploading) {
+                this.isUploading = isUploading;
+                document.getElementById('upload-json-button').disabled = isUploading;
+                document.getElementById('upload-images-button').disabled = isUploading;
+                if (!isUploading && this.logoutAfterUpload) {
+                    this.logoutAfterUpload = false;
+                    this.lock();
+                }
+            },
+
+            normalizeStorageFolder(path) {
+                if (!path) return '';
+                const trimmed = path.toString().trim();
+                if (/^[a-zA-Z]:[\\/]/.test(trimmed) || /^file:\/\//i.test(trimmed)) return '';
+                let normalized = trimmed;
+                try {
+                    const url = new URL(trimmed);
+                    if (url.pathname) {
+                        const uploadIndex = url.pathname.indexOf('/image/upload/');
+                        normalized = uploadIndex >= 0
+                            ? url.pathname.slice(uploadIndex + '/image/upload/'.length)
+                            : url.pathname;
+                    }
+                } catch (error) {
+                    normalized = trimmed;
+                }
+                normalized = normalized.replace(/\\/g, '/').replace(/^\/*/, '').replace(/\/$/, '');
+                normalized = normalized.replace(/^v\d+\//, '');
+                const parts = normalized.split('/');
+                if (parts.length > 1 && /\.[a-z0-9]+$/i.test(parts[parts.length - 1])) {
+                    parts.pop();
+                    normalized = parts.join('/');
+                }
+                return normalized.replace(/^\/*/, '').replace(/\/$/, '');
+            },
+
+            getUploadedFolderRoot(files) {
+                const paths = Array.from(files).map(file => (file.webkitRelativePath || file.name).replace(/^\/+/, ''));
+                if (!paths.length) return '';
+                const allSegments = paths.map(path => {
+                    const segments = path.split('/');
+                    return segments.slice(0, -1);
+                });
+                if (!allSegments[0].length) return '';
+                let commonSegments = allSegments[0];
+                for (let index = 0; index < commonSegments.length; index++) {
+                    const segment = commonSegments[index];
+                    if (!allSegments.every(parts => parts[index] === segment)) {
+                        commonSegments = commonSegments.slice(0, index);
+                        break;
+                    }
+                }
+                return commonSegments.join('/');
+            },
+
+            getPublicId(file, uploadedRoot, storageFolder) {
+                const relative = (file.webkitRelativePath || file.name).replace(/^\/+/, '');
+                let publicId = relative;
+                if (uploadedRoot && relative.toLowerCase().startsWith(`${uploadedRoot.toLowerCase()}/`)) {
+                    publicId = relative.slice(uploadedRoot.length + 1);
+                    const rootSubject = uploadedRoot.split('/').find(segment => subjectNames.has(segment.toLowerCase()));
+                    if (rootSubject) publicId = `${rootSubject}/${publicId}`;
+                } else if (storageFolder && relative.toLowerCase().startsWith(`${storageFolder.toLowerCase()}/`)) {
+                    publicId = relative.slice(storageFolder.length + 1);
+                }
+                const extensionIndex = publicId.lastIndexOf('.');
+                return extensionIndex >= 0 ? publicId.slice(0, extensionIndex) : publicId;
+            },
+
+            setImageSummary() {
+                const files = Array.from(document.getElementById('admin-image-files').files || []);
+                const count = document.getElementById('image-summary-count');
+                const subjectsNode = document.getElementById('image-summary-subjects');
+                const unusualNode = document.getElementById('image-summary-unusual');
+                if (!files.length) {
+                    count.textContent = 'No image files selected.';
+                    subjectsNode.textContent = '';
+                    unusualNode.replaceChildren();
+                    return;
+                }
+
+                const subjects = new Set();
+                const unusualNames = [];
+                files.forEach(file => {
+                    const relativePath = file.webkitRelativePath || file.name;
+                    const segments = relativePath.split('/');
+                    segments.slice(0, -1).forEach(segment => {
+                        const normalized = segment.toLowerCase();
+                        if (subjectNames.has(normalized)) subjects.add(normalized);
+                    });
+                    if (!imageNamePattern.test(file.name)) unusualNames.push(relativePath);
+                });
+                count.textContent = `Total files: ${files.length}`;
+                subjectsNode.textContent = `Detected subject folders: ${subjects.size ? Array.from(subjects).join(', ') : 'None detected'}`;
+                unusualNode.replaceChildren();
+                if (unusualNames.length) {
+                    const title = document.createElement('strong');
+                    title.textContent = `Unusual file names (${unusualNames.length})`;
+                    const list = document.createElement('ul');
+                    list.className = 'unusual-files';
+                    unusualNames.forEach(name => {
+                        const item = document.createElement('li');
+                        item.textContent = name;
+                        list.appendChild(item);
+                    });
+                    unusualNode.append(title, list);
+                } else {
+                    unusualNode.textContent = 'No unusual file names detected.';
+                }
+            },
+
+            async signIn() {
+                const email = document.getElementById('admin-email').value.trim();
+                const password = document.getElementById('admin-password').value;
+                this.setAccessError('');
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } catch (error) {
+                    this.setAccessError(this.friendlyAuthError(error));
+                    document.getElementById('admin-password').select();
+                }
+            },
+
+            async handleAuthState(user) {
+                this.currentUser = user;
+                if (!user) {
+                    this.role = null;
+                    document.getElementById('admin-is-sample').checked = false;
+                    document.getElementById('access-screen').hidden = false;
+                    document.getElementById('admin-app').hidden = true;
+                    return;
+                }
+
+                try {
+                    let adminSnapshot = await getDoc(doc(db, 'admins', user.uid));
+                    if (!adminSnapshot.exists() && user.uid === OWNER_UID) {
+                        await setDoc(doc(db, 'admins', user.uid), {
+                            email: user.email,
+                            role: 'owner',
+                            createdAt: serverTimestamp()
+                        });
+                        adminSnapshot = await getDoc(doc(db, 'admins', user.uid));
+                    }
+
+                    const adminData = adminSnapshot.exists() ? adminSnapshot.data() : null;
+                    if (!adminData || !['owner', 'admin'].includes(adminData.role)) {
+                        await signOut(auth);
+                        this.setAccessError('This Firebase account is not authorized as an admin.');
+                        return;
+                    }
+
+                    this.role = adminData.role;
+                    document.getElementById('access-error').textContent = '';
+                    document.getElementById('access-screen').hidden = true;
+                    document.getElementById('admin-app').hidden = false;
+                    document.getElementById('admin-password').value = '';
+                    document.getElementById('active-admin-label').textContent = `${user.email || 'Admin'} · ${this.role}`;
+                    document.getElementById('owner-admin-panel').hidden = this.role !== 'owner';
+                    document.getElementById('sample-mark-field').hidden = this.role !== 'owner';
+                    document.getElementById('sample-cleanup-panel').hidden = this.role !== 'owner';
+                    await this.loadExistingTests();
+                    if (this.role === 'owner') {
+                        await this.loadAdmins();
+                        await this.loadSampleTests();
+                    }
+                } catch (error) {
+                    console.error('Admin access check failed', error);
+                    await signOut(auth);
+                    this.setAccessError(`Could not verify admin access: ${this.friendlyAuthError(error)}`);
+                }
+            },
+
+            async lock() {
+                document.getElementById('lock-confirmation').hidden = true;
+                if (this.isUploading) {
+                    this.logoutAfterUpload = true;
+                    this.setStatus('You will be signed out after the current upload finishes.', 'info');
+                    return;
+                }
+                try {
+                    await signOut(auth);
+                    document.getElementById('admin-email').focus();
+                } catch (error) {
+                    this.setStatus(`Could not sign out: ${this.friendlyAuthError(error)}`, 'error');
+                }
+            },
+
+            requestLock() {
+                if (this.isUploading) {
+                    document.getElementById('lock-confirmation').hidden = false;
+                    document.getElementById('cancel-lock-button').focus();
+                    return;
+                }
+                this.lock();
+            },
+
+            async loadAdmins() {
+                const list = document.getElementById('owner-admin-list');
+                list.replaceChildren();
+                try {
+                    const snapshot = await getDocs(collection(db, 'admins'));
+                    if (snapshot.empty) {
+                        const empty = document.createElement('div');
+                        empty.className = 'empty-list';
+                        empty.textContent = 'No admin accounts are registered.';
+                        list.appendChild(empty);
+                        return;
+                    }
+                    snapshot.docs.forEach(adminDoc => {
+                        const data = adminDoc.data();
+                        const row = document.createElement('div');
+                        row.className = 'owner-user-row';
+                        const meta = document.createElement('div');
+                        meta.className = 'owner-user-meta';
+                        meta.textContent = data.email || adminDoc.id;
+                        const detail = document.createElement('small');
+                        detail.textContent = `${data.role || 'Unassigned'} · UID ${adminDoc.id}`;
+                        meta.appendChild(detail);
+                        row.appendChild(meta);
+                        list.appendChild(row);
+                    });
+                } catch (error) {
+                    console.error('Could not load admin accounts', error);
+                    document.getElementById('owner-admin-status').textContent = `Could not load admins: ${error.message}`;
+                }
+            },
+
+            async createAdmin(event) {
+                event.preventDefault();
+                if (this.role !== 'owner') return;
+                const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
+                const password = document.getElementById('new-admin-password').value;
+                const status = document.getElementById('owner-admin-status');
+                const button = document.getElementById('create-admin-button');
+                if (!email || password.length < 6) {
+                    status.textContent = 'Enter a valid email and a password of at least 6 characters.';
+                    return;
+                }
+
+                button.disabled = true;
+                status.textContent = 'Creating the Firebase Authentication account...';
+                let newUser = null;
+                try {
+                    const credential = await createUserWithEmailAndPassword(provisionAuth, email, password);
+                    newUser = credential.user;
+                    await setDoc(doc(db, 'admins', newUser.uid), {
+                        email,
+                        role: 'admin',
+                        createdAt: serverTimestamp()
+                    });
+                    await signOut(provisionAuth);
+                    document.getElementById('create-admin-form').reset();
+                    status.textContent = 'Admin account created. Share the temporary password privately; it is not saved in Firestore.';
+                    await this.loadAdmins();
+                } catch (error) {
+                    console.error('Could not create admin account', error);
+                    if (newUser) {
+                        try {
+                            await deleteUser(newUser);
+                        } catch (cleanupError) {
+                            console.error('Could not remove the unassigned Firebase account', cleanupError);
+                            status.textContent = 'The account was created but its admin role could not be saved. Remove that account in Firebase Authentication and check Firestore Rules.';
+                        }
+                    }
+                    if (!status.textContent.startsWith('The account was created')) {
+                        status.textContent = this.friendlyAuthError(error);
+                    }
+                } finally {
+                    document.getElementById('new-admin-password').value = '';
+                    if (provisionAuth.currentUser) {
+                        try {
+                            await signOut(provisionAuth);
+                        } catch (error) {
+                            console.error('Could not sign out the account-creation session', error);
+                        }
+                    }
+                    button.disabled = false;
+                }
+            },
+
+            async loadExistingTests() {
+                const list = document.getElementById('existing-tests-list');
+                list.replaceChildren();
+                const loading = document.createElement('div');
+                loading.className = 'empty-list';
+                loading.textContent = 'Loading tests...';
+                list.appendChild(loading);
+                try {
+                    const snapshot = await getDocs(collection(db, 'tests'));
+                    const tests = snapshot.docs.map(testDoc => ({ ...testDoc.data(), id: testDoc.id }))
+                        .sort((a, b) => String(a.title || a.id).localeCompare(String(b.title || b.id)));
+                    this.testsById = new Map(tests.map(test => [test.id, test]));
+                    list.replaceChildren();
+                    if (!tests.length) {
+                        const empty = document.createElement('div');
+                        empty.className = 'empty-list';
+                        empty.textContent = 'No test documents found.';
+                        list.appendChild(empty);
+                        return;
+                    }
+                    tests.forEach(test => {
+                        const row = document.createElement('div');
+                        row.className = 'test-row';
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'test-row-select';
+                        const title = document.createElement('span');
+                        title.className = 'test-row-title';
+                        title.textContent = test.title || test.id;
+                        const id = document.createElement('span');
+                        id.textContent = test.id;
+                        title.appendChild(id);
+                        const meta = document.createElement('span');
+                        meta.className = 'test-row-meta';
+                        const questionCount = test.questionCount || (Array.isArray(test.questions) ? test.questions.length : 0);
+                        meta.textContent = `${questionCount} questions · Images: ${test.imageFolder || test.imagePath || 'not set'}`;
+                        button.append(title, meta);
+                        button.addEventListener('click', () => {
+                            document.getElementById('admin-test-id').value = test.id;
+                            document.getElementById('admin-image-folder').value = test.imageFolder || test.imagePath || '';
+                            if (this.role === 'owner') {
+                                document.getElementById('admin-is-sample').checked = test.isSample === true;
+                            }
+                            document.getElementById('admin-test-id').focus();
+                            this.setStatus(`Selected ${test.id} for editing or image upload.`, 'info');
+                        });
+                        row.appendChild(button);
+                        if (this.role === 'owner') {
+                            const actions = document.createElement('div');
+                            actions.className = 'test-row-actions';
+                            const sampleButton = document.createElement('button');
+                            sampleButton.type = 'button';
+                            sampleButton.className = 'btn btn-quiet';
+                            sampleButton.textContent = test.isSample === true ? 'Unmark sample' : 'Mark as sample';
+                            sampleButton.addEventListener('click', () => this.setTestSampleFlag(test.id, test.isSample !== true));
+                            actions.appendChild(sampleButton);
+                            row.appendChild(actions);
+                        }
+                        list.appendChild(row);
+                    });
+                } catch (error) {
+                    console.error('Could not load existing tests', error);
+                    list.replaceChildren();
+                    const failure = document.createElement('div');
+                    failure.className = 'empty-list';
+                    failure.textContent = 'Could not load tests from Firestore. Check access and try again.';
+                    list.appendChild(failure);
+                }
+            },
+
+            async setTestSampleFlag(testId, isSample) {
+                if (this.role !== 'owner') return;
+                try {
+                    const testRef = doc(db, 'tests', testId);
+                    const snapshot = await getDoc(testRef);
+                    if (!snapshot.exists()) throw new Error('The test no longer exists.');
+                    await setDoc(testRef, {
+                        isSample,
+                        sampleMarkedAt: serverTimestamp()
+                    }, { merge: true });
+                    if (document.getElementById('admin-test-id').value.trim() === testId) {
+                        document.getElementById('admin-is-sample').checked = isSample;
+                    }
+                    this.setStatus(isSample
+                        ? `${testId} is marked as a sample and hidden from students.`
+                        : `${testId} is no longer marked as a sample.`, 'success');
+                    await this.loadExistingTests();
+                    await this.loadSampleTests();
+                } catch (error) {
+                    console.error('Could not update sample marker', error);
+                    this.setStatus(`Could not update the sample marker: ${error.message}`, 'error');
+                }
+            },
+
+            async loadSampleTests() {
+                if (this.role !== 'owner') return;
+                const list = document.getElementById('sample-cleanup-list');
+                list.replaceChildren();
+                try {
+                    const snapshot = await getDocs(collection(db, 'tests'));
+                    const sampleTests = snapshot.docs
+                        .map(testDoc => ({ ...testDoc.data(), id: testDoc.id }))
+                        .filter(test => test.isSample === true)
+                        .sort((a, b) => String(a.title || a.id).localeCompare(String(b.title || b.id)));
+                    if (!sampleTests.length) {
+                        const empty = document.createElement('div');
+                        empty.className = 'empty-list';
+                        empty.textContent = 'No tests are marked as samples. Mark a test in the Existing Tests list to make it eligible.';
+                        list.appendChild(empty);
+                        return;
+                    }
+                    sampleTests.forEach(test => {
+                        const row = document.createElement('div');
+                        row.className = 'test-row';
+                        const meta = document.createElement('div');
+                        meta.className = 'owner-user-meta';
+                        meta.textContent = test.title || test.id;
+                        const details = document.createElement('small');
+                        details.textContent = `${test.id} · Cloudinary folder: ${test.imageFolder || test.imagePath || 'not set'}`;
+                        meta.appendChild(details);
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'btn btn-danger';
+                        button.textContent = 'Review deletion';
+                        button.addEventListener('click', () => this.reviewSampleDeletion(test.id));
+                        row.append(meta, button);
+                        list.appendChild(row);
+                    });
+                } catch (error) {
+                    console.error('Could not load sample tests', error);
+                    const failure = document.createElement('div');
+                    failure.className = 'empty-list';
+                    failure.textContent = `Could not load sample tests: ${error.message}`;
+                    list.appendChild(failure);
+                }
+            },
+
+            async reviewSampleDeletion(testId) {
+                if (this.role !== 'owner') return;
+                const status = document.getElementById('sample-cleanup-status');
+                status.textContent = 'Checking linked sessions and results...';
+                try {
+                    const testSnapshot = await getDoc(doc(db, 'tests', testId));
+                    if (!testSnapshot.exists() || testSnapshot.data().isSample !== true) {
+                        throw new Error('This test is not marked as a sample.');
+                    }
+                    const [sessions, results] = await Promise.all([
+                        getDocs(query(collection(db, 'sessions'), where('testId', '==', testId))),
+                        getDocs(query(collection(db, 'results'), where('testId', '==', testId)))
+                    ]);
+                    const test = testSnapshot.data();
+                    const imageFolder = test.imageFolder || test.imagePath || '';
+                    this.pendingSampleDeletion = {
+                        testId,
+                        imageFolder,
+                        sessionCount: sessions.size,
+                        resultCount: results.size
+                    };
+                    document.getElementById('sample-delete-summary').textContent =
+                        `This permanently deletes test "${test.title || testId}", ${sessions.size} saved session(s), and ${results.size} result(s) from Firestore.`;
+                    document.getElementById('sample-delete-folder').textContent =
+                        `Cloudinary folder not deleted by this action: ${imageFolder || 'no image folder recorded'}. Remove it manually in Cloudinary if it contains only this sample test.`;
+                    const confirmInput = document.getElementById('sample-delete-confirm-id');
+                    confirmInput.value = '';
+                    document.getElementById('confirm-sample-delete').disabled = true;
+                    document.getElementById('sample-delete-modal').hidden = false;
+                    confirmInput.focus();
+                    status.textContent = '';
+                } catch (error) {
+                    console.error('Could not prepare sample cleanup', error);
+                    status.textContent = `Could not prepare cleanup: ${error.message}`;
+                }
+            },
+
+            async deleteSampleTestData() {
+                const pending = this.pendingSampleDeletion;
+                const confirmInput = document.getElementById('sample-delete-confirm-id');
+                const confirmButton = document.getElementById('confirm-sample-delete');
+                if (this.role !== 'owner' || !pending || confirmInput.value.trim() !== pending.testId) return;
+
+                confirmButton.disabled = true;
+                this.setUploading(true);
+                document.getElementById('sample-cleanup-status').textContent = 'Deleting sample test data from Firestore...';
+                try {
+                    const testRef = doc(db, 'tests', pending.testId);
+                    const testSnapshot = await getDoc(testRef);
+                    if (!testSnapshot.exists() || testSnapshot.data().isSample !== true) {
+                        throw new Error('The test is no longer marked as a sample; nothing was deleted.');
+                    }
+
+                    const [sessions, results] = await Promise.all([
+                        getDocs(query(collection(db, 'sessions'), where('testId', '==', pending.testId))),
+                        getDocs(query(collection(db, 'results'), where('testId', '==', pending.testId)))
+                    ]);
+                    const references = [
+                        ...sessions.docs.map(item => item.ref),
+                        ...results.docs.map(item => item.ref),
+                        testRef
+                    ];
+                    for (let offset = 0; offset < references.length; offset += 450) {
+                        const batch = writeBatch(db);
+                        references.slice(offset, offset + 450).forEach(reference => batch.delete(reference));
+                        await batch.commit();
+                    }
+
+                    document.getElementById('sample-delete-modal').hidden = true;
+                    this.pendingSampleDeletion = null;
+                    document.getElementById('sample-cleanup-status').textContent =
+                        `Deleted ${pending.testId} and its linked Firestore sessions/results. Cloudinary folder "${pending.imageFolder || 'not set'}" was not deleted; remove it manually if appropriate.`;
+                    await this.loadExistingTests();
+                    await this.loadSampleTests();
+                } catch (error) {
+                    console.error('Sample cleanup failed', error);
+                    document.getElementById('sample-cleanup-status').textContent =
+                        `Cleanup failed and may be partial. Check this test's Firestore sessions, results, and test document before retrying. ${error.message}`;
+                } finally {
+                    this.setUploading(false);
+                    confirmButton.disabled = false;
+                }
+            },
+
+            closeSampleDeleteModal() {
+                document.getElementById('sample-delete-modal').hidden = true;
+                this.pendingSampleDeletion = null;
+                document.getElementById('sample-delete-confirm-id').value = '';
+                document.getElementById('confirm-sample-delete').disabled = true;
+            },
+
+            async uploadTestJson() {
+                const testId = document.getElementById('admin-test-id').value.trim();
+                const folderPath = document.getElementById('admin-image-folder').value.trim();
+                const fileInput = document.getElementById('admin-json-file');
+                const pasteInput = document.getElementById('admin-json-paste');
+                const pastedJson = pasteInput.value.trim();
+                const files = Array.from(fileInput.files || []);
+                if (!testId) {
+                    this.setStatus('Enter a test document ID.', 'error');
+                    return;
+                }
+                if (!files.length && !pastedJson) {
+                    this.setStatus('Choose a JSON file or paste a test JSON object first.', 'error');
+                    return;
+                }
+                if (this.isUploading) return;
+
+                this.setUploading(true);
+                this.setStatus('Validating JSON and saving the test document...', 'info');
+                try {
+                    const sources = files.map(file => ({ name: file.name, read: () => file.text() }));
+                    if (pastedJson) sources.push({ name: 'pasted JSON', read: async () => pastedJson });
+                    let title = '';
+                    let description = '';
+                    let tag = '';
+                    let syllabus = '';
+                    let timeLimit = 180;
+                    const questions = [];
+                    const subjects = new Set();
+
+                    for (const source of sources) {
+                        let data;
+                        try {
+                            data = JSON.parse(await source.read());
+                        } catch (error) {
+                            throw new Error(`Invalid JSON in ${source.name}: ${error.message}`);
+                        }
+                        if (!data || typeof data !== 'object') {
+                            throw new Error(`${source.name} must contain a JSON object or questions array.`);
+                        }
+                        const baseSubject = source.name.replace(/\.[^/.]+$/, '').trim().toLowerCase();
+                        const subject = (data.subject || data.section || (source.name === 'pasted JSON' ? '' : baseSubject) || 'unknown').toLowerCase();
+                        if (!title && data.title) title = data.title;
+                        if (!description && data.description) description = data.description;
+                        if (!tag && data.tag) tag = data.tag;
+                        if (!syllabus && data.syllabus) syllabus = data.syllabus;
+                        if (data.timeLimit) timeLimit = data.timeLimit;
+
+                        const rawQuestions = Array.isArray(data.questions) ? data.questions : Array.isArray(data) ? data : null;
+                        if (!rawQuestions) {
+                            throw new Error(`${source.name} must contain a questions array or be a top-level questions array.`);
+                        }
+                        rawQuestions.forEach((rawQuestion, index) => {
+                            if (!rawQuestion || typeof rawQuestion !== 'object' || Array.isArray(rawQuestion)) {
+                                throw new Error(`Question ${index + 1} in ${source.name} must be a JSON object.`);
+                            }
+                            const question = { ...rawQuestion };
+                            question.subject = (question.subject || subject || 'unknown').toLowerCase();
+                            if (!question.text && question.question) question.text = question.question;
+                            if (!Array.isArray(question.options) || !question.options.length) {
+                                throw new Error(`Question ${index + 1} in ${source.name} must have a non-empty options array.`);
+                            }
+                            if (typeof question.correct === 'string' && question.correct.trim() !== '') {
+                                const parsed = Number(question.correct);
+                                if (!Number.isNaN(parsed)) question.correct = parsed;
+                            }
+                            if (!Number.isInteger(question.correct) || question.correct < 0 || question.correct >= question.options.length) {
+                                throw new Error(`Question ${index + 1} in ${source.name} has an invalid correct answer index. Use zero-based values like 0, 1, 2, 3.`);
+                            }
+                            subjects.add(question.subject);
+                            questions.push(question);
+                        });
+                    }
+
+                    if (!questions.length) throw new Error('No questions found in the selected JSON.');
+                    const existingSnapshot = await getDoc(doc(db, 'tests', testId));
+                    const existingTest = existingSnapshot.exists() ? existingSnapshot.data() : {};
+                    const sections = Array.from(subjects).map(subject => subject.charAt(0).toUpperCase() + subject.slice(1));
+                    const imageFolder = folderPath
+                        ? this.normalizeStorageFolder(folderPath)
+                        : (existingTest.imageFolder || testId);
+                    const testDocument = {
+                        ...existingTest,
+                        title: title || `Test ${testId}`,
+                        description: description || '',
+                        tag: tag || existingTest.tag || '',
+                        syllabus: syllabus || existingTest.syllabus || '',
+                        timeLimit,
+                        sections,
+                        questionCount: questions.length,
+                        imageFolder: imageFolder || '',
+                        questions
+                    };
+                    if (this.role === 'owner') {
+                        testDocument.isSample = document.getElementById('admin-is-sample').checked;
+                        if (testDocument.isSample) {
+                            testDocument.sampleMarkedAt = serverTimestamp();
+                        } else {
+                            delete testDocument.sampleMarkedAt;
+                        }
+                    }
+                    await setDoc(doc(db, 'tests', testId), testDocument);
+                    fileInput.value = '';
+                    pasteInput.value = '';
+                    this.setStatus(`Test ${testId} saved with ${questions.length} questions across ${sections.length} subjects.`, 'success');
+                    await this.loadExistingTests();
+                    if (this.role === 'owner') await this.loadSampleTests();
+                } catch (error) {
+                    console.error('Test JSON upload failed', error);
+                    this.setStatus(error.message || 'Test JSON upload failed.', 'error');
+                } finally {
+                    this.setUploading(false);
+                }
+            },
+
+            async createCloudinarySignature(params) {
+                const sorted = Object.keys(params).sort().map(key => `${key}=${params[key]}`).join('&');
+                const encoder = new TextEncoder();
+                const data = encoder.encode(`${sorted}${CLOUDINARY_CONFIG.apiSecret}`);
+                const hashBuffer = await crypto.subtle.digest('SHA-1', data);
+                return Array.from(new Uint8Array(hashBuffer)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+            },
+
+            async uploadFileToCloudinary(file, publicId, folder) {
+                const timestamp = Math.floor(Date.now() / 1000);
+                const params = { folder, public_id: publicId, timestamp };
+                const signature = await this.createCloudinarySignature(params);
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('api_key', CLOUDINARY_CONFIG.apiKey);
+                formData.append('timestamp', String(timestamp));
+                formData.append('signature', signature);
+                formData.append('folder', folder);
+                formData.append('public_id', publicId);
+                const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                if (!response.ok) {
+                    const body = await response.text();
+                    throw new Error(`Cloudinary upload failed: ${body}`);
+                }
+                return response.json();
+            },
+
+            updateImageProgress(completed, total) {
+                const progressWrap = document.getElementById('image-progress');
+                const progressText = document.getElementById('image-progress-text');
+                const progressCount = document.getElementById('image-progress-count');
+                const progressBar = document.getElementById('image-progress-bar');
+                const progressTrack = progressBar.parentElement;
+                progressWrap.hidden = false;
+                progressText.textContent = completed === total
+                    ? `Finished ${total} image${total === 1 ? '' : 's'}.`
+                    : `Uploading ${completed} of ${total} images...`;
+                progressCount.textContent = `${completed} / ${total}`;
+                const percentage = total ? Math.round((completed / total) * 100) : 0;
+                progressBar.style.width = `${percentage}%`;
+                progressTrack.setAttribute('aria-valuenow', String(percentage));
+            },
+
+            showFailedFiles(failures) {
+                const heading = document.getElementById('failed-files-heading');
+                const list = document.getElementById('failed-files');
+                list.replaceChildren();
+                heading.hidden = failures.length === 0;
+                list.hidden = failures.length === 0;
+                failures.forEach(failure => {
+                    const item = document.createElement('li');
+                    item.textContent = `${failure.name}: ${failure.message}`;
+                    list.appendChild(item);
+                });
+            },
+
+            async uploadTestImages() {
+                const testId = document.getElementById('admin-test-id').value.trim();
+                const folderPath = document.getElementById('admin-image-folder').value.trim();
+                const fileInput = document.getElementById('admin-image-files');
+                const files = Array.from(fileInput.files || []);
+                if (!testId) {
+                    this.setStatus('Enter a test document ID first.', 'error');
+                    return;
+                }
+                if (!files.length) {
+                    this.setStatus('Select image files to upload.', 'error');
+                    return;
+                }
+                if (this.isUploading) return;
+                const storageFolder = this.normalizeStorageFolder(folderPath || testId);
+                if (!storageFolder) {
+                    this.setStatus('The image folder path is invalid.', 'error');
+                    return;
+                }
+
+                this.setUploading(true);
+                this.showFailedFiles([]);
+                this.updateImageProgress(0, files.length);
+                this.setStatus('Starting sequential image upload...', 'info');
+                const uploadedRoot = this.getUploadedFolderRoot(files);
+                const failures = [];
+                let uploadedCount = 0;
+                try {
+                    for (let index = 0; index < files.length; index++) {
+                        const file = files[index];
+                        this.updateImageProgress(index, files.length);
+                        try {
+                            const publicId = this.getPublicId(file, uploadedRoot, storageFolder);
+                            await this.uploadFileToCloudinary(file, publicId, storageFolder);
+                            uploadedCount++;
+                        } catch (error) {
+                            failures.push({ name: file.webkitRelativePath || file.name, message: error.message || 'Upload failed.' });
+                        }
+                        this.updateImageProgress(index + 1, files.length);
+                    }
+
+                    if (uploadedCount > 0) {
+                        try {
+                            await setDoc(doc(db, 'tests', testId), { imageFolder: storageFolder }, { merge: true });
+                            document.getElementById('admin-image-folder').value = storageFolder;
+                        } catch (error) {
+                            failures.push({ name: 'Firestore image folder update', message: error.message || 'Could not save the image folder.' });
+                        }
+                    }
+                    this.showFailedFiles(failures);
+                    if (failures.length) {
+                        this.setStatus(`Uploaded ${uploadedCount} of ${files.length} images. Review the failed-file list below.`, 'error');
+                    } else {
+                        this.setStatus(`Uploaded all ${uploadedCount} image files and saved the image folder.`, 'success');
+                    }
+                    await this.loadExistingTests();
+                } catch (error) {
+                    console.error('Image upload failed', error);
+                    this.showFailedFiles([{ name: 'Image upload', message: error.message || 'Upload failed.' }]);
+                    this.setStatus('Image upload failed. Review the failed-file list.', 'error');
+                } finally {
+                    this.setUploading(false);
+                }
+            }
+        };
+
+        document.getElementById('access-form').addEventListener('submit', event => {
+            event.preventDefault();
+            adminApp.signIn();
+        });
+        document.getElementById('create-admin-form').addEventListener('submit', event => adminApp.createAdmin(event));
+        document.getElementById('lock-button').addEventListener('click', () => adminApp.requestLock());
+        document.getElementById('cancel-lock-button').addEventListener('click', () => {
+            document.getElementById('lock-confirmation').hidden = true;
+        });
+        document.getElementById('confirm-lock-button').addEventListener('click', () => adminApp.lock());
+        document.getElementById('admin-image-files').addEventListener('change', () => adminApp.setImageSummary());
+        document.getElementById('upload-json-button').addEventListener('click', () => adminApp.uploadTestJson());
+        document.getElementById('upload-images-button').addEventListener('click', () => adminApp.uploadTestImages());
+        document.getElementById('admin-test-id').addEventListener('input', event => {
+            if (adminApp.role !== 'owner') return;
+            const test = adminApp.testsById.get(event.target.value.trim());
+            document.getElementById('admin-is-sample').checked = test ? test.isSample === true : false;
+        });
+        document.getElementById('sample-delete-confirm-id').addEventListener('input', event => {
+            const pending = adminApp.pendingSampleDeletion;
+            document.getElementById('confirm-sample-delete').disabled =
+                !pending || event.target.value.trim() !== pending.testId || adminApp.isUploading;
+        });
+        document.getElementById('cancel-sample-delete').addEventListener('click', () => adminApp.closeSampleDeleteModal());
+        document.getElementById('confirm-sample-delete').addEventListener('click', () => adminApp.deleteSampleTestData());
+        onAuthStateChanged(auth, user => adminApp.handleAuthState(user));
+
+        window.addEventListener('beforeunload', event => {
+            if (!adminApp.isUploading) return;
+            event.preventDefault();
+            event.returnValue = '';
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') document.getElementById('lock-confirmation').hidden = true;
+            if (event.key === 'Escape') adminApp.closeSampleDeleteModal();
+        });
+    </script>
+</body>
+
+</html>
