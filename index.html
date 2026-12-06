@@ -4523,33 +4523,6 @@
                 return makePrompt(text);
             },
 
-            getImageFolderCandidates(folder, subject, baseNames) {
-                const normalizedFolder = folder.replace(/\/$/, '');
-                const normalizedSubject = (subject || 'unknown').toLowerCase();
-                const folderIncludesSubject = normalizedFolder.toLowerCase().endsWith(`/${normalizedSubject}`) ||
-                    normalizedFolder.toLowerCase() === normalizedSubject;
-                const primaryName = baseNames[0];
-                const fallbackNames = baseNames.slice(1);
-                const bases = folderIncludesSubject
-                    ? [
-                        `${normalizedFolder}/${primaryName}`,
-                        `${normalizedFolder}/${normalizedSubject}/${primaryName}`,
-                        ...fallbackNames.flatMap(name => [
-                            `${normalizedFolder}/${name}`,
-                            `${normalizedFolder}/${normalizedSubject}/${name}`
-                        ])
-                    ]
-                    : [
-                        `${normalizedFolder}/${normalizedSubject}/${primaryName}`,
-                        `${normalizedFolder}/${primaryName}`,
-                        ...fallbackNames.flatMap(name => [
-                            `${normalizedFolder}/${normalizedSubject}/${name}`,
-                            `${normalizedFolder}/${name}`
-                        ])
-                    ];
-                return [...new Set(bases.flatMap(base => this.getStorageImageCandidates(base)))];
-            },
-
             getCloudinaryUrl(path) {
                 const normalized = (path || '').replace(/^\/+/, '').replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/');
                 return `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${normalized}`;
@@ -4557,28 +4530,12 @@
 
             getQuestionImageMarkup(qIndex, renderToken = this.state.currentView === 'test-interface' ? this.imageRenderToken : -1) {
                 const q = this.questions[qIndex];
+                if (q?.hasImage !== true || !this.selectedTest?.imageFolder || !q.subject) return '';
                 const width = Math.max(20, Math.min(100, Math.round(this.state.imageScale * 100)));
-                let src = q?.image || q?.img || q?.imageUrl || '';
-                let srcCandidates = [];
-                if (src) {
-                    srcCandidates = this.getStorageImageCandidates(src);
-                }
-                if (this.selectedTest?.imageFolder) {
-                    const subject = (q.subject || 'unknown').toLowerCase();
-                    srcCandidates = [
-                        ...new Set([
-                            ...srcCandidates,
-                            ...this.getImageFolderCandidates(this.selectedTest.imageFolder, subject, [
-                                `q${qIndex + 1}`,
-                                `${qIndex + 1}`
-                            ])
-                        ])
-                    ];
-                }
-                if (!srcCandidates.length) return '';
+                const subject = q.subject.toLowerCase();
+                const src = this.getCloudinaryUrl(`${this.selectedTest.imageFolder}/${subject}/q${qIndex + 1}.png`);
                 this.imagePendingLoads += 1;
-                const srcAttr = srcCandidates.map(s => s.replace(/"/g, '&quot;')).join('||');
-                return `<img class="question-image" src="${srcCandidates[0]}" alt="Question ${qIndex + 1} figure" style="width:${width}%;display:none" data-render-token="${renderToken}" data-src-index="0" data-srcs="${srcAttr}" onload="app.handleImageLoaded(true,false,${renderToken},this)" onerror="app.tryNextImageSrc(this)">`;
+                return `<img class="question-image" src="${src}" alt="Question ${qIndex + 1} figure" style="width:${width}%;display:none" data-render-token="${renderToken}" data-src-index="0" data-srcs="${src}" onload="app.handleImageLoaded(true,false,${renderToken},this)" onerror="app.tryNextImageSrc(this)">`;
             },
 
             getOptionImageMarkup(qIndex, optIndex, renderToken = this.state.currentView === 'test-interface' ? this.imageRenderToken : -1) {
@@ -4586,26 +4543,7 @@
                 const option = q?.options?.[optIndex];
                 const width = Math.max(20, Math.min(100, Math.round(this.state.imageScale * 100)));
                 let src = option?.image || option?.img || option?.imageUrl || '';
-                let srcCandidates = [];
-                if (src) {
-                    srcCandidates = this.getStorageImageCandidates(src);
-                }
-                if (this.selectedTest?.imageFolder) {
-                    const subject = (q.subject || 'unknown').toLowerCase();
-                    const questionNumber = qIndex + 1;
-                    const imageNames = [
-                        `q${questionNumber}_${optIndex}`,
-                        `${questionNumber}_${optIndex}`,
-                        `q${questionNumber}_${'abcd'[optIndex]}`,
-                        `${questionNumber}_${'abcd'[optIndex]}`
-                    ];
-                    srcCandidates = [
-                        ...new Set([
-                            ...srcCandidates,
-                            ...this.getImageFolderCandidates(this.selectedTest.imageFolder, subject, imageNames)
-                        ])
-                    ];
-                }
+                const srcCandidates = src ? this.getStorageImageCandidates(src) : [];
                 if (!srcCandidates.length) return '';
                 this.imagePendingLoads += 1;
                 const srcAttr = srcCandidates.map(s => s.replace(/"/g, '&quot;')).join('||');
