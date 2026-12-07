@@ -212,6 +212,63 @@
             overflow-x: hidden;
         }
 
+        .submission-progress {
+            margin-bottom: 20px;
+            padding: 16px 18px;
+            border: 1px solid #cbdcf5;
+            border-radius: 12px;
+            background: #f4f9ff;
+        }
+
+        .submission-progress-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--navy-deep);
+            font-weight: 700;
+        }
+
+        .submission-progress-track {
+            height: 10px;
+            margin: 12px 0 8px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #dce5f1;
+        }
+
+        .submission-progress-bar {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--accent);
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .submission-progress-message {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .submission-progress.complete {
+            border-color: #b7e3c6;
+            background: #f0faf3;
+        }
+
+        .submission-progress.complete .submission-progress-bar {
+            background: var(--success);
+        }
+
+        .submission-progress.pending {
+            border-color: #f0d18a;
+            background: #fff9e9;
+        }
+
+        .submission-progress.pending .submission-progress-bar {
+            background: #d99500;
+        }
+
         .card {
             background: var(--surface);
             padding: 2.2rem;
@@ -3067,6 +3124,17 @@
                 <button class="btn btn-primary result-back-button" style="width:auto;" onclick="app.exitToProfile()">← Back to Tests</button>
             </div>
             <div style="background: #fff; padding: 25px; border-radius: 18px; box-shadow: var(--shadow);">
+                <div id="submission-progress" class="submission-progress hidden" role="status" aria-live="polite">
+                    <div class="submission-progress-heading">
+                        <span id="submission-progress-label">Submitting test</span>
+                        <span id="submission-progress-percent">0%</span>
+                    </div>
+                    <div class="submission-progress-track" role="progressbar" aria-label="Test submission progress"
+                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="submission-progress-bar" class="submission-progress-bar"></div>
+                    </div>
+                    <p id="submission-progress-message" class="submission-progress-message">Preparing your answers...</p>
+                </div>
                 <div id="result-details"
                     style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px;">
                 </div>
@@ -3166,6 +3234,7 @@
             },
             timerId: null,
             imageRenderToken: 0,
+            pendingResultData: null,
             _testsLoadPromise: null,
             testStatusFilter: 'all',
             activeTestFilters: {},
@@ -3815,34 +3884,53 @@
                 visibleTests.sort((a, b) => (a.order || 0) - (b.order || 0));
                 const statuses = await Promise.all(visibleTests.map(async (test) => {
                     if (!this.state.userEmail) {
-                        return { test, hasResult: false, hasSession: false };
+                        return { test, hasResult: false, hasSession: false, hasPendingResult: false };
                     }
                     const [resultDoc, sessionDoc] = await Promise.all([
                         this.fetchResult(this.state.userEmail, test.id),
                         this.fetchSession(`${this.state.userEmail}_${test.id}`)
                     ]);
+                    let hasResult = !!resultDoc;
+                    const pendingResult = !hasResult
+                        ? this.getPendingResult(this.state.userEmail, test.id)
+                        : null;
+                    if (pendingResult) {
+                        try {
+                            await this.persistResult(pendingResult);
+                            hasResult = true;
+                            try {
+                                await this.deleteSessionForTest(this.state.userEmail, test.id);
+                                localStorage.removeItem(`neet_state_${this.state.userEmail}_${test.id}`);
+                            } catch (error) {
+                                console.warn('Pending result uploaded, but saved session cleanup failed:', error);
+                            }
+                        } catch (error) {
+                            console.warn('Pending result could not be uploaded yet:', error);
+                        }
+                    }
                     return {
                         test,
-                        hasResult: !!resultDoc,
-                        hasSession: !!sessionDoc
+                        hasResult,
+                        hasSession: !!sessionDoc,
+                        hasPendingResult: !!pendingResult && !hasResult
                     };
                 }));
 
                 list.innerHTML = '';
                 const counts = { all: statuses.length, new: 0, 'in-progress': 0, completed: 0 };
-                statuses.forEach(({ hasResult, hasSession }) => {
+                statuses.forEach(({ hasResult, hasSession, hasPendingResult }) => {
                     if (hasResult) counts.completed++;
-                    else if (hasSession) counts['in-progress']++;
+                    else if (hasSession || hasPendingResult) counts['in-progress']++;
                     else counts.new++;
                 });
                 this.updateDashboardFilterCounts(counts);
 
-                statuses.forEach(({ test, hasResult, hasSession }, index) => {
+                statuses.forEach(({ test, hasResult, hasSession, hasPendingResult }, index) => {
                     const card = document.createElement('div');
                     card.className = 'test-card';
                     card.dataset.testId = String(test.id);
                     card.dataset.defaultOrder = String(index);
-                    const actionLabel = hasResult ? 'View Result' : hasSession ? 'Resume' : 'Start';
+                    const actionLabel = hasResult ? 'View Result' : hasPendingResult ? 'Retry Save' : hasSession ? 'Resume' : 'Start';
                     const titleText = test.title || 'Untitled Test';
                     const tagText = this.formatTestFacet(this.getTestCategoryValues(test, 'tags')
                         .map(value => this.formatTestCategoryLabel('tags', value)));
@@ -3852,8 +3940,8 @@
                     ]));
                     const syllabusText = this.formatTestFacet(syllabusValues
                         .map(value => this.formatTestCategoryLabel('chapters', value)));
-                    const statusText = hasResult ? 'Completed' : hasSession ? 'In Progress' : 'New';
-                    const statusClass = hasResult ? 'completed' : hasSession ? 'in-progress' : 'new';
+                    const statusText = hasResult ? 'Completed' : hasPendingResult ? 'Submission Pending' : hasSession ? 'In Progress' : 'New';
+                    const statusClass = hasResult ? 'completed' : hasPendingResult || hasSession ? 'in-progress' : 'new';
                     const questionCount = test.questions?.length || test.questionCount || 0;
                     const subjectValues = this.getTestCategoryValues(test, 'subjects');
                     const subjectNames = subjectValues.length
@@ -3938,7 +4026,9 @@
                     const selectButton = document.createElement('button');
                     selectButton.className = 'btn btn-primary';
                     selectButton.textContent = actionLabel;
-                    selectButton.onclick = () => hasSession && !hasResult
+                    selectButton.onclick = () => hasPendingResult
+                        ? this.retryPendingResult(this.state.userEmail, test.id, true)
+                        : hasSession && !hasResult
                         ? this.resumeTest(test.id)
                         : this.selectTest(test.id);
                     actions.appendChild(selectButton);
@@ -3957,6 +4047,7 @@
                     this.questions = Array.isArray(test.questions) ? test.questions : [];
                     this.state.testId = testId;
                     this.state.isSubmitted = true;
+                    document.getElementById('submission-progress').classList.add('hidden');
                     await this.showResultAnalytics({ ...existingResult, testId });
                     return;
                 }
@@ -4029,6 +4120,71 @@
                 return resultSnap.exists() ? resultSnap.data() : null;
             },
 
+            pendingResultKey(email, testId) {
+                return `neet_pending_result_${email}_${testId}`;
+            },
+
+            getPendingResult(email, testId) {
+                const pending = localStorage.getItem(this.pendingResultKey(email, testId));
+                if (!pending) {
+                    return this.pendingResultData?.email === email && this.pendingResultData?.testId === testId
+                        ? this.pendingResultData
+                        : null;
+                }
+                try {
+                    return JSON.parse(pending);
+                } catch (error) {
+                    console.error('Could not read the saved pending result:', error);
+                    localStorage.removeItem(this.pendingResultKey(email, testId));
+                    return null;
+                }
+            },
+
+            async persistResult(resultData) {
+                await setDoc(doc(db, "results", `${resultData.email}_${resultData.testId}`), resultData);
+                if (this.pendingResultData?.email === resultData.email && this.pendingResultData?.testId === resultData.testId) {
+                    this.pendingResultData = null;
+                }
+                try {
+                    localStorage.removeItem(this.pendingResultKey(resultData.email, resultData.testId));
+                } catch (error) {
+                    console.warn('Could not remove the uploaded pending result from local storage:', error);
+                }
+            },
+
+            async retryPendingResult(email, testId, refreshDashboard = false) {
+                const pendingResult = this.getPendingResult(email, testId);
+                if (!pendingResult) {
+                    this.notify('No pending result was found to retry.', 'error');
+                    return;
+                }
+                if (!refreshDashboard) {
+                    this.updateSubmissionProgress(75, 'Retrying the server upload...', 'pending');
+                }
+                try {
+                    await this.persistResult(pendingResult);
+                    if (!refreshDashboard) {
+                        this.updateSubmissionProgress(100, 'Your result is saved on the server.', 'complete');
+                    }
+                    try {
+                        await this.deleteSessionForTest(email, testId);
+                        localStorage.removeItem(`neet_state_${email}_${testId}`);
+                    } catch (error) {
+                        console.warn('Result uploaded, but saved session cleanup failed:', error);
+                    }
+                    this.notify('Your result was saved to the server.', 'success');
+                    const retryButton = document.getElementById('retry-result-save');
+                    if (retryButton) retryButton.remove();
+                    if (refreshDashboard) await this.renderTestSelector();
+                } catch (error) {
+                    console.error('Failed to retry saving the result:', error);
+                    if (!refreshDashboard) {
+                        this.updateSubmissionProgress(90, 'Upload is still pending. Your locally saved result is ready to retry.', 'pending');
+                    }
+                    this.notifyError(error, 'The result is still waiting to upload. Please try again when connected.');
+                }
+            },
+
             async loadTestById(testId) {
                 try {
                     const testRef = doc(db, "tests", testId);
@@ -4062,11 +4218,14 @@
             async deleteSessionFromFirebase() {
                 if (!this.state.userEmail || !this.state.testId) return;
                 try {
-                    const sessionId = `${this.state.userEmail}_${this.state.testId}`;
-                    await deleteDoc(doc(db, "sessions", sessionId));
+                    await this.deleteSessionForTest(this.state.userEmail, this.state.testId);
                 } catch (e) {
                     console.warn('Could not delete Firebase session', e);
                 }
+            },
+
+            async deleteSessionForTest(email, testId) {
+                await deleteDoc(doc(db, "sessions", `${email}_${testId}`));
             },
 
             computeSubjectMarks(responses) {
@@ -5347,6 +5506,28 @@
                 });
             },
 
+            updateSubmissionProgress(percent, message, status = 'in-progress') {
+                const container = document.getElementById('submission-progress');
+                const track = container?.querySelector('[role="progressbar"]');
+                const bar = document.getElementById('submission-progress-bar');
+                const statusLabel = document.getElementById('submission-progress-label');
+                const percentLabel = document.getElementById('submission-progress-percent');
+                const messageLabel = document.getElementById('submission-progress-message');
+                if (!container || !track || !bar || !statusLabel || !percentLabel || !messageLabel) return;
+
+                const boundedPercent = Math.max(0, Math.min(100, Math.round(percent)));
+                container.classList.remove('hidden', 'complete', 'pending');
+                if (status === 'complete' || status === 'pending') container.classList.add(status);
+                statusLabel.textContent = status === 'complete'
+                    ? 'Submission complete'
+                    : status === 'pending' ? 'Upload pending' : 'Submitting test';
+                bar.style.width = `${boundedPercent}%`;
+                track.setAttribute('aria-valuenow', String(boundedPercent));
+                track.setAttribute('aria-valuetext', message);
+                percentLabel.textContent = `${boundedPercent}%`;
+                messageLabel.textContent = message;
+            },
+
             async submitTest(isAutoSubmit = false) {
                 if (this.state.isSubmitted) return;
                 clearInterval(this.timerId);
@@ -5356,6 +5537,7 @@
                 }
                 this.state.isSubmitted = true;
                 this.showPage('result-page');
+                this.updateSubmissionProgress(10, 'Preparing your answers...');
                 document.getElementById('result-details').innerHTML = `<div style="grid-column: span 3; padding:18px; background:#f4f9ff; border-radius:10px; text-align:center;">Calculating results...</div>`;
                 document.getElementById('analytics-grid').innerHTML = '';
                 document.getElementById('breakdown-bars').innerHTML = '';
@@ -5382,12 +5564,30 @@
                     biologyMarks: subjectMarks.biology
                 };
 
-                let saveFailed = false;
+                this.pendingResultData = finalData;
+                let localCopySaved = false;
                 try {
-                    await setDoc(doc(db, "results", `${this.state.userEmail}_${this.state.testId}`), finalData);
+                    localStorage.setItem(this.pendingResultKey(finalData.email, finalData.testId), JSON.stringify(finalData));
+                    localCopySaved = true;
+                } catch (error) {
+                    console.error('Could not cache the pending result locally:', error);
+                }
+
+                let saveFailed = false;
+                this.updateSubmissionProgress(65, 'Uploading your result to the server...');
+                try {
+                    await this.persistResult(finalData);
+                    this.updateSubmissionProgress(100, 'Your result has been saved on the server.', 'complete');
                 } catch (error) {
                     saveFailed = true;
                     console.error('Failed to save the primary result document:', error);
+                    this.updateSubmissionProgress(
+                        90,
+                        localCopySaved
+                            ? 'Server upload failed. Your result is saved locally and ready to retry.'
+                            : 'Server upload failed. Your result is retained for retry in this session.',
+                        'pending'
+                    );
                 }
 
                 if (!saveFailed) {
@@ -5530,9 +5730,13 @@
                 if (saveFailed) {
                     document.getElementById('result-details').innerHTML += `
                         <div style="grid-column: 1 / -1; min-width:0; background:#fff3cd; padding:18px; border-radius:10px; border:1px solid #ffeeba; margin-top:12px; overflow-wrap:anywhere;">
-                            <strong>Note:</strong> Firebase could not save this result. Your results are available here for this session.
+                            <strong>Note:</strong> The server has not confirmed this result yet. Retry the upload before leaving this page.
+                            <button id="retry-result-save" class="btn btn-primary" type="button" style="margin:12px 0 0;">Retry saving result</button>
                         </div>
                     `;
+                    document.getElementById('retry-result-save').addEventListener('click', () =>
+                        this.retryPendingResult(resultData.email, resultData.testId)
+                    );
                 }
 
                 try {
