@@ -4115,13 +4115,17 @@
 
             async fetchResult(email, testId) {
                 if (!testId) return null;
-                const resultRef = doc(db, "results", `${email}_${testId}`);
+                const resultRef = doc(db, "results", this.resultDocumentId(email, testId));
                 const resultSnap = await getDoc(resultRef);
                 return resultSnap.exists() ? resultSnap.data() : null;
             },
 
+            resultDocumentId(email, testId) {
+                return `${String(email || '').trim().toLowerCase()}_${testId}`;
+            },
+
             pendingResultKey(email, testId) {
-                return `neet_pending_result_${email}_${testId}`;
+                return `neet_pending_result_${String(email || '').trim().toLowerCase()}_${testId}`;
             },
 
             getPendingResult(email, testId) {
@@ -4141,7 +4145,10 @@
             },
 
             async persistResult(resultData) {
-                await setDoc(doc(db, "results", `${resultData.email}_${resultData.testId}`), resultData);
+                const user = auth.currentUser;
+                if (!user) throw new Error('You must be signed in to save a test result.');
+                const resultWithOwner = { ...resultData, email: user.email || resultData.email, uid: user.uid };
+                await setDoc(doc(db, "results", this.resultDocumentId(resultData.email, resultData.testId)), resultWithOwner);
                 if (this.pendingResultData?.email === resultData.email && this.pendingResultData?.testId === resultData.testId) {
                     this.pendingResultData = null;
                 }
@@ -4179,7 +4186,12 @@
                 } catch (error) {
                     console.error('Failed to retry saving the result:', error);
                     if (!refreshDashboard) {
-                        this.updateSubmissionProgress(90, 'Upload is still pending. Your locally saved result is ready to retry.', 'pending');
+                        const errorCode = error?.code ? ` (${error.code})` : '';
+                        this.updateSubmissionProgress(90, `Upload is still pending${errorCode}. Your locally saved result is ready to retry.`, 'pending');
+                    }
+                    const errorDetail = document.getElementById('result-save-error');
+                    if (errorDetail) {
+                        errorDetail.textContent = `Latest upload error: ${error?.code || error?.message || 'Unknown Firebase error'}`;
                     }
                     this.notifyError(error, 'The result is still waiting to upload. Please try again when connected.');
                 }
@@ -4340,7 +4352,7 @@
                     chemistry: ownSubjectMarks.chemistry,
                     biology: ownSubjectMarks.biology
                 };
-                const ownId = `${resultData.email || this.state.userEmail}_${testId}`;
+                const ownId = this.resultDocumentId(resultData.email || this.state.userEmail, testId);
                 rows.set(ownId, ownScores);
 
                 const maximums = {
@@ -5530,6 +5542,10 @@
 
             async submitTest(isAutoSubmit = false) {
                 if (this.state.isSubmitted) return;
+                if (!auth.currentUser) {
+                    this.notify('Your sign-in session has expired. Log in again before submitting.', 'error');
+                    return;
+                }
                 clearInterval(this.timerId);
                 const confirmationModal = document.getElementById('app-confirm-modal');
                 if (confirmationModal && !confirmationModal.classList.contains('hidden')) {
@@ -5555,6 +5571,7 @@
                 const finalData = {
                     email: this.state.userEmail,
                     testId: this.state.testId,
+                    uid: auth.currentUser.uid,
                     score, correct, incorrect,
                     timeLeft: this.state.timeLeft,
                     timestamp: new Date().toISOString(),
@@ -5574,12 +5591,14 @@
                 }
 
                 let saveFailed = false;
+                let saveError = null;
                 this.updateSubmissionProgress(65, 'Uploading your result to the server...');
                 try {
                     await this.persistResult(finalData);
                     this.updateSubmissionProgress(100, 'Your result has been saved on the server.', 'complete');
                 } catch (error) {
                     saveFailed = true;
+                    saveError = error;
                     console.error('Failed to save the primary result document:', error);
                     this.updateSubmissionProgress(
                         90,
@@ -5602,10 +5621,10 @@
                     }
                     localStorage.removeItem(`neet_state_${this.state.userEmail}_${this.state.testId}`);
                 }
-                await this.showResultAnalytics(finalData, saveFailed);
+                await this.showResultAnalytics(finalData, saveFailed, saveError);
             },
 
-            async showResultAnalytics(resultData, saveFailed = false) {
+            async showResultAnalytics(resultData, saveFailed = false, saveError = null) {
                 if (saveFailed) {
                     resultData = { ...resultData, rank: 'N/A', totalParticipants: 'N/A' };
                 } else {
@@ -5731,9 +5750,14 @@
                     document.getElementById('result-details').innerHTML += `
                         <div style="grid-column: 1 / -1; min-width:0; background:#fff3cd; padding:18px; border-radius:10px; border:1px solid #ffeeba; margin-top:12px; overflow-wrap:anywhere;">
                             <strong>Note:</strong> The server has not confirmed this result yet. Retry the upload before leaving this page.
+                            <div id="result-save-error" style="margin-top:8px; font-size:12px; overflow-wrap:anywhere;"></div>
                             <button id="retry-result-save" class="btn btn-primary" type="button" style="margin:12px 0 0;">Retry saving result</button>
                         </div>
                     `;
+                    const errorDetail = document.getElementById('result-save-error');
+                    errorDetail.textContent = saveError?.code || saveError?.message
+                        ? `Firebase error: ${saveError.code || saveError.message}`
+                        : '';
                     document.getElementById('retry-result-save').addEventListener('click', () =>
                         this.retryPendingResult(resultData.email, resultData.testId)
                     );
