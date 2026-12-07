@@ -3692,6 +3692,21 @@
                 const testsById = new Map(this.tests.map(test => [test.id, test]));
                 const activeFilters = Object.entries(this.activeTestFilters)
                     .filter(([, values]) => values.length);
+                const selectedSubjects = this.activeTestFilters.subjects || [];
+                cards.sort((a, b) => {
+                    if (selectedSubjects.length === 1) {
+                        const selectedSubject = selectedSubjects[0];
+                        const priority = card => {
+                            const subjects = this.getTestCategoryValues(testsById.get(card.dataset.testId), 'subjects');
+                            if (!subjects.includes(selectedSubject)) return 2;
+                            return subjects.length === 1 ? 0 : 1;
+                        };
+                        const subjectPriority = priority(a) - priority(b);
+                        if (subjectPriority) return subjectPriority;
+                    }
+                    return Number(a.dataset.defaultOrder) - Number(b.dataset.defaultOrder);
+                });
+                cards.forEach(card => list.appendChild(card));
                 let visibleCount = 0;
                 cards.forEach(card => {
                     const matchesSearch = !queryText || (card.dataset.search || '').includes(queryText);
@@ -3822,10 +3837,11 @@
                 });
                 this.updateDashboardFilterCounts(counts);
 
-                statuses.forEach(({ test, hasResult, hasSession }) => {
+                statuses.forEach(({ test, hasResult, hasSession }, index) => {
                     const card = document.createElement('div');
                     card.className = 'test-card';
                     card.dataset.testId = String(test.id);
+                    card.dataset.defaultOrder = String(index);
                     const actionLabel = hasResult ? 'View Result' : hasSession ? 'Resume' : 'Start';
                     const titleText = test.title || 'Untitled Test';
                     const tagText = this.formatTestFacet(this.getTestCategoryValues(test, 'tags')
@@ -3843,6 +3859,9 @@
                     const subjectNames = subjectValues.length
                         ? subjectValues.map(subject => this.formatTestCategoryLabel('subjects', subject)).join(', ')
                         : 'N/A';
+                    const subjectScopeLabel = subjectValues.length === 1
+                        ? `${this.formatTestCategoryLabel('subjects', subjectValues[0])}-only test`
+                        : subjectValues.length > 1 ? 'Mixed-subject test' : '';
 
                     const categorySearch = [
                         'subjects', 'targetClasses', 'testScopes', 'duration', 'questionSets',
@@ -3890,9 +3909,15 @@
                     });
                     details.append(statusRow, title, description, meta);
 
-                    if (tagText || syllabusText) {
+                    if (tagText || syllabusText || subjectScopeLabel) {
                         const tags = document.createElement('div');
                         tags.className = 'test-tags';
+                        if (subjectScopeLabel) {
+                            const subjectScope = document.createElement('span');
+                            subjectScope.className = 'test-tag';
+                            subjectScope.textContent = subjectScopeLabel;
+                            tags.appendChild(subjectScope);
+                        }
                         if (tagText) {
                             const tag = document.createElement('span');
                             tag.className = 'test-tag';
