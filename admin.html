@@ -103,6 +103,7 @@
         input[type="text"],
         input[type="email"],
         input[type="password"],
+        input[type="number"],
         textarea {
             width: 100%;
             padding: 12px 13px;
@@ -296,6 +297,60 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
+        }
+
+        .test-description-input {
+            min-height: 76px;
+            font-family: inherit;
+        }
+
+        .test-metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .metadata-fieldset {
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #fbfcff;
+        }
+
+        .metadata-fieldset legend {
+            padding: 0 5px;
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .metadata-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .metadata-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #fff;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .metadata-option input {
+            width: auto;
+            margin: 0;
+            accent-color: var(--accent);
         }
 
         .status {
@@ -533,6 +588,10 @@
                 gap: 0;
             }
 
+            .test-metadata-grid {
+                grid-template-columns: 1fr;
+            }
+
             .owner-admin-form {
                 grid-template-columns: 1fr;
                 gap: 12px;
@@ -610,7 +669,7 @@
 
                 <section class="panel" aria-labelledby="test-upload-heading">
                     <h2 id="test-upload-heading">Test Details &amp; JSON Upload</h2>
-                    <p class="panel-intro">Upload one or more subject JSON files, or paste a single test object/questions array.</p>
+                    <p class="panel-intro">Set the student-facing details and categories here, then upload one or more question JSON files.</p>
                     <div class="two-column-fields">
                         <div class="field-group">
                             <label for="admin-test-id">Test Document ID</label>
@@ -621,6 +680,87 @@
                             <input id="admin-image-folder" type="text" placeholder="Defaults to the test ID" autocomplete="off">
                         </div>
                     </div>
+                    <div class="two-column-fields" style="margin-top: 14px;">
+                        <div class="field-group">
+                            <label for="admin-test-title">Student-facing test name</label>
+                            <input id="admin-test-title" type="text" placeholder="e.g. NEET Full Syllabus Test 1" maxlength="120" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="admin-time-limit">Duration (minutes)</label>
+                            <input id="admin-time-limit" type="number" min="1" max="1440" step="1" value="180" required>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label for="admin-test-description">Description (optional)</label>
+                        <textarea id="admin-test-description" class="test-description-input" maxlength="500"
+                            placeholder="A short note students will see on the test card."></textarea>
+                    </div>
+                    <div class="test-metadata-grid" aria-label="Student test categories">
+                        <fieldset class="metadata-fieldset">
+                            <legend>Subjects</legend>
+                            <div class="metadata-options">
+                                <label class="metadata-option"><input type="checkbox" name="admin-subjects" value="physics"> Physics</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-subjects" value="chemistry"> Chemistry</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-subjects" value="biology"> Biology</label>
+                            </div>
+                            <p class="help-text" style="margin:8px 0 0;">Leave blank to infer subjects from the questions.</p>
+                        </fieldset>
+                        <fieldset class="metadata-fieldset">
+                            <legend>Target class</legend>
+                            <div class="metadata-options">
+                                <label class="metadata-option"><input type="checkbox" name="admin-classes" value="class-11"> Class 11</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-classes" value="class-12"> Class 12</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-classes" value="dropper"> Dropper</label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="metadata-fieldset">
+                            <legend>Length / syllabus coverage</legend>
+                            <div class="metadata-options">
+                                <label class="metadata-option"><input type="checkbox" name="admin-scopes" value="full-syllabus"> Full syllabus</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-scopes" value="part-syllabus"> Part syllabus</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-scopes" value="minor-test"> Minor test</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-scopes" value="rapid-revision"> Rapid revision</label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="metadata-fieldset">
+                            <legend>Question set</legend>
+                            <div class="metadata-options">
+                                <label class="metadata-option"><input type="checkbox" name="admin-question-sets" value="assertion-reason-only"> Assertion–Reason only</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-question-sets" value="match-only"> Match only</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-question-sets" value="statement-based"> Statement based</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-question-sets" value="passage-based"> Passage based</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-question-sets" value="subject-specific"> Subject-specific</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-question-sets" value="numerical-practice"> Numerical practice</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-question-sets" value="diagram-practice"> Diagram practice</label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="metadata-fieldset">
+                            <legend>Source</legend>
+                            <div class="metadata-options">
+                                <label class="metadata-option"><input type="checkbox" name="admin-sources" value="ncert-only"> NCERT only</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-sources" value="pyq-based"> PYQ based</label>
+                            </div>
+                        </fieldset>
+                        <fieldset class="metadata-fieldset">
+                            <legend>Difficulty</legend>
+                            <div class="metadata-options">
+                                <label class="metadata-option"><input type="checkbox" name="admin-difficulty" value="easy"> Easy</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-difficulty" value="moderate"> Moderate</label>
+                                <label class="metadata-option"><input type="checkbox" name="admin-difficulty" value="difficult"> Difficult</label>
+                            </div>
+                        </fieldset>
+                    </div>
+                    <div class="two-column-fields" style="margin-top: 14px;">
+                        <div class="field-group">
+                            <label for="admin-test-chapters">Chapters / units</label>
+                            <input id="admin-test-chapters" type="text" placeholder="Comma-separated, e.g. Kinematics, Laws of Motion">
+                        </div>
+                        <div class="field-group">
+                            <label for="admin-test-tags">Extra filter tags</label>
+                            <input id="admin-test-tags" type="text" placeholder="Comma-separated, e.g. formula practice, exam week">
+                        </div>
+                    </div>
+                    <p class="help-text">Question count is taken from the uploaded question set. Name, duration, and categories above are saved from this admin form, not from the JSON.</p>
                     <div id="sample-mark-field" class="field-group sample-test-field" hidden>
                         <label for="admin-is-sample">
                             <input id="admin-is-sample" type="checkbox">
@@ -675,7 +815,7 @@
 
             <aside class="panel existing-tests" aria-labelledby="existing-tests-heading">
                 <h2 id="existing-tests-heading">Existing Tests</h2>
-                <p class="panel-intro">Select a test to pre-fill its ID and image folder.</p>
+                <p class="panel-intro">Select a test to pre-fill its details, categories, and image folder.</p>
                 <div id="existing-tests-list" class="test-list" aria-live="polite">
                     <div class="empty-list">Sign in to load tests.</div>
                 </div>
@@ -1057,6 +1197,53 @@
                 }
             },
 
+            parseMetadataList(value) {
+                const values = Array.isArray(value) ? value : String(value || '').split(/[,\n;]/);
+                return Array.from(new Set(values.map(item => String(item).trim()).filter(Boolean)));
+            },
+
+            getSelectedMetadata(name) {
+                return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`))
+                    .map(input => input.value);
+            },
+
+            setSelectedMetadata(name, values) {
+                const selected = new Set(this.parseMetadataList(values).map(value => value.toLowerCase()));
+                document.querySelectorAll(`input[name="${name}"]`).forEach(input => {
+                    input.checked = selected.has(input.value.toLowerCase());
+                });
+            },
+
+            populateTestForm(test) {
+                document.getElementById('admin-test-id').value = test.id || '';
+                document.getElementById('admin-image-folder').value = test.imageFolder || test.imagePath || '';
+                document.getElementById('admin-test-title').value = test.title || '';
+                document.getElementById('admin-test-description').value = test.description || '';
+                document.getElementById('admin-time-limit').value = Number(test.timeLimit) > 0 ? test.timeLimit : 180;
+                const chapters = this.parseMetadataList(test.chapters);
+                const tags = this.parseMetadataList(test.tags);
+                const sections = Array.isArray(test.sections) ? test.sections : this.parseMetadataList(test.sections);
+                document.getElementById('admin-test-chapters').value =
+                    (chapters.length ? chapters : this.parseMetadataList(test.syllabus)).join(', ');
+                document.getElementById('admin-test-tags').value =
+                    (tags.length ? tags : this.parseMetadataList(test.tag)).join(', ');
+                const subjects = this.parseMetadataList(test.subjects);
+                this.setSelectedMetadata('admin-subjects', subjects.length
+                    ? subjects
+                    : sections.map(subject => String(subject).toLowerCase()));
+                this.setSelectedMetadata('admin-classes', test.targetClasses);
+                this.setSelectedMetadata('admin-scopes', test.testScopes);
+                this.setSelectedMetadata('admin-question-sets', test.questionSets);
+                const sources = this.parseMetadataList(test.sources).map(source =>
+                    source.toLowerCase() === 'ncert-based' ? 'ncert-only' : source
+                );
+                this.setSelectedMetadata('admin-sources', sources);
+                this.setSelectedMetadata('admin-difficulty', test.difficulty);
+                if (this.role === 'owner') {
+                    document.getElementById('admin-is-sample').checked = test.isSample === true;
+                }
+            },
+
             async loadExistingTests() {
                 const list = document.getElementById('existing-tests-list');
                 list.replaceChildren();
@@ -1095,11 +1282,7 @@
                         meta.textContent = `${questionCount} questions · Images: ${test.imageFolder || test.imagePath || 'not set'}`;
                         button.append(title, meta);
                         button.addEventListener('click', () => {
-                            document.getElementById('admin-test-id').value = test.id;
-                            document.getElementById('admin-image-folder').value = test.imageFolder || test.imagePath || '';
-                            if (this.role === 'owner') {
-                                document.getElementById('admin-is-sample').checked = test.isSample === true;
-                            }
+                            this.populateTestForm(test);
                             document.getElementById('admin-test-id').focus();
                             this.setStatus(`Selected ${test.id} for editing or image upload.`, 'info');
                         });
@@ -1288,12 +1471,31 @@
             async uploadTestJson() {
                 const testId = document.getElementById('admin-test-id').value.trim();
                 const folderPath = document.getElementById('admin-image-folder').value.trim();
+                const title = document.getElementById('admin-test-title').value.trim();
+                const description = document.getElementById('admin-test-description').value.trim();
+                const timeLimit = Number(document.getElementById('admin-time-limit').value);
+                const selectedSubjects = this.getSelectedMetadata('admin-subjects');
+                const targetClasses = this.getSelectedMetadata('admin-classes');
+                const testScopes = this.getSelectedMetadata('admin-scopes');
+                const questionSets = this.getSelectedMetadata('admin-question-sets');
+                const sourcesSelected = this.getSelectedMetadata('admin-sources');
+                const difficulty = this.getSelectedMetadata('admin-difficulty');
+                const chapters = this.parseMetadataList(document.getElementById('admin-test-chapters').value);
+                const tags = this.parseMetadataList(document.getElementById('admin-test-tags').value);
                 const fileInput = document.getElementById('admin-json-file');
                 const pasteInput = document.getElementById('admin-json-paste');
                 const pastedJson = pasteInput.value.trim();
                 const files = Array.from(fileInput.files || []);
                 if (!testId) {
                     this.setStatus('Enter a test document ID.', 'error');
+                    return;
+                }
+                if (!title) {
+                    this.setStatus('Enter a student-facing test name.', 'error');
+                    return;
+                }
+                if (!Number.isInteger(timeLimit) || timeLimit < 1 || timeLimit > 1440) {
+                    this.setStatus('Enter a test duration from 1 to 1440 minutes.', 'error');
                     return;
                 }
                 if (!files.length && !pastedJson) {
@@ -1307,11 +1509,6 @@
                 try {
                     const sources = files.map(file => ({ name: file.name, read: () => file.text() }));
                     if (pastedJson) sources.push({ name: 'pasted JSON', read: async () => pastedJson });
-                    let title = '';
-                    let description = '';
-                    let tag = '';
-                    let syllabus = '';
-                    let timeLimit = 180;
                     const questions = [];
                     const subjects = new Set();
 
@@ -1327,11 +1524,6 @@
                         }
                         const baseSubject = source.name.replace(/\.[^/.]+$/, '').trim().toLowerCase();
                         const subject = (data.subject || data.section || (source.name === 'pasted JSON' ? '' : baseSubject) || 'unknown').toLowerCase();
-                        if (!title && data.title) title = data.title;
-                        if (!description && data.description) description = data.description;
-                        if (!tag && data.tag) tag = data.tag;
-                        if (!syllabus && data.syllabus) syllabus = data.syllabus;
-                        if (data.timeLimit) timeLimit = data.timeLimit;
 
                         const rawQuestions = Array.isArray(data.questions) ? data.questions : Array.isArray(data) ? data : null;
                         if (!rawQuestions) {
@@ -1362,17 +1554,26 @@
                     if (!questions.length) throw new Error('No questions found in the selected JSON.');
                     const existingSnapshot = await getDoc(doc(db, 'tests', testId));
                     const existingTest = existingSnapshot.exists() ? existingSnapshot.data() : {};
-                    const sections = Array.from(subjects).map(subject => subject.charAt(0).toUpperCase() + subject.slice(1));
+                    const categorizedSubjects = selectedSubjects.length ? selectedSubjects : Array.from(subjects);
+                    const sections = categorizedSubjects.map(subject => subject.charAt(0).toUpperCase() + subject.slice(1));
                     const imageFolder = folderPath
                         ? this.normalizeStorageFolder(folderPath)
                         : (existingTest.imageFolder || testId);
                     const testDocument = {
                         ...existingTest,
-                        title: title || `Test ${testId}`,
-                        description: description || '',
-                        tag: tag || existingTest.tag || '',
-                        syllabus: syllabus || existingTest.syllabus || '',
+                        title,
+                        description,
+                        tag: tags.join(', '),
+                        syllabus: chapters.join(', '),
                         timeLimit,
+                        subjects: categorizedSubjects,
+                        targetClasses,
+                        testScopes,
+                        questionSets,
+                        sources: sourcesSelected,
+                        difficulty,
+                        chapters,
+                        tags,
                         sections,
                         questionCount: questions.length,
                         imageFolder: imageFolder || '',
@@ -1389,7 +1590,7 @@
                     await setDoc(doc(db, 'tests', testId), testDocument);
                     fileInput.value = '';
                     pasteInput.value = '';
-                    this.setStatus(`Test ${testId} saved with ${questions.length} questions across ${sections.length} subjects.`, 'success');
+                    this.setStatus(`Test ${title} saved with ${questions.length} questions across ${sections.length} subjects.`, 'success');
                     await this.loadExistingTests();
                     if (this.role === 'owner') await this.loadSampleTests();
                 } catch (error) {
@@ -1555,9 +1756,11 @@
         document.getElementById('upload-json-button').addEventListener('click', () => adminApp.uploadTestJson());
         document.getElementById('upload-images-button').addEventListener('click', () => adminApp.uploadTestImages());
         document.getElementById('admin-test-id').addEventListener('input', event => {
-            if (adminApp.role !== 'owner') return;
             const test = adminApp.testsById.get(event.target.value.trim());
-            document.getElementById('admin-is-sample').checked = test ? test.isSample === true : false;
+            if (test) adminApp.populateTestForm(test);
+            if (adminApp.role === 'owner') {
+                document.getElementById('admin-is-sample').checked = test ? test.isSample === true : false;
+            }
         });
         document.getElementById('sample-delete-confirm-id').addEventListener('input', event => {
             const pending = adminApp.pendingSampleDeletion;
