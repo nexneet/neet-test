@@ -1,0 +1,224 @@
+Title: NEET Mock Test 6
+Description: Physics, Chemistry, Biology sample test.
+TimeLimit: 180
+
+Privacy and security rules:
+
+- Generated test JSON must contain only test metadata and question content.
+- Never include student or admin personal information, email addresses, phone numbers, passwords, access tokens, Firebase configuration, API keys, service-account credentials, or Cloudinary secrets.
+- Do not add app configuration or account details to question text, options, image paths, or metadata.
+
+Mandatory JSON generation rules (apply to every JSON output):
+
+- Return exactly one JSON value. When generating JSON to paste into an uploader, return only the JSON text: no Markdown code fences, headings, explanations, comments, or text before/after it.
+- The first non-whitespace character must start the one root object `{` or array `[`. The last non-whitespace character must close that same root. Do not output multiple JSON values.
+- Do not add a byte-order mark (BOM), semicolon, or any non-JSON prefix/suffix.
+- Use straight ASCII double quotes (`"`) around every object key and every string value. Smart quotes (`“ ”`) are not JSON quote delimiters. Use a colon between each key and value, and commas between adjacent items.
+- Never add a trailing comma after the last item in an object or array. Do not omit commas between fields/items, colons between keys and values, or matching closing `}` / `]` characters.
+- Do not repeat an object key. Do not use JavaScript-only values or syntax: no single-quoted strings, comments (`//` or `/* */`), undefined, NaN, Infinity, unquoted object keys, or assignments.
+- JSON numbers cannot have a leading `+`, a leading zero on a multi-digit integer, or a missing digit before/after the decimal point. Write `0.5`, not `.5`; `1.0`, not `1.`; and `0`, not `00`. Do not quote numeric fields such as `"correct": 0`.
+- JSON literals are lowercase `true`, `false`, and `null`. Do not use `True`, `False`, or `None`.
+- Inside a JSON string, escape every literal double quote as `\"`. Represent a literal backslash as `\\` in the JSON source. This is especially important for LaTeX: write `$\\phi$` and `$\\frac{1}{2}$`, not `$\phi$` or `$\frac{1}{2}$`.
+- Do not put local Windows paths such as `C:\folder\q1.png` in image fields. Backslashes can create invalid JSON escapes, and local paths are not supported image values. Use an HTTPS image URL or a relative Cloudinary public ID.
+- Math delimiters are ordinary text, not JSON syntax. Put `$...$` or `$$...$$` inside a quoted JSON string; never put `$` or `$$` around a value outside its quotes.
+- Every option must itself be a valid JSON string or an object. For example, write `"options": ["9.95 s"]` or `"options": ["$$9.95\\,\\mathrm{s}$$"]`. Do not write `"options": [$$"9.95 s"$$]`.
+- If a JSON parser reports `Unexpected token '$'`, find any `$` or `$$` outside a quoted string and move the math delimiters inside the string.
+- The only valid JSON backslash escapes are \", \\, \/, \b, \f, \n, \r, \t, and \u followed by exactly four hexadecimal digits. Do not use other backslash-letter combinations.
+- Do not put an actual line break, tab, or other control character inside a quoted string. Use `\n`, `\t`, or another valid escape, or keep the text on one line. Ordinary Unicode text is allowed inside strings; do not use typographic quotes to delimit JSON strings.
+- Keep all text, quotes, formulas, and punctuation inside their string values. Do not include raw HTML <img> tags.
+- Before returning the output, validate it as strict JSON (not JavaScript or JSON5). Check strings/escapes, number syntax, commas/colons, unique keys, and every opening/closing brace and bracket. Then check the uploader-specific schema below. If any check fails, repair the JSON and repeat the checks; never return a failed draft.
+
+Common escaping example:
+
+Invalid JSON (the single backslash before p is not a valid JSON escape):
+{"text": "Find $\phi$."}
+
+Valid JSON (the JSON source has two backslashes; the app receives one LaTeX backslash):
+{"text": "Find $\\phi$."}
+
+Math inside an option string:
+
+Invalid JSON (the dollar delimiters are outside the quoted string):
+{"options": [$$"9.95 s"$$]}
+
+Valid JSON (the whole option, including its math delimiters, is one quoted string):
+{"options": ["$$9.95\\,\\mathrm{s}$$"]}
+
+Valid quotes and line break inside a string:
+{"text": "The term \"allele\" is important.\nReview the definition."}
+
+Common parser errors to prevent:
+
+- `Unexpected token '$'`: a math delimiter is outside a JSON string. Quote the complete value, including its math delimiters.
+- `Bad escaped character`: a string contains a backslash followed by an invalid escape letter. Double the backslash in the JSON source.
+- `Unexpected end`, `Unterminated string`, or `Unexpected end of JSON input`: close every quote and every object/array bracket; make sure the output was not cut off.
+- `Expected property name` or an error near `:`: use a quoted key followed by a colon, for example `"subject": "biology"`.
+- `Unexpected token` near a quote: check for single/smart quotes, an unescaped `"` inside a string, or extra characters before/after the root JSON value.
+- An error near `,`, `]`, or `}`: check for a missing comma between items, a trailing comma after the last item, or a missing/mismatched bracket.
+- `Unexpected number` or an error near a number: check for leading zeros, `.5`, `1.`, `+1`, or a quoted value where a number is required.
+- If JSON parsing succeeds but upload fails, check required fields, field types, subject spelling, options, and the zero-based `correct` index. That is a schema/validation error, not a JSON syntax error.
+
+Choose the root shape that matches the uploader:
+
+- Mock test uploader: use a test object containing a "questions" array, or a top-level array of question objects. Each question must have a non-empty "options" array, a lowercase subject, and "correct" as an integer from 0 through options.length - 1.
+- Flashcard uploader: use one question object, a top-level question array, or an object containing a "questions" array. Each question needs at least two options, a lowercase subject, and "correct" as an integer from 0 through options.length - 1.
+- Do not mix the test metadata form with a question object or put multiple top-level JSON values in one output.
+- A JSON syntax check does not guarantee that the uploader accepts the data. Also verify the required fields and zero-based correct index described in the appropriate section below.
+
+Questions: array of objects
+
+Each question object must contain:
+
+subject : physics / chemistry / biology
+text or question : question text
+options : array of strings or objects
+correct : zero-based correct option index (0, 1, 2, ...)
+
+Optional question fields:
+
+- type: direct / assertion-reason / match / statement / passage / diagram / equation / numerical / scenario
+- assertion or assertionText; reason or reasonText
+- columnA, list1, or leftColumn; columnB, list2, or rightColumn
+- statements or statementList
+- passage, comprehension, or paragraph
+- image, img, or imageUrl
+- options[i].image: option image URL or relative Cloudinary public ID path
+- If type is omitted or "unknown", the app can detect assertion/reason, match columns, and statement lists from their structured fields or common stem labels.
+
+Math rules:
+
+Inline math: $...$
+Display math: $$...$$
+KaTeX delimiters \( ... \) and \[ ... \] are also supported
+Superscript: t^2
+Subscript: x_1
+In JSON strings, escape LaTeX backslashes exactly once for JSON: JSON source \\phi becomes \phi in the displayed question. For example, write "$\\frac{d\\phi}{dt}$" in JSON.
+For a formula used as an answer option, quote the entire option string too. Example JSON source: "options": ["$9.95\\,\\mathrm{s}$"].
+
+Important rules:
+
+- subject must be lowercase
+- correct must be an integer index (0, 1, 2, ...)
+- do not include HTML <img> tags inside text
+- image may be an HTTPS image URL or a relative Cloudinary public ID path
+- do not include the Cloudinary version prefix like v1782633759/
+- use option objects only when you need option-specific metadata
+- match questions should use column arrays instead of hand-written HTML tables
+- assertion/reason, statements, and passage content should use their structured fields
+
+Cloudinary image naming conventions:
+
+- Question image: <testFolder>/<subject>/q<number>
+  - The number is the question number shown in the test (for example, Question No. 6 uses q6).
+- Option image: <testFolder>/<subject>/q<number>_<optionIndex>
+  - Example: q20_0 means the 1st option image for question 20, q20_1 means the 2nd option image for question 20
+  - Use q<number>_0 for the first option image; option indexing is zero-based
+- Option suffixes _a through _d are also accepted by the image uploader.
+- The test view also checks simple q<number> and <number> filenames with .png, .jpg, .jpeg, or .webp extensions.
+- Direct HTTPS image URLs in question and option image fields are supported.
+- Images uploaded through the admin uploader have their versioned Cloudinary URLs saved automatically; existing Cloudinary images must be uploaded through it once to save their versions.
+
+Example public IDs:
+- aiats/physics/q4
+- aiats/physics/q4_0
+- aiats/biology/q25
+
+Example JSON format:
+
+{
+  "title": "NEET Mock Test 6",
+  "description": "Sample test with math and images.",
+  "timeLimit": 180,
+  "questions": [
+    {
+      "subject": "physics",
+      "text": "Given $\\phi = 5t^2 + 3t + 16$, what is $\\frac{d\\phi}{dt}$?",
+      "options": [
+        "$10t + 3$",
+        "$5t + 3$",
+        "$10t^2 + 3$",
+        "$2t + 3$"
+      ],
+      "correct": 0
+    },
+    {
+      "subject": "physics",
+      "type": "diagram",
+      "text": "A mass is attached to a string as shown in the figure.",
+      "image": "aiats/physics/q4",
+      "options": [
+        { "text": "2 N", "image": "aiats/physics/q4_0" },
+        { "text": "4 N", "image": "aiats/physics/q4_1" },
+        { "text": "6 N", "image": "aiats/physics/q4_2" },
+        { "text": "8 N", "image": "aiats/physics/q4_3" }
+      ],
+      "correct": 2
+    },
+    {
+      "subject": "biology",
+      "type": "statement",
+      "text": "Which option correctly evaluates the following statements?",
+      "statements": [
+        "Statement I: Chromosomes align at the equatorial plate during metaphase.",
+        "Statement II: Sister chromatids separate during anaphase."
+      ],
+      "options": [
+        "Statement I only",
+        "Statement II only",
+        "Both statements",
+        "Neither statement"
+      ],
+      "correct": 2
+    }
+  ]
+}
+
+The uploader accepts either a test object with a "questions" array (as above) or a top-level JSON array of questions. For question-only generation, output a valid JSON array. Each question must have:
+- "subject": "physics" | "chemistry" | "biology"
+- "type": "direct" | "assertion-reason" | "match" | "statement" | "passage" | "diagram" | "equation" | "numerical" | "scenario"
+- "text" or "question": question stem (use $...$ for inline math/formulas and $$...$$ for display equations)
+- For "match": include "columnA": [...] and "columnB": [...] (aliases: list1/leftColumn and list2/rightColumn)
+- For "assertion-reason": include "assertion": "..." and "reason": "..." (aliases: assertionText/reasonText)
+- For "statement": include "statements": [...] (alias: statementList)
+- For "passage": include "passage": "..." (aliases: comprehension/paragraph)
+- For images, use "image", "img", or "imageUrl"; values may be HTTPS URLs or relative Cloudinary public IDs.
+- "options": array of 4 strings (or objects with "text")
+- "correct": integer index 0, 1, 2, or 3
+- Include only test content; exclude all personal information, credentials, keys, and app configuration.
+Output ONLY valid JSON with no markdown commentary.
+
+
+Flashcard JSON (admin flashcard uploader)
+
+Flashcards are uploaded separately from mock tests. Use one question object, a top-level question array, or an object containing a "questions" array. Each question must contain:
+
+- The admin uploader auto-fixes some unambiguous formatting mistakes (Markdown fences/surrounding text, BOM, trailing commas, raw control characters, common raw LaTeX backslashes, and math delimiters around a quoted option). It does not guess missing content, keys, or separators; always generate strict JSON.
+- subject: physics / chemistry / biology
+- question (or text): question stem
+- options: array of at least two strings or objects with a "text" string
+- correct: zero-based integer option index
+
+Optional fields:
+
+- explanation: explanation shown immediately after an answer (plain text or LaTeX)
+- topic: topic label
+- image: HTTPS image URL or relative Cloudinary public ID
+- difficulty: difficulty label
+
+Example:
+
+[
+  {
+    "subject": "biology",
+    "topic": "Cell Biology",
+    "difficulty": "moderate",
+    "question": "Which organelle is the primary site of ATP synthesis?",
+    "options": ["Golgi apparatus", "Mitochondrion", "Lysosome", "Ribosome"],
+    "correct": 1,
+    "explanation": "Oxidative phosphorylation in mitochondria produces most cellular ATP."
+  }
+]
+
+Do not include student/admin personal data, credentials, or app configuration in flashcard JSON.
+
+Doubt moderation data is app-managed and does not belong in question JSON. Student requests are grouped by test ID and question index. Only admins publish official explanations (text/LaTeX, HTTPS link, and/or HTTPS image).
