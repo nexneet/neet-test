@@ -1645,6 +1645,93 @@
             box-shadow: 0 0 0 2px rgba(31, 111, 235, 0.2);
         }
 
+        .app-bottom-nav {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1100;
+            display: none;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+            border-top: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 -6px 20px rgba(24, 40, 62, 0.08);
+            backdrop-filter: blur(12px);
+        }
+
+        .app-bottom-nav.visible {
+            display: flex;
+        }
+
+        .app-bottom-nav button {
+            display: inline-flex;
+            min-width: 130px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            color: var(--muted);
+            background: transparent;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .app-bottom-nav button.active,
+        .app-bottom-nav button:hover {
+            border-color: #d9dcff;
+            color: #4338ca;
+            background: var(--accent-soft);
+        }
+
+        .app-content-page {
+            min-height: 100vh;
+            padding-bottom: 90px;
+            overflow-y: auto;
+            background: #f4f7fb;
+        }
+
+        #result-page {
+            padding-bottom: 90px !important;
+        }
+
+        .flashcard-option {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--navy);
+            background: #fff;
+            text-align: left;
+        }
+
+        .flashcard-option.correct {
+            border-color: var(--success);
+            background: #e8f7ed;
+        }
+
+        .flashcard-option.incorrect {
+            border-color: var(--danger);
+            background: #fff0ef;
+        }
+
+        .flashcard-option:disabled {
+            cursor: default;
+        }
+
+        .doubt-explanation {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #f4f9ff;
+            white-space: pre-wrap;
+        }
+
         footer {
             background: #f4f7fb;
             border-top: 1px solid var(--border);
@@ -2691,6 +2778,33 @@
                 align-self: flex-end !important;
                 width: auto !important;
             }
+
+            .app-bottom-nav {
+                justify-content: space-around;
+                gap: 2px;
+                padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+            }
+
+            .app-bottom-nav button {
+                min-width: 0;
+                flex: 1 1 0;
+                flex-direction: column;
+                gap: 3px;
+                padding: 7px 2px;
+                font-size: 10px;
+                line-height: 1.15;
+                text-align: center;
+            }
+
+            .app-content-page,
+            #test-selector-page,
+            #profile-page {
+                padding-bottom: 90px;
+            }
+
+            #result-page {
+                padding-bottom: 90px !important;
+            }
         }
     </style>
 </head>
@@ -2946,6 +3060,42 @@
             <div id="test-selector-list" class="dashboard-grid"></div>
         </main>
     </div>
+
+    <div id="flashcards-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="page-header">
+                <div>
+                    <div class="hero-badge"><i class="fa fa-bolt"></i> Daily Practice</div>
+                    <h1 class="page-title" style="margin-top:10px;">Random Flashcards</h1>
+                    <p class="page-subtitle">Practice new questions and revisit missed ones until mastered.</p>
+                </div>
+                <button class="btn btn-ghost" type="button" onclick="app.loadFlashcards()">Refresh</button>
+            </div>
+            <section id="flashcard-card" class="card" style="max-width:760px;margin:0 auto;">
+                <div id="flashcard-progress" class="page-subtitle" role="status">Loading flashcards…</div>
+                <div id="flashcard-content"></div>
+                <button id="next-flashcard-button" class="btn btn-primary" type="button" style="margin-top:14px;" onclick="app.showNextFlashcard()" hidden>Next question</button>
+            </section>
+        </main>
+    </div>
+
+    <div id="history-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="dashboard-heading">
+                <div class="hero-badge"><i class="fa fa-chart-line"></i> Analytics &amp; History</div>
+                <h1 class="page-title" style="margin-top:10px;">Your test history</h1>
+                <p class="page-subtitle">Open a completed attempt to review your scores and question timing.</p>
+            </div>
+            <div id="history-list" class="dashboard-grid" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="App navigation">
+        <button type="button" data-app-tab="flashcards-page" onclick="app.navigateAppTab('flashcards-page')"><i class="fa fa-layer-group" aria-hidden="true"></i> Home / Flashcards</button>
+        <button type="button" data-app-tab="test-selector-page" onclick="app.navigateAppTab('test-selector-page')"><i class="fa fa-clipboard-list" aria-hidden="true"></i> Mock Tests</button>
+        <button type="button" data-app-tab="history-page" onclick="app.navigateAppTab('history-page')"><i class="fa fa-chart-line" aria-hidden="true"></i> Analytics / History</button>
+        <button type="button" data-app-tab="profile-page" onclick="app.navigateAppTab('profile-page')"><i class="fa fa-user" aria-hidden="true"></i> Profile</button>
+    </nav>
 
     <!-- 2. INSTRUCTIONS -->
     <div id="instructions-page" class="overlay hidden" style="flex-direction: column; padding: 40px;">
@@ -3203,7 +3353,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
         // --- FIREBASE CONFIG ---
         const firebaseConfig = {
@@ -3242,6 +3392,8 @@
                 currentIndex: 0,
                 testId: null,
                 responses: {}, // { index: { option: null, status: 'not-visited' } }
+                questionTimesSec: {},
+                activeQuestionStartedAt: null,
                 timeLeft: 180 * 60,
                 imageScale: 0.5,
                 questionFontSize: 18,
@@ -3254,6 +3406,11 @@
             _testsLoadPromise: null,
             testStatusFilter: 'all',
             activeTestFilters: {},
+            flashcards: [],
+            solvedCorrectIds: [],
+            wrongQueueIds: [],
+            currentFlashcardId: null,
+            currentResultData: null,
 
             async init() {
                 this.bindEvents();
@@ -3500,8 +3657,11 @@
                     tab.onclick = (e) => {
                         const target = e.target.dataset.range;
                         const range = this.getSubjectRange(target);
-                        if (range) {
+                        if (range && range.start !== this.state.currentIndex) {
+                            this.accrueActiveQuestionTime();
+                            this.markVisited(this.state.currentIndex);
                             this.state.currentIndex = range.start;
+                            this.state.activeQuestionStartedAt = Date.now();
                             this.renderQuestion();
                         }
                     };
@@ -4100,6 +4260,8 @@
                 this.questions = Array.isArray(test.questions) ? test.questions : [];
                 this.state.currentIndex = 0;
                 this.state.responses = {};
+                this.state.questionTimesSec = {};
+                this.state.activeQuestionStartedAt = null;
                 this.state.timeLeft = (test.timeLimit || 180) * 60;
                 this.state.imageScale = 0.5;
                 this.state.isSubmitted = false;
@@ -4117,6 +4279,19 @@
             },
 
             restoreSessionFromState() {
+                if (!this.state.questionTimesSec || typeof this.state.questionTimesSec !== 'object') {
+                    this.state.questionTimesSec = {};
+                }
+                Object.entries(this.state.responses || {}).forEach(([index, response]) => {
+                    if (response && Number.isFinite(Number(response.timeSpentSec)) &&
+                        !Object.prototype.hasOwnProperty.call(this.state.questionTimesSec, index)) {
+                        this.state.questionTimesSec[index] = Math.max(0, Number(response.timeSpentSec));
+                    }
+                });
+                const activeStartedAt = Number(this.state.activeQuestionStartedAt);
+                this.state.activeQuestionStartedAt = Number.isFinite(activeStartedAt) && activeStartedAt > 0
+                    ? activeStartedAt
+                    : null;
                 document.getElementById('selected-test-title').innerText = this.selectedTest?.title || 'Test Instructions';
                 this.updateInstructionMeta(this.selectedTest);
                 this.subjectRanges = this.getSubjectRanges();
@@ -4599,6 +4774,8 @@
                     currentIndex: 0,
                     testId: null,
                     responses: {},
+                    questionTimesSec: {},
+                    activeQuestionStartedAt: null,
                     timeLeft: 180 * 60,
                     imageScale: 0.5,
                     questionFontSize: 18,
@@ -4879,7 +5056,14 @@
                         title: 'Leave this test?',
                         message: 'Your current answers are saved locally. Are you sure you want to leave the exam?',
                         confirmText: 'Leave Test',
-                        onConfirm: () => this.showPage('instructions-page')
+                        onConfirm: async () => {
+                            this.accrueActiveQuestionTime();
+                            this.state.activeQuestionStartedAt = null;
+                            clearInterval(this.timerId);
+                            this.timerId = null;
+                            await this.saveToLocal();
+                            this.showPage('instructions-page');
+                        }
                     });
                 } else if (this.state.currentView === 'result-page') {
                     return this.returnToTests();
@@ -4902,6 +5086,8 @@
                 clearInterval(this.timerId);
                 this.timerId = null;
                 if (saveProgress && !this.state.isSubmitted) {
+                    this.accrueActiveQuestionTime();
+                    this.state.activeQuestionStartedAt = null;
                     await this.saveToLocal();
                 }
                 this.showPage('test-selector-page');
@@ -4918,13 +5104,24 @@
             },
 
             showPage(pageId, syncHash = true) {
-                const pages = ['landing-page', 'login-page', 'profile-page', 'test-selector-page', 'instructions-page', 'test-interface', 'result-page'];
+                const pages = ['landing-page', 'login-page', 'profile-page', 'test-selector-page', 'instructions-page', 'test-interface', 'result-page', 'flashcards-page', 'history-page'];
                 pages.forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.classList.toggle('hidden', id !== pageId);
                 });
                 if (pageId !== 'test-selector-page') this.closeProfileMenu();
                 this.state.currentView = pageId;
+                const nav = document.getElementById('app-bottom-nav');
+                const navVisible = this.state.profileComplete &&
+                    ['profile-page', 'test-selector-page', 'result-page', 'flashcards-page', 'history-page'].includes(pageId);
+                if (nav) {
+                    nav.classList.toggle('visible', navVisible);
+                    nav.querySelectorAll('[data-app-tab]').forEach(button => {
+                        const activePage = pageId === 'result-page' ? 'history-page' : pageId;
+                        button.classList.toggle('active', button.dataset.appTab === activePage);
+                        button.setAttribute('aria-current', button.dataset.appTab === activePage ? 'page' : 'false');
+                    });
+                }
 
                 const pageHashes = {
                     'landing-page': 'landing',
@@ -4933,7 +5130,9 @@
                     'test-selector-page': 'dashboard',
                     'instructions-page': 'instructions',
                     'test-interface': 'test',
-                    'result-page': 'result'
+                    'result-page': 'result',
+                    'flashcards-page': 'flashcards',
+                    'history-page': 'history'
                 };
                 const nextHash = pageHashes[pageId];
                 if (syncHash && nextHash && window.location.hash !== `#${nextHash}`) {
@@ -4950,7 +5149,9 @@
                     dashboard: 'test-selector-page',
                     instructions: 'instructions-page',
                     test: 'test-interface',
-                    result: 'result-page'
+                    result: 'result-page',
+                    flashcards: 'flashcards-page',
+                    history: 'history-page'
                 };
                 const requestedPage = routes[window.location.hash.slice(1).toLowerCase()];
                 let pageId = requestedPage || (this.state.userEmail
@@ -4975,11 +5176,245 @@
                     'test-selector-page': 'dashboard',
                     'instructions-page': 'instructions',
                     'test-interface': 'test',
-                    'result-page': 'result'
+                    'result-page': 'result',
+                    'flashcards-page': 'flashcards',
+                    'history-page': 'history'
                 };
                 const expectedHash = `#${pageHashes[pageId]}`;
                 if (window.location.hash !== expectedHash) {
                     window.history.replaceState(null, '', expectedHash);
+                }
+            },
+
+            navigateAppTab(pageId) {
+                if (!this.state.userEmail || !this.state.profileComplete) {
+                    this.openLogin('login');
+                    return;
+                }
+                if (pageId === 'profile-page') {
+                    this.openEditProfile();
+                    return;
+                }
+                if (!['test-selector-page', 'flashcards-page', 'history-page'].includes(pageId)) return;
+                this.showPage(pageId);
+                if (pageId === 'flashcards-page') void this.loadFlashcards();
+                if (pageId === 'history-page') void this.loadResultHistory();
+            },
+
+            flashcardProgressKey(kind) {
+                return `neet_flashcards_${auth.currentUser?.uid || 'guest'}_${kind}`;
+            },
+
+            loadFlashcardProgress() {
+                const readIds = kind => {
+                    try {
+                        const value = JSON.parse(localStorage.getItem(this.flashcardProgressKey(kind)) || '[]');
+                        return Array.isArray(value) ? value.map(String) : [];
+                    } catch (error) {
+                        console.warn(`Could not restore ${kind} flashcard progress:`, error);
+                        return [];
+                    }
+                };
+                this.solvedCorrectIds = readIds('solved');
+                this.wrongQueueIds = readIds('wrong');
+            },
+
+            saveFlashcardProgress() {
+                try {
+                    localStorage.setItem(this.flashcardProgressKey('solved'), JSON.stringify(this.solvedCorrectIds));
+                    localStorage.setItem(this.flashcardProgressKey('wrong'), JSON.stringify(this.wrongQueueIds));
+                } catch (error) {
+                    console.error('Could not save flashcard progress:', error);
+                    this.notifyError(error, 'Your answer was checked, but progress could not be saved on this device.');
+                }
+            },
+
+            async loadFlashcards() {
+                const progress = document.getElementById('flashcard-progress');
+                const content = document.getElementById('flashcard-content');
+                if (!progress || !content) return;
+                content.replaceChildren();
+                progress.textContent = 'Loading flashcards…';
+                document.getElementById('next-flashcard-button').hidden = true;
+                this.loadFlashcardProgress();
+                try {
+                    const snapshot = await getDocs(collection(db, 'flashcards'));
+                    this.flashcards = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+                        .filter(item => typeof (item.question || item.text) === 'string' &&
+                            Array.isArray(item.options) && Number.isInteger(item.correct));
+                    this.showNextFlashcard();
+                } catch (error) {
+                    console.error('Could not load flashcards:', error);
+                    progress.textContent = 'Could not load flashcards. Check your connection and try again.';
+                    this.notifyError(error, 'Could not load flashcards.');
+                }
+            },
+
+            showNextFlashcard() {
+                const progress = document.getElementById('flashcard-progress');
+                const content = document.getElementById('flashcard-content');
+                const nextButton = document.getElementById('next-flashcard-button');
+                if (!progress || !content || !nextButton) return;
+                const mastered = new Set(this.solvedCorrectIds);
+                const available = this.flashcards.filter(card => !mastered.has(card.id));
+                if (!available.length) {
+                    this.currentFlashcardId = null;
+                    progress.textContent = this.flashcards.length
+                        ? `You have mastered all ${this.flashcards.length} flashcards.`
+                        : 'No flashcards available yet.';
+                    content.replaceChildren();
+                    nextButton.hidden = true;
+                    return;
+                }
+                const pendingWrong = this.wrongQueueIds.filter(id => available.some(card => card.id === id));
+                let pool = pendingWrong
+                    .filter(id => id !== this.currentFlashcardId)
+                    .map(id => available.find(card => card.id === id));
+                if (!pool.length) {
+                    pool = available.filter(card => card.id !== this.currentFlashcardId &&
+                        !this.wrongQueueIds.includes(card.id));
+                }
+                if (!pool.length) pool = available.filter(card => card.id !== this.currentFlashcardId);
+                if (!pool.length) pool = available;
+                const card = pool[Math.floor(Math.random() * pool.length)];
+                this.currentFlashcardId = card.id;
+                progress.textContent = `${this.solvedCorrectIds.length} mastered · ${this.wrongQueueIds.length} to revisit`;
+                content.replaceChildren();
+
+                const heading = document.createElement('h2');
+                heading.className = 'page-title';
+                heading.textContent = card.topic || card.subject || 'Flashcard';
+                const question = document.createElement('div');
+                question.className = 'question-text';
+                question.style.margin = '18px 0';
+                question.textContent = card.question || card.text;
+                content.append(heading, question);
+                this.renderMath(question);
+                const imagePath = card.image || card.img || card.imageUrl || '';
+                if (imagePath) {
+                    const imageUrl = this.getStorageImageUrl(String(imagePath));
+                    if (imageUrl) {
+                        const image = document.createElement('img');
+                        image.src = imageUrl;
+                        image.alt = 'Flashcard question';
+                        image.loading = 'lazy';
+                        image.style.cssText = 'display:block;max-width:100%;margin:12px auto;border-radius:8px;';
+                        content.appendChild(image);
+                    }
+                }
+                const options = document.createElement('div');
+                options.id = 'flashcard-options';
+                card.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'flashcard-option';
+                    button.textContent = `${index + 1}. ${typeof option === 'string' ? option : (option?.text || '')}`;
+                    button.addEventListener('click', () => this.answerFlashcard(index));
+                    options.appendChild(button);
+                });
+                content.appendChild(options);
+                nextButton.hidden = true;
+            },
+
+            answerFlashcard(selectedIndex) {
+                const card = this.flashcards.find(item => item.id === this.currentFlashcardId);
+                const options = document.getElementById('flashcard-options');
+                if (!card || !options || options.dataset.answered === 'true') return;
+                options.dataset.answered = 'true';
+                const isCorrect = selectedIndex === card.correct;
+                options.querySelectorAll('button').forEach((button, index) => {
+                    button.disabled = true;
+                    if (index === card.correct) button.classList.add('correct');
+                    else if (index === selectedIndex) button.classList.add('incorrect');
+                });
+                if (isCorrect) {
+                    if (!this.solvedCorrectIds.includes(card.id)) this.solvedCorrectIds.push(card.id);
+                    this.wrongQueueIds = this.wrongQueueIds.filter(id => id !== card.id);
+                } else if (!this.wrongQueueIds.includes(card.id)) {
+                    this.wrongQueueIds.push(card.id);
+                }
+                this.saveFlashcardProgress();
+                const explanation = document.createElement('div');
+                explanation.className = 'doubt-explanation';
+                explanation.textContent = card.explanation
+                    ? `${isCorrect ? 'Correct!' : 'Not quite.'} ${card.explanation}`
+                    : (isCorrect ? 'Correct!' : 'Not quite. Review the highlighted correct answer.');
+                document.getElementById('flashcard-content').appendChild(explanation);
+                this.renderMath(explanation);
+                document.getElementById('flashcard-progress').textContent =
+                    `${this.solvedCorrectIds.length} mastered · ${this.wrongQueueIds.length} to revisit`;
+                document.getElementById('next-flashcard-button').hidden = false;
+            },
+
+            async loadResultHistory() {
+                const list = document.getElementById('history-list');
+                if (!list) return;
+                list.replaceChildren();
+                const loading = document.createElement('div');
+                loading.className = 'card';
+                loading.textContent = 'Loading your results…';
+                list.appendChild(loading);
+                try {
+                    const snapshot = await getDocs(query(collection(db, 'results'), where('email', '==', this.state.userEmail)));
+                    const results = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+                        .sort((left, right) => String(right.timestamp || '').localeCompare(String(left.timestamp || '')));
+                    list.replaceChildren();
+                    if (!results.length) {
+                        const empty = document.createElement('div');
+                        empty.className = 'card';
+                        empty.textContent = 'No completed tests yet. Your submitted attempts will appear here.';
+                        list.appendChild(empty);
+                        return;
+                    }
+                    results.forEach(result => {
+                        const card = document.createElement('article');
+                        card.className = 'test-card';
+                        const title = document.createElement('h2');
+                        title.className = 'test-card-title';
+                        title.textContent = this.tests.find(test => test.id === result.testId)?.title || result.testId || 'Completed test';
+                        const score = document.createElement('p');
+                        score.className = 'page-subtitle';
+                        score.textContent = `Score ${Number(result.score) || 0} · ${Number(result.correct) || 0} correct · ${result.timestamp ? new Date(result.timestamp).toLocaleString() : 'Date unavailable'}`;
+                        const open = document.createElement('button');
+                        open.className = 'btn btn-primary';
+                        open.type = 'button';
+                        open.textContent = 'Review result';
+                        open.addEventListener('click', () => void this.openHistoricalResult(result));
+                        card.append(title, score, open);
+                        list.appendChild(card);
+                    });
+                } catch (error) {
+                    console.error('Could not load result history:', error);
+                    list.replaceChildren();
+                    const message = document.createElement('div');
+                    message.className = 'card';
+                    message.textContent = 'Could not load your result history. Please try again.';
+                    list.appendChild(message);
+                    this.notifyError(error, 'Could not load result history.');
+                }
+            },
+
+            async openHistoricalResult(result) {
+                try {
+                    let test = this.tests.find(item => item.id === result.testId);
+                    if (!test) {
+                        const snapshot = await getDoc(doc(db, 'tests', result.testId));
+                        if (snapshot.exists()) test = { id: snapshot.id, ...snapshot.data() };
+                    }
+                    if (!test || !Array.isArray(test.questions)) {
+                        throw new Error('The question set for this historical result is unavailable.');
+                    }
+                    this.selectedTest = test;
+                    this.questions = test.questions;
+                    this.state.testId = result.testId;
+                    this.state.responses = result.responses || {};
+                    this.state.questionTimesSec = result.questionTimesSec || {};
+                    this.state.currentIndex = 0;
+                    this.state.isSubmitted = true;
+                    await this.showResultAnalytics(result);
+                } catch (error) {
+                    console.error('Could not open historical result:', error);
+                    this.notifyError(error, 'Could not open this result.');
                 }
             },
 
@@ -5013,6 +5448,10 @@
                 this.showPage('test-interface');
 
                 this.initPalette();
+                if (this.state.activeQuestionStartedAt === null || this.state.activeQuestionStartedAt === undefined ||
+                    !Number.isFinite(Number(this.state.activeQuestionStartedAt)) || Number(this.state.activeQuestionStartedAt) <= 0) {
+                    this.state.activeQuestionStartedAt = Date.now();
+                }
                 this.renderQuestion();
                 this.startTimer();
             },
@@ -5030,8 +5469,10 @@
                     div.innerText = i + 1;
                     div.onclick = () => {
                         if (i !== this.state.currentIndex) {
+                            this.accrueActiveQuestionTime();
                             this.markVisited(this.state.currentIndex);
                             this.state.currentIndex = i;
+                            this.state.activeQuestionStartedAt = Date.now();
                         }
                         this.renderQuestion();
                     };
@@ -5281,6 +5722,10 @@
                 const q = this.questions[this.state.currentIndex];
                 const resp = this.state.responses[this.state.currentIndex];
                 if (!q || !resp) return;
+                if (this.state.activeQuestionStartedAt === null || this.state.activeQuestionStartedAt === undefined ||
+                    !Number.isFinite(Number(this.state.activeQuestionStartedAt)) || Number(this.state.activeQuestionStartedAt) <= 0) {
+                    this.state.activeQuestionStartedAt = Date.now();
+                }
                 if (!Number.isFinite(this.state.questionFontSize)) this.state.questionFontSize = 18;
 
                 document.getElementById('display-q-num').innerText = `Question No. ${this.state.currentIndex + 1}`;
@@ -5356,7 +5801,6 @@
                 resp.status = (resp.option !== null) ? 'answered' : 'not-answered';
                 this.updatePaletteUI(this.state.currentIndex);
                 if (this.state.currentIndex === this.questions.length - 1) {
-                    this.saveToLocal();
                     this.setQuestionFeedback('This is the last question. Review your summary and confirm submission to finish.', 'info');
                     this.submitTrigger();
                     return;
@@ -5416,9 +5860,30 @@
             },
 
             navigate(step) {
-                this.markVisited(this.state.currentIndex);
-                this.state.currentIndex = Math.min(this.questions.length - 1, Math.max(0, this.state.currentIndex + step));
+                const nextIndex = Math.min(this.questions.length - 1, Math.max(0, this.state.currentIndex + step));
+                if (nextIndex !== this.state.currentIndex) {
+                    this.accrueActiveQuestionTime();
+                    this.markVisited(this.state.currentIndex);
+                    this.state.currentIndex = nextIndex;
+                    this.state.activeQuestionStartedAt = Date.now();
+                }
                 this.renderQuestion();
+            },
+
+            accrueActiveQuestionTime() {
+                if (this.state.activeQuestionStartedAt === null || this.state.activeQuestionStartedAt === undefined) return;
+                const startedAt = Number(this.state.activeQuestionStartedAt);
+                const index = this.state.currentIndex;
+                if (!Number.isFinite(startedAt) || startedAt <= 0 || !Number.isInteger(index)) return;
+                const elapsedSec = Math.max(0, (Date.now() - startedAt) / 1000);
+                const previousTime = Number(this.state.questionTimesSec?.[index]);
+                const existing = Number.isFinite(previousTime) ? Math.max(0, previousTime) : 0;
+                this.state.questionTimesSec = this.state.questionTimesSec || {};
+                this.state.questionTimesSec[index] = existing + elapsedSec;
+                if (this.state.responses[index]) {
+                    this.state.responses[index].timeSpentSec = this.state.questionTimesSec[index];
+                }
+                this.state.activeQuestionStartedAt = Date.now();
             },
 
             markVisited(idx) {
@@ -5511,6 +5976,8 @@
             setupUnloadListener() {
                 window.addEventListener('beforeunload', () => {
                     if (!this.state.isSubmitted && this.state.userEmail && this.state.testId) {
+                        this.accrueActiveQuestionTime();
+                        this.state.activeQuestionStartedAt = null;
                         localStorage.setItem(`neet_state_${this.state.userEmail}_${this.state.testId}`, JSON.stringify(this.state));
                         void this.saveSessionToFirebase();
                     }
@@ -5562,6 +6029,7 @@
                     this.notify('Your sign-in session has expired. Log in again before submitting.', 'error');
                     return;
                 }
+                this.accrueActiveQuestionTime();
                 clearInterval(this.timerId);
                 const confirmationModal = document.getElementById('app-confirm-modal');
                 if (confirmationModal && !confirmationModal.classList.contains('hidden')) {
@@ -5584,12 +6052,15 @@
                 });
 
                 const subjectMarks = this.computeSubjectMarks(this.state.responses);
+                const timeLimitSec = Math.max(0, Number(this.selectedTest?.timeLimit) || 0) * 60;
                 const finalData = {
                     email: this.state.userEmail,
                     testId: this.state.testId,
                     uid: auth.currentUser.uid,
                     score, correct, incorrect,
                     timeLeft: this.state.timeLeft,
+                    totalTimeTakenSec: Math.max(0, timeLimitSec - Math.max(0, Number(this.state.timeLeft) || 0)),
+                    questionTimesSec: { ...(this.state.questionTimesSec || {}) },
                     timestamp: new Date().toISOString(),
                     responses: this.state.responses,
                     physicsMarks: subjectMarks.physics,
@@ -5640,7 +6111,19 @@
                 await this.showResultAnalytics(finalData, saveFailed, saveError);
             },
 
+            formatDuration(value) {
+                const parsedSeconds = Number(value);
+                const totalSeconds = Math.max(0, Number.isFinite(parsedSeconds) ? Math.round(parsedSeconds) : 0);
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`;
+                if (minutes > 0) return `${minutes}m ${seconds}s`;
+                return `${seconds}s`;
+            },
+
             async showResultAnalytics(resultData, saveFailed = false, saveError = null) {
+                this.currentResultData = resultData;
                 if (saveFailed) {
                     resultData = { ...resultData, rank: 'N/A', totalParticipants: 'N/A' };
                 } else {
@@ -5656,10 +6139,33 @@
                     }
                 }
                 const totalQuestions = this.questions.length;
-                const unanswered = totalQuestions - resultData.correct - resultData.incorrect;
+                const score = Number.isFinite(Number(resultData.score)) ? Number(resultData.score) : 0;
+                const correctCount = Number.isFinite(Number(resultData.correct)) ? Math.max(0, Number(resultData.correct)) : 0;
+                const incorrectCount = Number.isFinite(Number(resultData.incorrect)) ? Math.max(0, Number(resultData.incorrect)) : 0;
+                const unanswered = Math.max(0, totalQuestions - correctCount - incorrectCount);
                 const totalMarks = totalQuestions * 4;
-                const percent = totalMarks > 0 ? Math.round((resultData.score / totalMarks) * 100) : 0;
-                const time = `${Math.floor(resultData.timeLeft / 60)}m ${resultData.timeLeft % 60}s`;
+                const percent = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
+                const rawTimeLeft = Number(resultData.timeLeft);
+                const timeLeftSec = Math.max(0, Number.isFinite(rawTimeLeft) ? rawTimeLeft : 0);
+                const configuredDurationValue = Number(this.selectedTest?.timeLimit);
+                const configuredDuration = Math.max(0, Number.isFinite(configuredDurationValue) ? configuredDurationValue : 0) * 60;
+                const rawTotalTimeTaken = Number(resultData.totalTimeTakenSec);
+                const totalTimeTakenSec = Number.isFinite(rawTotalTimeTaken)
+                    ? Math.max(0, rawTotalTimeTaken)
+                    : Math.max(0, configuredDuration - timeLeftSec);
+                const time = this.formatDuration(timeLeftSec);
+                const timeTaken = this.formatDuration(totalTimeTakenSec);
+                const responses = resultData.responses || this.state.responses;
+                const attemptedCount = this.questions.reduce((count, _, index) => {
+                    const option = responses[index]?.option;
+                    return count + (option !== null && option !== undefined ? 1 : 0);
+                }, 0);
+                const overallAvgSec = attemptedCount > 0 ? totalTimeTakenSec / attemptedCount : null;
+                const questionTimes = resultData.questionTimesSec && typeof resultData.questionTimesSec === 'object'
+                    ? resultData.questionTimesSec
+                    : Object.fromEntries(Object.entries(responses).filter(([, response]) =>
+                        response && Number.isFinite(Number(response.timeSpentSec))
+                    ).map(([index, response]) => [index, response.timeSpentSec]));
                 const rank = resultData.rank || 'N/A';
                 const totalParticipants = resultData.totalParticipants || 'N/A';
                 const rankLabel = totalParticipants === 'N/A' ? rank : `${rank}/${totalParticipants}`;
@@ -5670,7 +6176,7 @@
                 document.getElementById('result-details').innerHTML = `
                     <div style="background:#f4f9ff; padding:18px; border-radius:10px;">
                         <h4 style="margin:0 0 8px 0;">Score</h4>
-                        <strong style="font-size: 28px;">${resultData.score}/${totalMarks}</strong>
+                        <strong style="font-size: 28px;">${score}/${totalMarks}</strong>
                     </div>
                     <div style="background:#f4f9ff; padding:18px; border-radius:10px;">
                         <h4 style="margin:0 0 8px 0;">Accuracy</h4>
@@ -5688,16 +6194,25 @@
                         <h4 style="margin:0 0 8px 0;">Time Left</h4>
                         <strong style="font-size: 28px;">${time}</strong>
                     </div>
+                    <div style="background:#f4f9ff; padding:18px; border-radius:10px;">
+                        <h4 style="margin:0 0 8px 0;">Time Spent</h4>
+                        <strong style="font-size: 24px;">${timeTaken}</strong>
+                    </div>
                 `;
 
                 document.getElementById('analytics-grid').innerHTML = `
+                    <div style="padding:18px; background:#eef5ff; border-radius:10px; border:1px solid #d5e5fb;">
+                        <h5 style="margin:0 0 10px 0;">Overall average speed</h5>
+                        <strong style="font-size:22px;">${overallAvgSec === null ? '—' : `${Math.round(overallAvgSec)}s / Q`}</strong>
+                        <div style="font-size:13px; margin-top:6px; color:#526176;">${overallAvgSec === null ? 'No questions attempted' : `${overallAvgSec > 0 ? `${(60 / overallAvgSec).toFixed(1)} Q / min` : '— Q / min'} · ${timeTaken} spent / ${time} left`}</div>
+                    </div>
                     <div style="padding:18px; background:#fff6f4; border-radius:10px; border:1px solid #f5d7d4;">
                         <h5 style="margin:0 0 10px 0;">Correct</h5>
-                        <strong style="font-size: 22px; color: var(--success);">${resultData.correct}</strong>
+                        <strong style="font-size: 22px; color: var(--success);">${correctCount}</strong>
                     </div>
                     <div style="padding:18px; background:#fff6f4; border-radius:10px; border:1px solid #f5d7d4;">
                         <h5 style="margin:0 0 10px 0;">Incorrect</h5>
-                        <strong style="font-size: 22px; color: var(--danger);">${resultData.incorrect}</strong>
+                        <strong style="font-size: 22px; color: var(--danger);">${incorrectCount}</strong>
                     </div>
                     <div style="padding:18px; background:#fff6f4; border-radius:10px; border:1px solid #f5d7d4;">
                         <h5 style="margin:0 0 10px 0;">Unanswered</h5>
@@ -5709,25 +6224,44 @@
                     </div>
                 `;
 
-                const responses = resultData.responses || this.state.responses;
                 const subjectStats = {
-                    physics: { correct: 0, incorrect: 0, unanswered: 0, marks: 0, totalMarks: 0 },
-                    chemistry: { correct: 0, incorrect: 0, unanswered: 0, marks: 0, totalMarks: 0 },
-                    biology: { correct: 0, incorrect: 0, unanswered: 0, marks: 0, totalMarks: 0 }
+                    physics: { correct: 0, incorrect: 0, unanswered: 0, marks: 0, totalMarks: 0, attempted: 0, total: 0, timeSec: 0 },
+                    chemistry: { correct: 0, incorrect: 0, unanswered: 0, marks: 0, totalMarks: 0, attempted: 0, total: 0, timeSec: 0 },
+                    biology: { correct: 0, incorrect: 0, unanswered: 0, marks: 0, totalMarks: 0, attempted: 0, total: 0, timeSec: 0 }
                 };
                 this.questions.forEach((q, i) => {
+                    const subject = String(q.subject || '').toLowerCase();
+                    if (!subjectStats[subject]) return;
                     const resp = responses[i];
-                    const status = !resp || resp.option === null ? 'unanswered' : resp.option === q.correct ? 'correct' : 'incorrect';
-                    subjectStats[q.subject][status]++;
-                    if (status === 'correct') subjectStats[q.subject].marks += 4;
-                    if (status === 'incorrect') subjectStats[q.subject].marks -= 1;
-                    subjectStats[q.subject].totalMarks += 4;
+                    const status = !resp || resp.option === null || resp.option === undefined
+                        ? 'unanswered'
+                        : resp.option === q.correct ? 'correct' : 'incorrect';
+                    subjectStats[subject][status]++;
+                    subjectStats[subject].total++;
+                    if (status !== 'unanswered') subjectStats[subject].attempted++;
+                    if (status === 'correct') subjectStats[subject].marks += 4;
+                    if (status === 'incorrect') subjectStats[subject].marks -= 1;
+                    subjectStats[subject].totalMarks += 4;
+                    const spent = Number(questionTimes?.[i]);
+                    if (Number.isFinite(spent) && spent > 0) subjectStats[subject].timeSec += spent;
                 });
                 document.getElementById('subject-summary').innerHTML = Object.entries(subjectStats).map(([subject, stats]) => {
                     const label = subject.charAt(0).toUpperCase() + subject.slice(1);
+                    const hasSubjectTiming = this.questions.some((question, index) =>
+                        String(question.subject || '').toLowerCase() === subject &&
+                        Object.prototype.hasOwnProperty.call(questionTimes, index) &&
+                        Number.isFinite(Number(questionTimes[index]))
+                    );
+                    const subjectTime = hasSubjectTiming ? this.formatDuration(stats.timeSec) : '—';
+                    const subjectAvg = hasSubjectTiming && stats.attempted > 0
+                        ? `${Math.round(stats.timeSec / stats.attempted)}s / Q`
+                        : '—';
                     return `
                         <div style="background:#f4f9ff; padding:18px; border-radius:10px;">
                             <h5 style="margin:0 0 10px 0;">${label}</h5>
+                            <div style="font-size:14px; margin-bottom:8px;">Time taken: <strong>${subjectTime}</strong></div>
+                            <div style="font-size:14px; margin-bottom:8px;">Avg speed / question: <strong>${subjectAvg}</strong></div>
+                            <div style="font-size:14px; margin-bottom:10px;">Attempted / total: <strong>${stats.attempted} / ${stats.total}</strong></div>
                             <div style="font-size: 14px; margin-bottom: 10px;">Score: <strong>${stats.marks}</strong> / ${stats.totalMarks}</div>
                             <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
                                 <div style="background:#e8f4ff; padding:12px; border-radius:10px; font-size:14px;">Correct<br><strong>${stats.correct}</strong></div>
@@ -5743,7 +6277,9 @@
 
                 const reviewChips = this.questions.map((q, i) => {
                     const resp = responses[i];
-                    const status = !resp || resp.option === null ? 'unanswered' : resp.option === q.correct ? 'correct' : 'incorrect';
+                    const status = !resp || resp.option === null || resp.option === undefined
+                        ? 'unanswered'
+                        : resp.option === q.correct ? 'correct' : 'incorrect';
                     return `<span class="review-chip ${status}" data-q-review="${i}">${i + 1}</span>`;
                 }).join('');
                 const reviewControls = document.getElementById('review-controls');
@@ -5755,11 +6291,11 @@
 
                 document.getElementById('breakdown-bars').innerHTML = `
                     <div style="font-size: 14px; margin-bottom: 6px;">Correct Answers</div>
-                    <div class="analytics-bar"><div class="analytics-progress" style="width: ${Math.round((resultData.correct / totalQuestions) * 100)}%; background: var(--success);"></div></div>
+                    <div class="analytics-bar"><div class="analytics-progress" style="width: ${totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0}%; background: var(--success);"></div></div>
                     <div style="font-size: 14px; margin-bottom: 6px;">Incorrect Answers</div>
-                    <div class="analytics-bar"><div class="analytics-progress" style="width: ${Math.round((resultData.incorrect / totalQuestions) * 100)}%; background: var(--danger);"></div></div>
+                    <div class="analytics-bar"><div class="analytics-progress" style="width: ${totalQuestions > 0 ? Math.round((incorrectCount / totalQuestions) * 100) : 0}%; background: var(--danger);"></div></div>
                     <div style="font-size: 14px; margin-bottom: 6px;">Unanswered</div>
-                    <div class="analytics-bar"><div class="analytics-progress" style="width: ${Math.round((unanswered / totalQuestions) * 100)}%; background: #8e44ad;"></div></div>
+                    <div class="analytics-bar"><div class="analytics-progress" style="width: ${totalQuestions > 0 ? Math.round((unanswered / totalQuestions) * 100) : 0}%; background: #8e44ad;"></div></div>
                 `;
 
                 if (saveFailed) {
@@ -5797,8 +6333,9 @@
                 if (!q) return;
                 const resp = responses ? responses[index] : this.state.responses[index];
                 if (!resp) return;
-                const status = resp.option === null ? 'Unanswered' : resp.option === q.correct ? 'Correct' : 'Incorrect';
-                const statusColor = resp.option === null ? '#5a2c82' : resp.option === q.correct ? '#116530' : '#a81d1d';
+                const isUnanswered = resp.option === null || resp.option === undefined;
+                const status = isUnanswered ? 'Unanswered' : resp.option === q.correct ? 'Correct' : 'Incorrect';
+                const statusColor = isUnanswered ? '#5a2c82' : resp.option === q.correct ? '#116530' : '#a81d1d';
                 const getOptionText = (option) => {
                     if (option === null || option === undefined) return '';
                     return typeof option === 'string' ? option : (option.text || '');
@@ -5807,6 +6344,13 @@
                 const correctText = `${q.correct + 1}. ${getOptionText(q.options[q.correct])}`;
                 const questionImage = this.getQuestionImageMarkup(index);
                 const questionContent = this.getQuestionContentMarkup(q);
+                const questionTimes = this.currentResultData?.questionTimesSec ||
+                    Object.fromEntries(Object.entries(this.currentResultData?.responses || {}).filter(([, response]) =>
+                        response && Number.isFinite(Number(response.timeSpentSec))
+                    ).map(([questionIndex, response]) => [questionIndex, response.timeSpentSec]));
+                const questionTime = Object.prototype.hasOwnProperty.call(questionTimes, index)
+                    ? this.formatDuration(questionTimes[index])
+                    : '—';
 
                 document.querySelectorAll('.review-chip.active').forEach(el => el.classList.remove('active'));
                 const activeChip = document.querySelector(`#pal-${index}`) || null;
@@ -5839,6 +6383,7 @@
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; flex-wrap:wrap;">
                             <div>
                                 <div style="font-size:16px; font-weight:700; margin-bottom:8px;">Question ${index + 1} — ${(q.subject || 'Unknown').toUpperCase()}</div>
+                                <span class="pill">Time: ${questionTime}</span>
                                 <div class="review-question-content">${questionContent}</div>
                             </div>
                             <div style="text-align:right;">
@@ -5854,9 +6399,122 @@
                                 <div style="font-weight:700;">${correctText}</div>
                             </div>
                         </div>
+                        ${isUnanswered || resp.option !== q.correct ? `<button class="btn btn-ghost" type="button" style="margin-top:14px;" onclick="app.requestDoubt(${index})">Ask Doubt / Request Explanation</button>` : ''}
+                        <div id="doubt-review-section" class="doubt-explanation" aria-live="polite" hidden></div>
                     </div>
                 `;
                 this.renderMath(reviewDetail);
+                void this.loadQuestionDoubt(index);
+            },
+
+            doubtDocumentId(testId, questionIndex) {
+                return `${encodeURIComponent(String(testId || ''))}__q${questionIndex}`;
+            },
+
+            async loadQuestionDoubt(questionIndex) {
+                const section = document.getElementById('doubt-review-section');
+                if (!section) return;
+                section.dataset.questionIndex = String(questionIndex);
+                const testId = String(this.state.testId || '');
+                const doubtKey = `${testId}|${questionIndex}`;
+                section.dataset.doubtKey = doubtKey;
+                section.hidden = false;
+                section.textContent = 'Checking for an approved explanation…';
+                try {
+                    const doubtRef = doc(db, 'doubts', this.doubtDocumentId(testId, questionIndex));
+                    const snapshot = await getDoc(doubtRef);
+                    if (!section.isConnected || section.dataset.doubtKey !== doubtKey) return;
+                    section.replaceChildren();
+                    if (!snapshot.exists()) {
+                        section.textContent = '';
+                        section.hidden = true;
+                        return;
+                    }
+                    const doubt = snapshot.data();
+                    if (doubt.status !== 'approved' || !doubt.officialExplanation) {
+                        section.textContent = doubt.status === 'pending'
+                            ? `Explanation request pending · ${Number(doubt.requestCount) || 0} request(s)`
+                            : doubt.status === 'rejected' ? 'This explanation request was reviewed.' : '';
+                        return;
+                    }
+
+                    const heading = document.createElement('strong');
+                    heading.textContent = 'Official explanation';
+                    section.appendChild(heading);
+                    const explanation = doubt.officialExplanation;
+                    if (explanation.text) {
+                        const text = document.createElement('div');
+                        text.textContent = String(explanation.text);
+                        section.appendChild(text);
+                        this.renderMath(section);
+                    }
+                    if (explanation.link && /^https:\/\/\S+$/i.test(String(explanation.link))) {
+                        const link = document.createElement('a');
+                        link.href = explanation.link;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        link.textContent = 'Open explanation link';
+                        section.appendChild(link);
+                    }
+                    if (explanation.image && /^https:\/\/\S+$/i.test(String(explanation.image))) {
+                        const image = document.createElement('img');
+                        image.src = explanation.image;
+                        image.alt = 'Official question explanation';
+                        image.loading = 'lazy';
+                        image.style.cssText = 'display:block;max-width:100%;margin-top:10px;border-radius:8px;';
+                        section.appendChild(image);
+                    }
+                } catch (error) {
+                    console.error('Could not load question explanation:', error);
+                    section.textContent = 'Could not load the explanation right now.';
+                }
+            },
+
+            async requestDoubt(questionIndex) {
+                const question = this.questions[questionIndex];
+                const response = this.currentResultData?.responses?.[questionIndex] || this.state.responses[questionIndex];
+                if (!question || (response && response.option !== null && response.option !== undefined && response.option === question.correct)) {
+                    this.notify('Doubts can be requested for unanswered or incorrect questions.', 'info');
+                    return;
+                }
+                if (!auth.currentUser || !this.state.testId) {
+                    this.notify('Sign in and open a submitted test result before requesting an explanation.', 'error');
+                    return;
+                }
+                const testId = this.state.testId;
+                const doubtRef = doc(db, 'doubts', this.doubtDocumentId(testId, questionIndex));
+                try {
+                    const accepted = await runTransaction(db, async transaction => {
+                        const snapshot = await transaction.get(doubtRef);
+                        if (!snapshot.exists()) {
+                            transaction.set(doubtRef, {
+                                testId,
+                                questionIndex,
+                                status: 'pending',
+                                requestCount: 1,
+                                createdAt: serverTimestamp(),
+                                updatedAt: serverTimestamp()
+                            });
+                            return true;
+                        }
+                        const existing = snapshot.data();
+                        if (existing.status !== 'pending') return false;
+                        transaction.update(doubtRef, {
+                            requestCount: (Number(existing.requestCount) || 0) + 1,
+                            updatedAt: serverTimestamp()
+                        });
+                        return true;
+                    });
+                    if (!accepted) {
+                        this.notify('This doubt request has already been reviewed.', 'info');
+                    } else {
+                        this.notify('Your explanation request was recorded.', 'success');
+                    }
+                    await this.loadQuestionDoubt(questionIndex);
+                } catch (error) {
+                    console.error('Could not submit explanation request:', error);
+                    this.notifyError(error, 'Could not submit the explanation request.');
+                }
             },
 
             normalizeStorageFolder(path) {
