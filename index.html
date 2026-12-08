@@ -116,8 +116,15 @@
         }
 
         @keyframes toast-enter {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .app-confirm-overlay {
@@ -549,7 +556,7 @@
             background: var(--accent-soft);
         }
 
-        .dashboard-profile-menu button + button {
+        .dashboard-profile-menu button+button {
             border-top: 1px solid #eef1f6;
         }
 
@@ -1182,7 +1189,7 @@
             font-size: var(--question-font-size, 18px);
         }
 
-        .neet-ar-item + .neet-ar-item {
+        .neet-ar-item+.neet-ar-item {
             margin-top: 14px;
             padding-top: 14px;
             border-top: 1px solid #dfe7f1;
@@ -1554,7 +1561,7 @@
             color: var(--navy-deep);
         }
 
-        .peer-comparison-row + .peer-comparison-row {
+        .peer-comparison-row+.peer-comparison-row {
             margin-top: 12px;
         }
 
@@ -2297,7 +2304,7 @@
                 padding: 10px 16px;
             }
 
-            #test-interface > header {
+            #test-interface>header {
                 position: sticky;
                 top: 0;
                 z-index: 30;
@@ -2446,14 +2453,14 @@
                 grid-template-columns: 1fr !important;
             }
 
-            #result-page > div,
+            #result-page>div,
             #result-page .page-header,
-            #result-details > *,
-            #analytics-grid > *,
-            #subject-summary > *,
+            #result-details>*,
+            #analytics-grid>*,
+            #subject-summary>*,
             #peer-comparison,
             .peer-comparison-card,
-            #review-detail > div {
+            #review-detail>div {
                 width: 100%;
                 min-width: 0;
                 max-width: 100%;
@@ -2602,7 +2609,7 @@
                 flex-direction: column;
             }
 
-            .test-card > div:last-child {
+            .test-card>div:last-child {
                 width: 100%;
                 align-items: stretch !important;
                 flex-direction: row !important;
@@ -2669,6 +2676,7 @@
         }
 
         @media (max-width: 640px) {
+
             .dashboard-topbar-inner,
             .profile-topbar-inner {
                 padding: 12px 16px;
@@ -2856,8 +2864,10 @@
                         <div class="preview-answer">C. Acceleration</div>
                         <div class="preview-answer">D. Power</div>
                         <div class="preview-palette" aria-hidden="true">
-                            <span class="done">1</span><span class="done">2</span><span>3</span><span class="done">4</span>
-                            <span>5</span><span>6</span><span class="done">7</span><span>8</span><span>9</span><span>10</span>
+                            <span class="done">1</span><span class="done">2</span><span>3</span><span
+                                class="done">4</span>
+                            <span>5</span><span>6</span><span
+                                class="done">7</span><span>8</span><span>9</span><span>10</span>
                         </div>
                     </div>
                 </div>
@@ -2954,7 +2964,8 @@
             <div class="profile-topbar-inner">
                 <span class="dashboard-portal-title">NEET UG 2027 Portal</span>
                 <div class="profile-topbar-actions">
-                    <button id="profile-back-button" class="btn btn-ghost" onclick="app.backToDashboard()">← Back to Dashboard</button>
+                    <button id="profile-back-button" class="btn btn-ghost" onclick="app.backToDashboard()">← Back to
+                        Dashboard</button>
                     <button class="btn btn-ghost" onclick="app.logout()">Logout</button>
                 </div>
             </div>
@@ -2963,8 +2974,10 @@
             <div class="page-card profile-page-card">
                 <div class="profile-page-heading">
                     <div class="hero-badge"><i class="fa fa-id-card"></i> Student Profile</div>
-                    <h2 id="profile-page-title" class="page-title" style="margin-top: 10px;">Create your student profile</h2>
-                    <p id="profile-page-subtitle" class="page-subtitle">Tell us a little about yourself before you begin your mock tests.</p>
+                    <h2 id="profile-page-title" class="page-title" style="margin-top: 10px;">Create your student profile
+                    </h2>
+                    <p id="profile-page-subtitle" class="page-subtitle">Tell us a little about yourself before you begin
+                        your mock tests.</p>
                 </div>
                 <div class="profile-grid">
                     <div>
@@ -2983,7 +2996,8 @@
                         </select>
                         <label class="profile-label" for="profile-photo-input">Profile photo (optional)</label>
                         <input type="file" id="profile-photo-input" accept="image/*">
-                        <button id="profile-save-button" class="btn btn-primary profile-save-button" onclick="app.saveProfile()">Save Profile &amp; Continue</button>
+                        <button id="profile-save-button" class="btn btn-primary profile-save-button"
+                            onclick="app.saveProfile()">Save Profile &amp; Continue</button>
                     </div>
                     <div class="profile-preview" id="profile-preview-card">
                         <div class="profile-img" style="width: 120px; height: 120px;"><i class="fa fa-user"
@@ -3007,16 +3021,18 @@
                     <div class="dashboard-portal-title">NEET UG 2027 Portal</div>
                     <h1 class="dashboard-greeting">Hello, <span id="dashboard-greeting-name">Student</span>!</h1>
                     <div class="dashboard-welcome-meta">
-                        <span class="dashboard-target-badge">Target class · <strong id="dashboard-target-class">Not set</strong></span>
-                        <span class="dashboard-completed-pill">Completed tests <strong id="dashboard-completed-count">0</strong></span>
+                        <span class="dashboard-target-badge">Target class · <strong id="dashboard-target-class">Not
+                                set</strong></span>
+                        <span class="dashboard-completed-pill">Completed tests <strong
+                                id="dashboard-completed-count">0</strong></span>
                     </div>
                 </div>
                 <div class="dashboard-profile-wrap">
                     <button id="dashboard-profile-toggle" class="dashboard-profile-trigger" type="button"
-                        aria-label="Open profile menu" title="Profile menu"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="dashboard-profile-menu"
-                        onclick="app.toggleProfileMenu()">
-                        <span id="dashboard-avatar" class="dashboard-avatar" aria-hidden="true"><i class="fa fa-user"></i></span>
+                        aria-label="Open profile menu" title="Profile menu" aria-haspopup="menu" aria-expanded="false"
+                        aria-controls="dashboard-profile-menu" onclick="app.toggleProfileMenu()">
+                        <span id="dashboard-avatar" class="dashboard-avatar" aria-hidden="true"><i
+                                class="fa fa-user"></i></span>
                     </button>
                     <div id="dashboard-profile-menu" class="dashboard-profile-menu hidden" role="menu"
                         aria-labelledby="dashboard-profile-toggle">
@@ -3037,24 +3053,25 @@
                 <p class="page-subtitle">Choose a test, resume your progress, or review a completed attempt.</p>
             </div>
             <div class="dashboard-filters" role="group" aria-label="Filter tests by status">
-                <button class="dashboard-filter active" type="button" data-status-filter="all"
-                    aria-pressed="true" onclick="app.filterTestStatus('all')">
+                <button class="dashboard-filter active" type="button" data-status-filter="all" aria-pressed="true"
+                    onclick="app.filterTestStatus('all')">
                     All <span id="test-count-all" class="dashboard-filter-count">0</span>
                 </button>
-                <button class="dashboard-filter" type="button" data-status-filter="new"
-                    aria-pressed="false" onclick="app.filterTestStatus('new')">
+                <button class="dashboard-filter" type="button" data-status-filter="new" aria-pressed="false"
+                    onclick="app.filterTestStatus('new')">
                     New <span id="test-count-new" class="dashboard-filter-count">0</span>
                 </button>
-                <button class="dashboard-filter" type="button" data-status-filter="in-progress"
-                    aria-pressed="false" onclick="app.filterTestStatus('in-progress')">
+                <button class="dashboard-filter" type="button" data-status-filter="in-progress" aria-pressed="false"
+                    onclick="app.filterTestStatus('in-progress')">
                     In Progress <span id="test-count-in-progress" class="dashboard-filter-count">0</span>
                 </button>
-                <button class="dashboard-filter" type="button" data-status-filter="completed"
-                    aria-pressed="false" onclick="app.filterTestStatus('completed')">
+                <button class="dashboard-filter" type="button" data-status-filter="completed" aria-pressed="false"
+                    onclick="app.filterTestStatus('completed')">
                     Completed <span id="test-count-completed" class="dashboard-filter-count">0</span>
                 </button>
             </div>
-            <div id="test-category-filters" class="category-filter-panel" hidden aria-label="Filter tests by category"></div>
+            <div id="test-category-filters" class="category-filter-panel" hidden aria-label="Filter tests by category">
+            </div>
             <input id="test-search" class="test-search" type="search"
                 placeholder="Search tests by name, chapter, or tag" aria-label="Search tests by name, chapter, or tag">
             <div id="test-selector-list" class="dashboard-grid"></div>
@@ -3074,7 +3091,8 @@
             <section id="flashcard-card" class="card" style="max-width:760px;margin:0 auto;">
                 <div id="flashcard-progress" class="page-subtitle" role="status">Loading flashcards…</div>
                 <div id="flashcard-content"></div>
-                <button id="next-flashcard-button" class="btn btn-primary" type="button" style="margin-top:14px;" onclick="app.showNextFlashcard()" hidden>Next question</button>
+                <button id="next-flashcard-button" class="btn btn-primary" type="button" style="margin-top:14px;"
+                    onclick="app.showNextFlashcard()" hidden>Next question</button>
             </section>
         </main>
     </div>
@@ -3091,10 +3109,14 @@
     </div>
 
     <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="App navigation">
-        <button type="button" data-app-tab="flashcards-page" onclick="app.navigateAppTab('flashcards-page')"><i class="fa fa-layer-group" aria-hidden="true"></i> Home / Flashcards</button>
-        <button type="button" data-app-tab="test-selector-page" onclick="app.navigateAppTab('test-selector-page')"><i class="fa fa-clipboard-list" aria-hidden="true"></i> Mock Tests</button>
-        <button type="button" data-app-tab="history-page" onclick="app.navigateAppTab('history-page')"><i class="fa fa-chart-line" aria-hidden="true"></i> Analytics / History</button>
-        <button type="button" data-app-tab="profile-page" onclick="app.navigateAppTab('profile-page')"><i class="fa fa-user" aria-hidden="true"></i> Profile</button>
+        <button type="button" data-app-tab="flashcards-page" onclick="app.navigateAppTab('flashcards-page')"><i
+                class="fa fa-layer-group" aria-hidden="true"></i> Home / Flashcards</button>
+        <button type="button" data-app-tab="test-selector-page" onclick="app.navigateAppTab('test-selector-page')"><i
+                class="fa fa-clipboard-list" aria-hidden="true"></i> Mock Tests</button>
+        <button type="button" data-app-tab="history-page" onclick="app.navigateAppTab('history-page')"><i
+                class="fa fa-chart-line" aria-hidden="true"></i> Analytics / History</button>
+        <button type="button" data-app-tab="profile-page" onclick="app.navigateAppTab('profile-page')"><i
+                class="fa fa-user" aria-hidden="true"></i> Profile</button>
     </nav>
 
     <!-- 2. INSTRUCTIONS -->
@@ -3122,7 +3144,8 @@
                         <li>Do not refresh the page during the test.</li>
                         <li>Clock will auto-submit at <strong>00:00:00</strong>.</li>
                         <li>Use the question palette to mark, review, and move between questions.</li>
-                        <li>Shortcuts: ←/→ Navigate · 1–4 or A–D Select · Enter Save &amp; Next · R Review · X Clear.</li>
+                        <li>Shortcuts: ←/→ Navigate · 1–4 or A–D Select · Enter Save &amp; Next · R Review · X Clear.
+                        </li>
                     </ul>
                 </div>
                 <div class="rule-card">
@@ -3176,12 +3199,11 @@
             <div style="font-size: 16px;">NEET UG 2027 - MOCK TEST</div>
             <div class="header-right">
                 <div id="header-user-name" class="user-pill">Student</div>
-                <div id="timer"
-                    style="font-weight: bold; padding: 6px 12px; border-radius: 999px;">
+                <div id="timer" style="font-weight: bold; padding: 6px 12px; border-radius: 999px;">
                     03:00:00</div>
-                <button id="mobile-tools-toggle" class="mobile-tools-toggle" type="button"
-                    aria-controls="test-sidebar" aria-expanded="false"
-                    aria-label="Show question palette, Submit, and Quit controls" onclick="app.toggleMobileTools()">
+                <button id="mobile-tools-toggle" class="mobile-tools-toggle" type="button" aria-controls="test-sidebar"
+                    aria-expanded="false" aria-label="Show question palette, Submit, and Quit controls"
+                    onclick="app.toggleMobileTools()">
                     <i class="fa fa-sliders" aria-hidden="true"></i>
                     <span id="mobile-tools-toggle-label">Palette</span>
                 </button>
@@ -3287,7 +3309,8 @@
                     <div class="hero-badge"><i class="fa fa-chart-line"></i> Result Analytics</div>
                     <h2 class="page-title" style="margin-top: 10px;">Performance Summary</h2>
                 </div>
-                <button class="btn btn-primary result-back-button" style="width:auto;" onclick="app.exitToProfile()">← Back to Tests</button>
+                <button class="btn btn-primary result-back-button" style="width:auto;" onclick="app.exitToProfile()">←
+                    Back to Tests</button>
             </div>
             <div style="background: #fff; padding: 25px; border-radius: 18px; box-shadow: var(--shadow);">
                 <div id="submission-progress" class="submission-progress hidden" role="status" aria-live="polite">
@@ -3299,7 +3322,8 @@
                         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div id="submission-progress-bar" class="submission-progress-bar"></div>
                     </div>
-                    <p id="submission-progress-message" class="submission-progress-message">Preparing your answers...</p>
+                    <p id="submission-progress-message" class="submission-progress-message">Preparing your answers...
+                    </p>
                 </div>
                 <div id="result-details"
                     style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px;">
@@ -3311,7 +3335,8 @@
                     style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px;">
                 </div>
                 <section id="peer-comparison" class="peer-comparison" aria-labelledby="peer-comparison-title">
-                    <div class="peer-comparison-error" role="status">Loading comparison with students who submitted this test…</div>
+                    <div class="peer-comparison-error" role="status">Loading comparison with students who submitted this
+                        test…</div>
                 </section>
                 <div style="margin-top: 10px;">
                     <h4 style="margin-bottom: 14px;">Question Review</h4>
@@ -3335,10 +3360,13 @@
             <h2 id="confirm-title">Confirm action</h2>
             <p id="confirm-message" class="app-confirm-message"></p>
             <div id="confirm-summary" class="confirm-summary">
-                <div class="confirm-summary-item"><span>Total Questions</span><strong id="confirm-total">0</strong></div>
+                <div class="confirm-summary-item"><span>Total Questions</span><strong id="confirm-total">0</strong>
+                </div>
                 <div class="confirm-summary-item"><span>Answered</span><strong id="confirm-answered">0</strong></div>
-                <div class="confirm-summary-item"><span>Not Answered</span><strong id="confirm-unanswered">0</strong></div>
-                <div class="confirm-summary-item"><span>Marked for Review</span><strong id="confirm-review">0</strong></div>
+                <div class="confirm-summary-item"><span>Not Answered</span><strong id="confirm-unanswered">0</strong>
+                </div>
+                <div class="confirm-summary-item"><span>Marked for Review</span><strong id="confirm-review">0</strong>
+                </div>
             </div>
             <div class="app-confirm-actions">
                 <button id="confirm-cancel-button" class="btn btn-ghost" type="button"
@@ -3417,7 +3445,7 @@
                 this.setupUnloadListener();
                 window.addEventListener('hashchange', () => this.handleHashChange());
                 await new Promise(resolve => {
-                    let unsubscribe = () => {};
+                    let unsubscribe = () => { };
                     unsubscribe = onAuthStateChanged(auth, async user => {
                         unsubscribe();
                         try {
@@ -4205,8 +4233,8 @@
                     selectButton.onclick = () => hasPendingResult
                         ? this.retryPendingResult(this.state.userEmail, test.id, true)
                         : hasSession && !hasResult
-                        ? this.resumeTest(test.id)
-                        : this.selectTest(test.id);
+                            ? this.resumeTest(test.id)
+                            : this.selectTest(test.id);
                     actions.appendChild(selectButton);
                     card.append(details, actions);
                     list.appendChild(card);
@@ -4615,10 +4643,10 @@
                         <article class="peer-comparison-card">
                             <h4>${category.label} <span style="font-size:12px; color:var(--muted); font-weight:500;">/ ${category.maximum} marks</span></h4>
                             ${values.map(item => {
-                                const valuePosition = ((item.value - lowerBound) / range) * 100;
-                                const left = Math.min(zeroPosition, valuePosition);
-                                const width = Math.abs(valuePosition - zeroPosition);
-                                return `
+                        const valuePosition = ((item.value - lowerBound) / range) * 100;
+                        const left = Math.min(zeroPosition, valuePosition);
+                        const width = Math.abs(valuePosition - zeroPosition);
+                        return `
                                     <div class="peer-comparison-row">
                                         <div class="peer-comparison-row-label">
                                             <span>${item.label}</span>
@@ -4630,7 +4658,7 @@
                                         </div>
                                     </div>
                                 `;
-                            }).join('')}
+                    }).join('')}
                         </article>
                     `;
                 }).join('');
@@ -4806,9 +4834,9 @@
                 if (clearInputs) {
                     ['login-email', 'login-pass', 'signup-email', 'signup-pass', 'signup-pass-confirm',
                         'profile-name', 'profile-dob', 'profile-mobile', 'profile-photo-input'].forEach(id => {
-                        const input = document.getElementById(id);
-                        if (input) input.value = '';
-                    });
+                            const input = document.getElementById(id);
+                            if (input) input.value = '';
+                        });
                     const loginPassword = document.getElementById('login-pass');
                     if (loginPassword) loginPassword.type = 'password';
                     const passwordToggle = document.querySelector('.auth-password-toggle');
@@ -6657,7 +6685,7 @@
         app.init();
     </script>
     <!-- Bump this label for every index.html update. -->
-    <small class="app-version" aria-label="Application version">v1.0.1</small>
+    <small class="app-version" aria-label="Application version">v1.0.2</small>
 </body>
 
 </html>

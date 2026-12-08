@@ -822,7 +822,7 @@
 
                 <section class="panel" style="margin-top:18px;" aria-labelledby="image-upload-heading">
                     <h2 id="flashcard-upload-heading">Single / Small-Batch Flashcard JSON</h2>
-                    <p class="panel-intro">Upload one flashcard or a small JSON batch directly to the student practice collection.</p>
+                    <p class="panel-intro">Upload one flashcard or a small JSON batch directly to the student practice collection. Common formatting mistakes are auto-fixed; invalid or ambiguous question data is rejected.</p>
                     <div class="field-group">
                         <label for="admin-flashcard-file">Flashcard JSON file (optional)</label>
                         <input id="admin-flashcard-file" type="file" accept="application/json,.json">
@@ -947,6 +947,128 @@
         const provisionAuth = getAuth(provisionApp);
         const subjectNames = new Set(['physics', 'chemistry', 'biology']);
         const imageNamePattern = /^(?:q?\d+)(?:_[a-d0-3])?\.(?:png|jpe?g|webp)$/i;
+        const latexCommands = new Set([
+            'alpha', 'approx', 'begin', 'beta', 'cdot', 'Delta', 'degree', 'end',
+            'frac', 'forall', 'gamma', 'geq', 'infty', 'int', 'left', 'leq', 'log',
+            'mu', 'neq', 'newcommand', 'nabla', 'nu', 'omega', 'phi', 'pi', 'pm',
+            'rightarrow', 'rho', 'right', 'sin', 'sqrt', 'sum', 'text', 'textbf',
+            'textit', 'theta', 'times', 'mathrm', 'mathbf', 'mathbb', 'cos', 'tan',
+            'tau', 'therefore', 'triangle', 'tilde', 'underline', 'varepsilon',
+            'lambda', 'sigma', 'epsilon', 'equiv', 'subset', 'cup', 'cap', 'lim',
+            'cdots', 'ldots', 'div', 'bar', 'overline', 'hat', 'vec', 'dot', 'partial'
+        ]);
+
+        function parseRepairableJson(source) {
+            const repairs = new Set();
+            let text = String(source).replace(/^\uFEFF/, '').trim();
+            if (source.charCodeAt(0) === 0xFEFF) repairs.add('removed a byte-order mark');
+
+            const fenced = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+            if (fenced) {
+                text = fenced[1];
+                repairs.add('removed Markdown code fences');
+            }
+
+            const start = text.search(/[\[{]/);
+            if (start < 0) throw new Error('No JSON object or array was found.');
+
+            let inString = false;
+            let escaped = false;
+            const stack = [];
+            let end = -1;
+            for (let index = start; index < text.length; index++) {
+                const character = text[index];
+                if (inString) {
+                    if (escaped) escaped = false;
+                    else if (character === '\\') escaped = true;
+                    else if (character === '"') inString = false;
+                    continue;
+                }
+                if (character === '"') {
+                    inString = true;
+                } else if (character === '{' || character === '[') {
+                    stack.push(character);
+                } else if (character === '}' || character === ']') {
+                    const expected = character === '}' ? '{' : '[';
+                    if (stack[stack.length - 1] !== expected) break;
+                    stack.pop();
+                    if (!stack.length) {
+                        end = index + 1;
+                        break;
+                    }
+                }
+            }
+            if (end < 0) text = text.slice(start);
+            else {
+                if (start > 0 || end < text.length) repairs.add('removed text outside the JSON value');
+                text = text.slice(start, end);
+            }
+
+            text = text.replace(/(\${1,2})\s*"((?:\\[\s\S]|[^"\\])*)"\s*\1/g, (match, delimiter, value) => {
+                repairs.add('moved math delimiters inside quoted option values');
+                return '"' + delimiter + value + delimiter + '"';
+            });
+
+            let repaired = '';
+            inString = false;
+            for (let index = 0; index < text.length; index++) {
+                const character = text[index];
+                if (inString) {
+                    if (character === '"') {
+                        inString = false;
+                        repaired += character;
+                        continue;
+                    }
+                    if (character === '\\') {
+                        const next = text[index + 1];
+                        const command = text.slice(index).match(/^\\([A-Za-z]+)/);
+                        if (command && latexCommands.has(command[1])) {
+                            repaired += '\\\\' + command[1];
+                            index += command[1].length;
+                            repairs.add('escaped LaTeX backslashes');
+                            continue;
+                        }
+                        if ('"\\/bfnrt'.includes(next)) {
+                            repaired += character + next;
+                            index++;
+                            continue;
+                        }
+                        if (next === 'u' && /^[0-9a-fA-F]{4}$/.test(text.slice(index + 2, index + 6))) {
+                            repaired += text.slice(index, index + 6);
+                            index += 5;
+                            continue;
+                        }
+                        repaired += '\\\\';
+                        repairs.add('escaped invalid backslashes');
+                        continue;
+                    }
+                    if (character.charCodeAt(0) < 0x20) {
+                        repaired += JSON.stringify(character).slice(1, -1);
+                        repairs.add('escaped control characters inside strings');
+                        continue;
+                    }
+                    repaired += character;
+                    continue;
+                }
+
+                if (character === '"') {
+                    inString = true;
+                    repaired += character;
+                } else if (character === ',') {
+                    let lookahead = index + 1;
+                    while (/\s/.test(text[lookahead] || '')) lookahead++;
+                    if (text[lookahead] === '}' || text[lookahead] === ']') {
+                        repairs.add('removed trailing commas');
+                    } else {
+                        repaired += character;
+                    }
+                } else {
+                    repaired += character;
+                }
+            }
+
+            return { value: JSON.parse(repaired), repairs };
+        }
 
         const adminApp = {
             isUploading: false,
@@ -1686,12 +1808,15 @@
                     if (file) sources.push(await file.text());
                     if (pasted) sources.push(pasted);
                     const questions = [];
+                    const appliedRepairs = new Set();
                     sources.forEach((source, sourceIndex) => {
                         let data;
                         try {
-                            data = JSON.parse(source);
+                            const parsed = parseRepairableJson(source);
+                            data = parsed.value;
+                            parsed.repairs.forEach(repair => appliedRepairs.add(repair));
                         } catch (error) {
-                            throw new Error(`Flashcard JSON ${sourceIndex + 1} is invalid: ${error.message}`);
+                            throw new Error(`Flashcard JSON ${sourceIndex + 1} is invalid and could not be safely auto-fixed: ${error.message}`);
                         }
                         const rawQuestions = Array.isArray(data)
                             ? data
@@ -1755,10 +1880,15 @@
                     fileInput.value = '';
                     pasteInput.value = '';
                     status.textContent = `Uploaded ${questions.length} flashcard${questions.length === 1 ? '' : 's'}.`;
+                    if (appliedRepairs.size) {
+                        status.textContent += ` Auto-fixed: ${Array.from(appliedRepairs).join(', ')}.`;
+                    }
                     status.dataset.type = 'success';
                 } catch (error) {
                     console.error('Flashcard upload failed:', error);
-                    status.textContent = error.message || 'Flashcard upload failed.';
+                    status.textContent = error.code === 'permission-denied'
+                        ? 'Firestore denied this write. Publish rules that allow flashcard writes for admins, and verify admins/{your-auth-uid} has role "owner" or "admin". This is an access/rules error, not invalid JSON.'
+                        : error.message || 'Flashcard upload failed.';
                     status.dataset.type = 'error';
                 } finally {
                     this.setUploading(false);
