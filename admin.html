@@ -1912,16 +1912,67 @@
                 }
             },
 
-            getModerationImageSource(path, test) {
+            getModerationImageSources(path, test, subject) {
+                const candidates = [];
+                const addPath = value => {
+                    const normalized = String(value || '').replace(/\\/g, '/').replace(/^\/+/, '');
+                    if (!normalized || /^(?:https?:|data:|blob:|gs:|file:)/i.test(normalized)) return;
+                    const imageKey = normalized.replace(/\.(?:png|jpe?g|webp)$/i, '');
+                    const savedUrl = test?.imageUrls?.[imageKey] || test?.imageUrls?.[normalized];
+                    if (typeof savedUrl === 'string' && /^https:\/\//i.test(savedUrl) && !candidates.includes(savedUrl)) {
+                        candidates.push(savedUrl);
+                    }
+                    const base = imageKey;
+                    const extensions = /\.(?:png|jpe?g|webp)$/i.test(normalized)
+                        ? [normalized.slice(normalized.lastIndexOf('.') + 1), 'png', 'jpg', 'jpeg', 'webp']
+                        : ['png', 'jpg', 'jpeg', 'webp'];
+                    extensions.forEach(extension => {
+                        const imagePath = `${base}.${extension}`;
+                        const encodedPath = imagePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
+                        const source = `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${encodedPath}`;
+                        if (!candidates.includes(source)) candidates.push(source);
+                    });
+                };
                 const value = String(path || '').trim();
-                if (!value || /^gs:|^file:|^[a-z]:[\\/]/i.test(value)) return '';
-                if (/^https?:\/\//i.test(value)) return value;
+                if (!value || /^gs:|^file:|^[a-z]:[\\/]/i.test(value)) return candidates;
+                if (/^https?:\/\//i.test(value)) return [value];
+                const imageFolder = String(test?.imageFolder || test?.imagePath || test?.id || '').replace(/\/+$/, '');
                 const normalized = value.replace(/\\/g, '/').replace(/^\/+/, '');
-                const imageKey = normalized.replace(/\.(?:png|jpe?g|webp)$/i, '');
-                const savedUrl = test?.imageUrls?.[imageKey] || test?.imageUrls?.[normalized];
-                if (typeof savedUrl === 'string' && /^https:\/\//i.test(savedUrl)) return savedUrl;
-                const encodedPath = normalized.split('/').map(segment => encodeURIComponent(segment)).join('/');
-                return `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${encodedPath}`;
+                if (!imageFolder || /^(?:data:|blob:|gs:|file:)/i.test(normalized) || /^https?:/i.test(imageFolder)) {
+                    addPath(value);
+                    return candidates;
+                }
+                if (normalized.toLowerCase().startsWith(`${imageFolder.toLowerCase()}/`)) {
+                    addPath(value);
+                    return candidates;
+                }
+                const subjectPath = subject ? `${String(subject).toLowerCase()}/` : '';
+                if (subjectPath && normalized.toLowerCase().startsWith(subjectPath)) {
+                    addPath(`${imageFolder}/${normalized}`);
+                    addPath(value);
+                } else if (!normalized.includes('/') && subject) {
+                    addPath(`${imageFolder}/${String(subject).toLowerCase()}/${normalized}`);
+                    addPath(value);
+                } else {
+                    addPath(value);
+                }
+                return candidates;
+            },
+
+            setModerationImageFallback(image, sources) {
+                let sourceIndex = 0;
+                image.addEventListener('error', () => {
+                    sourceIndex++;
+                    if (sources[sourceIndex]) {
+                        image.src = sources[sourceIndex];
+                        return;
+                    }
+                    const fallback = document.createElement('span');
+                    fallback.textContent = 'Image could not be loaded.';
+                    fallback.setAttribute('role', 'status');
+                    image.replaceWith(fallback);
+                });
+                image.src = sources[0];
             },
 
             getModerationQuestionImagePath(question, test, questionIndex) {
@@ -2015,13 +2066,13 @@
                 stem.textContent = doubt.question?.question || doubt.question?.text || 'Question content is unavailable.';
                 question.appendChild(stem);
                 const questionImagePath = this.getModerationQuestionImagePath(doubt.question, doubt.test, Number(doubt.questionIndex));
-                const questionImageSrc = this.getModerationImageSource(questionImagePath, doubt.test);
-                if (questionImageSrc) {
+                const questionImageSources = this.getModerationImageSources(questionImagePath, doubt.test, doubt.question?.subject);
+                if (questionImageSources.length) {
                     const image = document.createElement('img');
-                    image.src = questionImageSrc;
                     image.alt = `Question ${Number(doubt.questionIndex) + 1} image`;
                     image.loading = 'lazy';
                     image.style.cssText = 'display:block;max-width:100%;max-height:320px;margin:8px 0;border-radius:8px;';
+                    this.setModerationImageFallback(image, questionImageSources);
                     question.appendChild(image);
                 }
                 if (Array.isArray(doubt.question?.options)) {
@@ -2032,13 +2083,13 @@
                         const optionImagePath = option && typeof option === 'object'
                             ? option.image || option.img || option.imageUrl || ''
                             : '';
-                        const optionImageSrc = this.getModerationImageSource(optionImagePath, doubt.test);
-                        if (optionImageSrc) {
+                        const optionImageSources = this.getModerationImageSources(optionImagePath, doubt.test, doubt.question?.subject);
+                        if (optionImageSources.length) {
                             const image = document.createElement('img');
-                            image.src = optionImageSrc;
                             image.alt = `Question ${Number(doubt.questionIndex) + 1} option image`;
                             image.loading = 'lazy';
                             image.style.cssText = 'display:block;max-width:100%;max-height:240px;margin:6px 0;border-radius:8px;';
+                            this.setModerationImageFallback(image, optionImageSources);
                             item.appendChild(image);
                         }
                         options.appendChild(item);

@@ -6657,13 +6657,13 @@
                         questionText.textContent = question?.question || question?.text || 'Question content is unavailable.';
                         card.append(title, state, questionText);
                         const questionImagePath = this.getDoubtQuestionImagePath(question, test, Number(doubt.questionIndex));
-                        const questionImageSrc = this.getStorageImageCandidates(questionImagePath, test)[0];
-                        if (questionImageSrc) {
+                        const questionImageSources = this.getDoubtImageCandidates(questionImagePath, test, question?.subject);
+                        if (questionImageSources.length) {
                             const image = document.createElement('img');
-                            image.src = questionImageSrc;
                             image.alt = `Question ${Number(doubt.questionIndex) + 1} image`;
                             image.loading = 'lazy';
                             image.style.cssText = 'display:block;max-width:100%;max-height:320px;margin:8px 0;border-radius:8px;';
+                            this.setImageSourceFallback(image, questionImageSources);
                             card.appendChild(image);
                         }
                         if (Array.isArray(question?.options)) {
@@ -6674,13 +6674,13 @@
                                 const optionImagePath = option && typeof option === 'object'
                                     ? option.image || option.img || option.imageUrl || ''
                                     : '';
-                                const optionImageSrc = this.getStorageImageCandidates(optionImagePath, test)[0];
-                                if (optionImageSrc) {
+                                const optionImageSources = this.getDoubtImageCandidates(optionImagePath, test, question?.subject);
+                                if (optionImageSources.length) {
                                     const image = document.createElement('img');
-                                    image.src = optionImageSrc;
                                     image.alt = `Question ${Number(doubt.questionIndex) + 1} option image`;
                                     image.loading = 'lazy';
                                     image.style.cssText = 'display:block;max-width:100%;max-height:240px;margin:6px 0;border-radius:8px;';
+                                    this.setImageSourceFallback(image, optionImageSources);
                                     item.appendChild(image);
                                 }
                                 options.appendChild(item);
@@ -6772,6 +6772,54 @@
                 return '';
             },
 
+            getDoubtImageCandidates(path, test, subject) {
+                const candidates = [];
+                const addCandidates = value => {
+                    this.getStorageImageCandidates(value, test).forEach(candidate => {
+                        if (!candidates.includes(candidate)) candidates.push(candidate);
+                    });
+                };
+                const value = String(path || '').trim();
+                if (!value) return candidates;
+                const imageFolder = String(test?.imageFolder || test?.imagePath || test?.id || '').replace(/\/+$/, '');
+                const normalized = value.replace(/\\/g, '/').replace(/^\/+/, '');
+                if (!imageFolder || /^(?:https?:|data:|blob:|gs:|file:)/i.test(normalized) || /^https?:/i.test(imageFolder)) {
+                    addCandidates(value);
+                    return candidates;
+                }
+                if (normalized.toLowerCase().startsWith(`${imageFolder.toLowerCase()}/`)) {
+                    addCandidates(value);
+                    return candidates;
+                }
+                const subjectPath = subject ? `${String(subject).toLowerCase()}/` : '';
+                if (subjectPath && normalized.toLowerCase().startsWith(subjectPath)) {
+                    addCandidates(`${imageFolder}/${normalized}`);
+                    addCandidates(value);
+                } else if (!normalized.includes('/') && subject) {
+                    addCandidates(`${imageFolder}/${String(subject).toLowerCase()}/${normalized}`);
+                    addCandidates(value);
+                } else {
+                    addCandidates(value);
+                }
+                return candidates;
+            },
+
+            setImageSourceFallback(image, sources) {
+                let sourceIndex = 0;
+                image.addEventListener('error', () => {
+                    sourceIndex++;
+                    if (sources[sourceIndex]) {
+                        image.src = sources[sourceIndex];
+                        return;
+                    }
+                    const fallback = document.createElement('span');
+                    fallback.textContent = 'Image could not be loaded.';
+                    fallback.setAttribute('role', 'status');
+                    image.replaceWith(fallback);
+                });
+                image.src = sources[0];
+            },
+
             getStorageImageCandidates(basePath, test = this.selectedTest) {
                 if (!basePath) return [];
                 const cleanBase = basePath.toString().trim().replace(/\/*$/, '');
@@ -6782,17 +6830,17 @@
                 }
                 if (/^gs:/i.test(cleanBase)) return [];
                 const imageKey = cleanBase.replace(/\.(?:png|jpe?g|webp)$/i, '');
-                const uploadedImageUrl = test?.imageUrls?.[imageKey];
-                if (typeof uploadedImageUrl === 'string' && uploadedImageUrl) return [uploadedImageUrl];
                 const candidates = [];
+                const uploadedImageUrl = test?.imageUrls?.[imageKey] || test?.imageUrls?.[cleanBase];
+                if (typeof uploadedImageUrl === 'string' && uploadedImageUrl) candidates.push(uploadedImageUrl);
                 if (/\.[a-z0-9]+$/i.test(cleanBase)) {
                     candidates.push(this.getStorageImageUrl(cleanBase));
-                    return candidates.filter(src => !!src);
+                    return Array.from(new Set(candidates.filter(src => !!src)));
                 }
                 ['png', 'jpg', 'jpeg', 'webp'].forEach(ext => {
                     candidates.push(this.getStorageImageUrl(`${cleanBase}.${ext}`));
                 });
-                return candidates.filter(src => !!src);
+                return Array.from(new Set(candidates.filter(src => !!src)));
             },
 
             tryNextImageSrc(img) {
