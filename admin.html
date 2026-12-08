@@ -1912,49 +1912,26 @@
                 }
             },
 
-            getModerationImageSources(path, test, subject) {
+            getModerationCloudinaryUrl(path) {
+                const normalized = String(path || '').replace(/^\/+/, '').replace(/\\/g, '/');
+                const encodedPath = normalized.split('/').map(segment => encodeURIComponent(segment)).join('/');
+                return `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${encodedPath}`;
+            },
+
+            getModerationImageSources(path, test) {
                 const candidates = [];
-                const addPath = value => {
-                    const normalized = String(value || '').replace(/\\/g, '/').replace(/^\/+/, '');
-                    if (!normalized || /^(?:https?:|data:|blob:|gs:|file:)/i.test(normalized)) return;
-                    const imageKey = normalized.replace(/\.(?:png|jpe?g|webp)$/i, '');
-                    const savedUrl = test?.imageUrls?.[imageKey] || test?.imageUrls?.[normalized];
-                    if (typeof savedUrl === 'string' && /^https:\/\//i.test(savedUrl) && !candidates.includes(savedUrl)) {
-                        candidates.push(savedUrl);
-                    }
-                    const base = imageKey;
-                    const extensions = /\.(?:png|jpe?g|webp)$/i.test(normalized)
-                        ? [normalized.slice(normalized.lastIndexOf('.') + 1), 'png', 'jpg', 'jpeg', 'webp']
-                        : ['png', 'jpg', 'jpeg', 'webp'];
-                    extensions.forEach(extension => {
-                        const imagePath = `${base}.${extension}`;
-                        const encodedPath = imagePath.split('/').map(segment => encodeURIComponent(segment)).join('/');
-                        const source = `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${encodedPath}`;
-                        if (!candidates.includes(source)) candidates.push(source);
-                    });
-                };
                 const value = String(path || '').trim();
                 if (!value || /^gs:|^file:|^[a-z]:[\\/]/i.test(value)) return candidates;
                 if (/^https?:\/\//i.test(value)) return [value];
-                const imageFolder = String(test?.imageFolder || test?.imagePath || test?.id || '').replace(/\/+$/, '');
                 const normalized = value.replace(/\\/g, '/').replace(/^\/+/, '');
-                if (!imageFolder || /^(?:data:|blob:|gs:|file:)/i.test(normalized) || /^https?:/i.test(imageFolder)) {
-                    addPath(value);
-                    return candidates;
-                }
-                if (normalized.toLowerCase().startsWith(`${imageFolder.toLowerCase()}/`)) {
-                    addPath(value);
-                    return candidates;
-                }
-                const subjectPath = subject ? `${String(subject).toLowerCase()}/` : '';
-                if (subjectPath && normalized.toLowerCase().startsWith(subjectPath)) {
-                    addPath(`${imageFolder}/${normalized}`);
-                    addPath(value);
-                } else if (!normalized.includes('/') && subject) {
-                    addPath(`${imageFolder}/${String(subject).toLowerCase()}/${normalized}`);
-                    addPath(value);
-                } else {
-                    addPath(value);
+                const imageKey = normalized.replace(/\.(?:png|jpe?g|webp)$/i, '');
+                const savedUrl = test?.imageUrls?.[imageKey] || test?.imageUrls?.[normalized];
+                if (typeof savedUrl === 'string' && savedUrl) candidates.push(savedUrl);
+                if (/\.[a-z0-9]+$/i.test(normalized)) candidates.push(this.getModerationCloudinaryUrl(normalized));
+                else {
+                    ['png', 'jpg', 'jpeg', 'webp'].forEach(extension => {
+                        candidates.push(this.getModerationCloudinaryUrl(`${normalized}.${extension}`));
+                    });
                 }
                 return candidates;
             },
@@ -1975,14 +1952,14 @@
                 image.src = sources[0];
             },
 
-            getModerationQuestionImagePath(question, test, questionIndex) {
-                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
-                if (explicitImage) return String(explicitImage);
+            getModerationQuestionImageSources(question, test, questionIndex) {
                 const imageFolder = test?.imageFolder || test?.imagePath || test?.id;
                 if (question?.hasImage === true && imageFolder && question.subject) {
-                    return `${imageFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}.png`;
+                    const normalizedFolder = this.normalizeStorageFolder(imageFolder);
+                    return [this.getModerationCloudinaryUrl(`${normalizedFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}.png`)];
                 }
-                return '';
+                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
+                return explicitImage ? this.getModerationImageSources(explicitImage, test) : [];
             },
 
             async loadDoubtQueue() {
@@ -2065,8 +2042,7 @@
                 const stem = document.createElement('div');
                 stem.textContent = doubt.question?.question || doubt.question?.text || 'Question content is unavailable.';
                 question.appendChild(stem);
-                const questionImagePath = this.getModerationQuestionImagePath(doubt.question, doubt.test, Number(doubt.questionIndex));
-                const questionImageSources = this.getModerationImageSources(questionImagePath, doubt.test, doubt.question?.subject);
+                const questionImageSources = this.getModerationQuestionImageSources(doubt.question, doubt.test, Number(doubt.questionIndex));
                 if (questionImageSources.length) {
                     const image = document.createElement('img');
                     image.alt = `Question ${Number(doubt.questionIndex) + 1} image`;
@@ -2083,7 +2059,7 @@
                         const optionImagePath = option && typeof option === 'object'
                             ? option.image || option.img || option.imageUrl || ''
                             : '';
-                        const optionImageSources = this.getModerationImageSources(optionImagePath, doubt.test, doubt.question?.subject);
+                        const optionImageSources = this.getModerationImageSources(optionImagePath, doubt.test);
                         if (optionImageSources.length) {
                             const image = document.createElement('img');
                             image.alt = `Question ${Number(doubt.questionIndex) + 1} option image`;

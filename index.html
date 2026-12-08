@@ -6656,8 +6656,7 @@
                         const questionText = document.createElement('p');
                         questionText.textContent = question?.question || question?.text || 'Question content is unavailable.';
                         card.append(title, state, questionText);
-                        const questionImagePath = this.getDoubtQuestionImagePath(question, test, Number(doubt.questionIndex));
-                        const questionImageSources = this.getDoubtImageCandidates(questionImagePath, test, question?.subject);
+                        const questionImageSources = this.getDoubtQuestionImageSources(question, test, Number(doubt.questionIndex));
                         if (questionImageSources.length) {
                             const image = document.createElement('img');
                             image.alt = `Question ${Number(doubt.questionIndex) + 1} image`;
@@ -6674,7 +6673,7 @@
                                 const optionImagePath = option && typeof option === 'object'
                                     ? option.image || option.img || option.imageUrl || ''
                                     : '';
-                                const optionImageSources = this.getDoubtImageCandidates(optionImagePath, test, question?.subject);
+                                const optionImageSources = this.getStorageImageCandidates(optionImagePath, test);
                                 if (optionImageSources.length) {
                                     const image = document.createElement('img');
                                     image.alt = `Question ${Number(doubt.questionIndex) + 1} option image`;
@@ -6762,46 +6761,14 @@
                 return /^[a-zA-Z]:[\\/]/.test(path) || /^file:\/\//i.test(path);
             },
 
-            getDoubtQuestionImagePath(question, test, questionIndex) {
-                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
-                if (explicitImage) return String(explicitImage);
+            getDoubtQuestionImageSources(question, test, questionIndex) {
                 const imageFolder = test?.imageFolder || test?.imagePath || test?.id;
                 if (question?.hasImage === true && imageFolder && question.subject) {
-                    return `${imageFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}.png`;
+                    const normalizedFolder = this.normalizeStorageFolder(imageFolder);
+                    return [this.getCloudinaryUrl(`${normalizedFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}.png`)];
                 }
-                return '';
-            },
-
-            getDoubtImageCandidates(path, test, subject) {
-                const candidates = [];
-                const addCandidates = value => {
-                    this.getStorageImageCandidates(value, test).forEach(candidate => {
-                        if (!candidates.includes(candidate)) candidates.push(candidate);
-                    });
-                };
-                const value = String(path || '').trim();
-                if (!value) return candidates;
-                const imageFolder = String(test?.imageFolder || test?.imagePath || test?.id || '').replace(/\/+$/, '');
-                const normalized = value.replace(/\\/g, '/').replace(/^\/+/, '');
-                if (!imageFolder || /^(?:https?:|data:|blob:|gs:|file:)/i.test(normalized) || /^https?:/i.test(imageFolder)) {
-                    addCandidates(value);
-                    return candidates;
-                }
-                if (normalized.toLowerCase().startsWith(`${imageFolder.toLowerCase()}/`)) {
-                    addCandidates(value);
-                    return candidates;
-                }
-                const subjectPath = subject ? `${String(subject).toLowerCase()}/` : '';
-                if (subjectPath && normalized.toLowerCase().startsWith(subjectPath)) {
-                    addCandidates(`${imageFolder}/${normalized}`);
-                    addCandidates(value);
-                } else if (!normalized.includes('/') && subject) {
-                    addCandidates(`${imageFolder}/${String(subject).toLowerCase()}/${normalized}`);
-                    addCandidates(value);
-                } else {
-                    addCandidates(value);
-                }
-                return candidates;
+                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
+                return explicitImage ? this.getStorageImageCandidates(explicitImage, test) : [];
             },
 
             setImageSourceFallback(image, sources) {
