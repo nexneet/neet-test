@@ -456,11 +456,28 @@
         }
 
         .moderation-question,
+        .moderation-messages,
         .moderation-metrics {
             color: #475569;
             font-size: 13px;
             line-height: 1.5;
             overflow-wrap: anywhere;
+        }
+
+        .moderation-messages {
+            padding: 10px;
+            border-radius: 8px;
+            background: #f4f7fb;
+        }
+
+        .moderation-messages p {
+            margin: 6px 0 0;
+            white-space: pre-wrap;
+        }
+
+        .moderation-question ol {
+            margin: 6px 0 0;
+            padding-left: 22px;
         }
 
         .moderation-explanation {
@@ -1895,6 +1912,28 @@
                 }
             },
 
+            getModerationImageSource(path, test) {
+                const value = String(path || '').trim();
+                if (!value || /^gs:|^file:|^[a-z]:[\\/]/i.test(value)) return '';
+                if (/^https?:\/\//i.test(value)) return value;
+                const normalized = value.replace(/\\/g, '/').replace(/^\/+/, '');
+                const imageKey = normalized.replace(/\.(?:png|jpe?g|webp)$/i, '');
+                const savedUrl = test?.imageUrls?.[imageKey] || test?.imageUrls?.[normalized];
+                if (typeof savedUrl === 'string' && /^https:\/\//i.test(savedUrl)) return savedUrl;
+                const encodedPath = normalized.split('/').map(segment => encodeURIComponent(segment)).join('/');
+                return `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${encodedPath}`;
+            },
+
+            getModerationQuestionImagePath(question, test, questionIndex) {
+                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
+                if (explicitImage) return String(explicitImage);
+                const imageFolder = test?.imageFolder || test?.imagePath || test?.id;
+                if (question?.hasImage === true && imageFolder && question.subject) {
+                    return `${imageFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}.png`;
+                }
+                return '';
+            },
+
             async loadDoubtQueue() {
                 const status = document.getElementById('doubt-queue-status');
                 const list = document.getElementById('doubt-queue-list');
@@ -1903,9 +1942,24 @@
                 status.dataset.type = 'info';
                 try {
                     const snapshot = await getDocs(collection(db, 'doubts'));
-                    const pending = snapshot.docs
+                    const pendingRequests = snapshot.docs
                         .map(item => ({ id: item.id, ...item.data() }))
                         .filter(item => item.status === 'pending' && typeof item.testId === 'string' && Number.isInteger(Number(item.questionIndex)));
+                    const grouped = new Map();
+                    pendingRequests.forEach(request => {
+                        const questionIndex = Number(request.questionIndex);
+                        const key = `${request.testId}|${questionIndex}`;
+                        if (!grouped.has(key)) {
+                            grouped.set(key, {
+                                id: key,
+                                testId: request.testId,
+                                questionIndex,
+                                requests: []
+                            });
+                        }
+                        grouped.get(key).requests.push(request);
+                    });
+                    const pending = Array.from(grouped.values());
                     if (!pending.length) {
                         status.textContent = 'No pending doubts.';
                         status.dataset.type = 'success';
@@ -1929,6 +1983,8 @@
                         const question = record?.test?.questions?.[Number(doubt.questionIndex)];
                         doubt.question = question || null;
                         doubt.title = record?.test?.title || doubt.testId;
+                        doubt.requestCount = doubt.requests.reduce((count, request) =>
+                            count + (Number(request.requestCount) || 1), 0);
                         doubt.missedCount = (record?.results || []).reduce((count, result) => {
                             const response = result.responses?.[doubt.questionIndex];
                             return count + (question && response && response.option !== null && response.option !== undefined &&
@@ -1939,7 +1995,7 @@
                     pending.sort((left, right) => right.priorityScore - left.priorityScore ||
                         (Number(right.requestCount) || 0) - (Number(left.requestCount) || 0));
                     pending.forEach(doubt => list.appendChild(this.createModerationCard(doubt)));
-                    status.textContent = `${pending.length} pending doubt${pending.length === 1 ? '' : 's'} · ranked by requests and missed answers.`;
+                    status.textContent = `${pending.length} question group${pending.length === 1 ? '' : 's'} · ${pendingRequests.length} pending student request${pendingRequests.length === 1 ? '' : 's'} · ranked by requests and missed answers.`;
                     status.dataset.type = 'info';
                 } catch (error) {
                     console.error('Could not load doubt moderation queue:', error);
@@ -1955,7 +2011,57 @@
                 heading.textContent = `${doubt.title} · Question ${Number(doubt.questionIndex) + 1}`;
                 const question = document.createElement('div');
                 question.className = 'moderation-question';
-                question.textContent = doubt.question?.question || doubt.question?.text || 'Question content is unavailable.';
+                const stem = document.createElement('div');
+                stem.textContent = doubt.question?.question || doubt.question?.text || 'Question content is unavailable.';
+                question.appendChild(stem);
+                const questionImagePath = this.getModerationQuestionImagePath(doubt.question, doubt.test, Number(doubt.questionIndex));
+                const questionImageSrc = this.getModerationImageSource(questionImagePath, doubt.test);
+                if (questionImageSrc) {
+                    const image = document.createElement('img');
+                    image.src = questionImageSrc;
+                    image.alt = `Question ${Number(doubt.questionIndex) + 1} image`;
+                    image.loading = 'lazy';
+                    image.style.cssText = 'display:block;max-width:100%;max-height:320px;margin:8px 0;border-radius:8px;';
+                    question.appendChild(image);
+                }
+                if (Array.isArray(doubt.question?.options)) {
+                    const options = document.createElement('ol');
+                    doubt.question.options.forEach(option => {
+                        const item = document.createElement('li');
+                        item.textContent = typeof option === 'string' ? option : String(option?.text || '');
+                        const optionImagePath = option && typeof option === 'object'
+                            ? option.image || option.img || option.imageUrl || ''
+                            : '';
+                        const optionImageSrc = this.getModerationImageSource(optionImagePath, doubt.test);
+                        if (optionImageSrc) {
+                            const image = document.createElement('img');
+                            image.src = optionImageSrc;
+                            image.alt = `Question ${Number(doubt.questionIndex) + 1} option image`;
+                            image.loading = 'lazy';
+                            image.style.cssText = 'display:block;max-width:100%;max-height:240px;margin:6px 0;border-radius:8px;';
+                            item.appendChild(image);
+                        }
+                        options.appendChild(item);
+                    });
+                    question.appendChild(options);
+                }
+                const messages = document.createElement('div');
+                messages.className = 'moderation-messages';
+                const messagesHeading = document.createElement('strong');
+                messagesHeading.textContent = 'Student doubts';
+                messages.appendChild(messagesHeading);
+                const requestsWithMessages = doubt.requests.filter(request => String(request.studentMessage || '').trim());
+                if (requestsWithMessages.length) {
+                    requestsWithMessages.forEach(request => {
+                        const message = document.createElement('p');
+                        message.textContent = `${request.email || 'Student'}: ${request.studentMessage}`;
+                        messages.appendChild(message);
+                    });
+                } else {
+                    const emptyMessage = document.createElement('p');
+                    emptyMessage.textContent = 'No specific written question was provided.';
+                    messages.appendChild(emptyMessage);
+                }
                 const metrics = document.createElement('div');
                 metrics.className = 'moderation-metrics';
                 metrics.textContent = `${Number(doubt.requestCount) || 0} student request(s) · ${doubt.missedCount} incorrect answer(s) · priority ${doubt.priorityScore}`;
@@ -1984,7 +2090,7 @@
                 reject.textContent = 'Reject';
                 reject.addEventListener('click', () => void this.moderateDoubt(doubt, 'rejected', null, actions));
                 actions.append(approve, reject);
-                card.append(heading, question, metrics, explanation, link, image, actions);
+                card.append(heading, question, messages, metrics, explanation, link, image, actions);
                 return card;
             },
 
@@ -2014,7 +2120,13 @@
                         if (!isHttps(link) || !isHttps(image)) throw new Error('Explanation links and images must use HTTPS URLs.');
                         update.officialExplanation = { text, link, image };
                     }
-                    await updateDoc(doc(db, 'doubts', doubt.id), update);
+                    for (let offset = 0; offset < doubt.requests.length; offset += 450) {
+                        const batch = writeBatch(db);
+                        doubt.requests.slice(offset, offset + 450).forEach(request => {
+                            batch.update(doc(db, 'doubts', request.id), update);
+                        });
+                        await batch.commit();
+                    }
                     status.textContent = decision === 'approved' ? 'Explanation approved and published.' : 'Doubt request rejected.';
                     status.dataset.type = 'success';
                     await this.loadDoubtQueue();
