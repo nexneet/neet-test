@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEET UG 2027 Mock Portal | NTA Official Format</title>
+    <title>NexNEET | NCERT Practice & Precision Analytics</title>
 
     <!-- External Resources -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -2817,10 +2817,11 @@
 
     <main id="landing-page" class="landing-page">
         <nav class="landing-nav" aria-label="Main navigation">
-            <a class="landing-brand" href="#landing-page">NEET UG 2027 Portal</a>
+            <a class="landing-brand" href="#landing-page">NexNEET</a>
             <div class="landing-links">
                 <a href="#features">Features</a>
                 <a href="#pattern">Exam Pattern</a>
+                <a href="#founder">About the Founder</a>
             </div>
             <div class="landing-actions">
                 <button class="btn btn-ghost" onclick="app.openLogin('login')">Login</button>
@@ -2830,10 +2831,9 @@
 
         <section class="landing-container landing-hero">
             <div>
-                <div class="hero-badge"><i class="fa fa-stethoscope"></i> Built for NEET UG 2027 Aspirants</div>
-                <h1>Practice smarter.<br><span>Walk in prepared.</span></h1>
-                <p class="landing-copy">Experience a focused, NTA-style computer-based test and understand your
-                    performance with clear, subject-wise insights.</p>
+                <div class="hero-badge"><i class="fa fa-stethoscope"></i> NexNEET</div>
+                <h1>Next-Gen NCERT Practice.<br><span>Precision Analytics.</span></h1>
+                <p class="landing-copy">Next-Gen NCERT Practice &amp; Precision Analytics. Test Your Limits. Track Your Speed.</p>
                 <div class="landing-points">
                     <span><i class="fa fa-circle-check"></i> Realistic CBT practice</span>
                     <span><i class="fa fa-circle-check"></i> Instant performance insights</span>
@@ -2903,13 +2903,20 @@
                     Mins</span>
             </div>
         </section>
+
+        <section id="founder" class="landing-container landing-section">
+            <div class="pattern-strip">
+                <strong>Founded by Mayank Soni</strong>
+                <span class="pattern-details">2nd Year MBBS · KGMU · MBBS 2025 Batch</span>
+            </div>
+        </section>
     </main>
 
     <!-- 1. LOGIN -->
     <div id="login-page" class="overlay auth-overlay hidden">
         <div class="auth-card">
             <section class="auth-intro">
-                <div class="hero-badge"><i class="fa fa-stethoscope"></i> NEET UG 2027 Portal</div>
+                <div class="hero-badge"><i class="fa fa-stethoscope"></i> NexNEET</div>
                 <h1>Your preparation, one focused attempt at a time.</h1>
                 <p>Sign in to continue your mock tests, or create an account to start tracking your progress.</p>
                 <div class="auth-highlights">
@@ -2958,7 +2965,7 @@
     <div id="profile-page" class="profile-page hidden">
         <header class="profile-topbar">
             <div class="profile-topbar-inner">
-                <span class="dashboard-portal-title">NEET UG 2027 Portal</span>
+                <span class="dashboard-portal-title">NexNEET</span>
                 <div class="profile-topbar-actions">
                     <button id="profile-back-button" class="btn btn-ghost" onclick="app.backToDashboard()">← Back to
                         Dashboard</button>
@@ -3006,17 +3013,6 @@
                     </div>
                 </div>
             </div>
-            <section id="my-doubts-panel" class="page-card profile-page-card" style="margin-top:18px;"
-                aria-labelledby="my-doubts-heading">
-                <div class="profile-page-heading">
-                    <div class="hero-badge"><i class="fa fa-circle-question"></i> Student Support</div>
-                    <h2 id="my-doubts-heading" class="page-title" style="margin-top:10px;">My Doubts</h2>
-                    <p class="page-subtitle">Track your doubt requests and read replies from the admin.</p>
-                </div>
-                <button class="btn btn-ghost" type="button" onclick="app.loadMyDoubts()">Refresh my doubts</button>
-                <div id="my-doubts-status" class="status" role="status" aria-live="polite">Your doubt requests will appear here.</div>
-                <div id="my-doubts-list" class="my-doubts-list" aria-live="polite"></div>
-            </section>
         </main>
     </div>
 
@@ -3025,7 +3021,7 @@
         <header class="dashboard-topbar">
             <div class="dashboard-topbar-inner">
                 <div class="dashboard-brand-area">
-                    <div class="dashboard-portal-title">NEET UG 2027 Portal</div>
+                    <div class="dashboard-portal-title">NexNEET</div>
                     <h1 class="dashboard-greeting">Hello, <span id="dashboard-greeting-name">Student</span>!</h1>
                     <div class="dashboard-welcome-meta">
                         <span class="dashboard-target-badge">Target class · <strong id="dashboard-target-class">Not
@@ -3090,7 +3086,7 @@
             <div class="page-header">
                 <div>
                     <div class="hero-badge"><i class="fa fa-bolt"></i> Daily Practice</div>
-                    <h1 class="page-title" style="margin-top:10px;">Random Flashcards</h1>
+                    <h1 class="page-title" style="margin-top:10px;">Flashcards</h1>
                     <p class="page-subtitle">Practice new questions and revisit missed ones until mastered.</p>
                 </div>
                 <button class="btn btn-ghost" type="button" onclick="app.loadFlashcards()">Refresh</button>
@@ -3108,22 +3104,37 @@
         <main class="dashboard-container">
             <div class="dashboard-heading">
                 <div class="hero-badge"><i class="fa fa-chart-line"></i> Analytics &amp; History</div>
-                <h1 class="page-title" style="margin-top:10px;">Your test history</h1>
-                <p class="page-subtitle">Open a completed attempt to review your scores and question timing.</p>
+                <h1 class="page-title" style="margin-top:10px;">History</h1>
+                <p class="page-subtitle">Review previous tests or resume paused tests.</p>
             </div>
             <div id="history-list" class="dashboard-grid" aria-live="polite"></div>
         </main>
     </div>
 
+    <div id="doubts-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="dashboard-heading">
+                <div class="hero-badge"><i class="fa fa-circle-question"></i> Student Support</div>
+                <h1 class="page-title" style="margin-top:10px;">Doubts</h1>
+                <p class="page-subtitle">Track your doubt requests and read replies from the admin.</p>
+            </div>
+            <div class="page-card">
+                <button class="btn btn-ghost" type="button" onclick="app.loadMyDoubts()">Refresh doubts</button>
+                <div id="my-doubts-status" class="status" role="status" aria-live="polite">Your doubt requests will appear here.</div>
+                <div id="my-doubts-list" class="my-doubts-list" aria-live="polite"></div>
+            </div>
+        </main>
+    </div>
+
     <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="App navigation">
         <button type="button" data-app-tab="flashcards-page" onclick="app.navigateAppTab('flashcards-page')"><i
-                class="fa fa-layer-group" aria-hidden="true"></i> Home / Flashcards</button>
+                class="fa fa-layer-group" aria-hidden="true"></i> Flashcards</button>
         <button type="button" data-app-tab="test-selector-page" onclick="app.navigateAppTab('test-selector-page')"><i
                 class="fa fa-clipboard-list" aria-hidden="true"></i> Mock Tests</button>
         <button type="button" data-app-tab="history-page" onclick="app.navigateAppTab('history-page')"><i
-                class="fa fa-chart-line" aria-hidden="true"></i> Analytics / History</button>
-        <button type="button" data-app-tab="profile-page" onclick="app.navigateAppTab('profile-page')"><i
-                class="fa fa-user" aria-hidden="true"></i> Profile</button>
+                class="fa fa-chart-line" aria-hidden="true"></i> History</button>
+        <button type="button" data-app-tab="doubts-page" onclick="app.navigateAppTab('doubts-page')"><i
+                class="fa fa-circle-question" aria-hidden="true"></i> Doubts</button>
     </nav>
 
     <!-- 2. INSTRUCTIONS -->
@@ -5041,7 +5052,6 @@
                 document.getElementById('profile-class').value = this.state.userClass || '';
                 this.updateProfilePreview();
                 this.showPage('profile-page');
-                void this.loadMyDoubts();
             },
 
             updateProfilePreview(fileUrl = '') {
@@ -5103,7 +5113,7 @@
                 } else if (this.state.currentView === 'result-page') {
                     return this.returnToTests();
                 } else {
-                    this.showPage('profile-page');
+                    this.showPage('test-selector-page');
                 }
             },
 
@@ -5139,7 +5149,7 @@
             },
 
             showPage(pageId, syncHash = true) {
-                const pages = ['landing-page', 'login-page', 'profile-page', 'test-selector-page', 'instructions-page', 'test-interface', 'result-page', 'flashcards-page', 'history-page'];
+                const pages = ['landing-page', 'login-page', 'profile-page', 'test-selector-page', 'instructions-page', 'test-interface', 'result-page', 'flashcards-page', 'history-page', 'doubts-page'];
                 pages.forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.classList.toggle('hidden', id !== pageId);
@@ -5148,7 +5158,7 @@
                 this.state.currentView = pageId;
                 const nav = document.getElementById('app-bottom-nav');
                 const navVisible = this.state.profileComplete &&
-                    ['profile-page', 'test-selector-page', 'result-page', 'flashcards-page', 'history-page'].includes(pageId);
+                    ['test-selector-page', 'result-page', 'flashcards-page', 'history-page', 'doubts-page'].includes(pageId);
                 if (nav) {
                     nav.classList.toggle('visible', navVisible);
                     nav.querySelectorAll('[data-app-tab]').forEach(button => {
@@ -5167,7 +5177,8 @@
                     'test-interface': 'test',
                     'result-page': 'result',
                     'flashcards-page': 'flashcards',
-                    'history-page': 'history'
+                    'history-page': 'history',
+                    'doubts-page': 'doubts'
                 };
                 const nextHash = pageHashes[pageId];
                 if (syncHash && nextHash && window.location.hash !== `#${nextHash}`) {
@@ -5186,7 +5197,8 @@
                     test: 'test-interface',
                     result: 'result-page',
                     flashcards: 'flashcards-page',
-                    history: 'history-page'
+                    history: 'history-page',
+                    doubts: 'doubts-page'
                 };
                 const requestedPage = routes[window.location.hash.slice(1).toLowerCase()];
                 let pageId = requestedPage || (this.state.userEmail
@@ -5199,6 +5211,8 @@
                     pageId = 'profile-page';
                 } else if (this.state.userEmail && ['landing-page', 'login-page'].includes(pageId)) {
                     pageId = this.state.profileComplete ? 'test-selector-page' : 'profile-page';
+                } else if (this.state.userEmail && this.state.profileComplete && pageId === 'profile-page') {
+                    pageId = 'test-selector-page';
                 } else if (this.state.userEmail && ['instructions-page', 'test-interface', 'result-page'].includes(pageId) && !this.selectedTest) {
                     pageId = 'test-selector-page';
                 }
@@ -5213,7 +5227,8 @@
                     'test-interface': 'test',
                     'result-page': 'result',
                     'flashcards-page': 'flashcards',
-                    'history-page': 'history'
+                    'history-page': 'history',
+                    'doubts-page': 'doubts'
                 };
                 const expectedHash = `#${pageHashes[pageId]}`;
                 if (window.location.hash !== expectedHash) {
@@ -5226,14 +5241,11 @@
                     this.openLogin('login');
                     return;
                 }
-                if (pageId === 'profile-page') {
-                    this.openEditProfile();
-                    return;
-                }
-                if (!['test-selector-page', 'flashcards-page', 'history-page'].includes(pageId)) return;
+                if (!['test-selector-page', 'flashcards-page', 'history-page', 'doubts-page'].includes(pageId)) return;
                 this.showPage(pageId);
                 if (pageId === 'flashcards-page') void this.loadFlashcards();
                 if (pageId === 'history-page') void this.loadResultHistory();
+                if (pageId === 'doubts-page') void this.loadMyDoubts();
             },
 
             flashcardProgressKey(kind) {
@@ -5387,20 +5399,50 @@
                 list.replaceChildren();
                 const loading = document.createElement('div');
                 loading.className = 'card';
-                loading.textContent = 'Loading your results…';
+                loading.textContent = 'Loading your test history…';
                 list.appendChild(loading);
                 try {
-                    const snapshot = await getDocs(query(collection(db, 'results'), where('email', '==', this.state.userEmail)));
-                    const results = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+                    const [resultSnapshot, sessionSnapshot] = await Promise.all([
+                        getDocs(query(collection(db, 'results'), where('email', '==', this.state.userEmail))),
+                        getDocs(query(collection(db, 'sessions'), where('email', '==', this.state.userEmail)))
+                    ]);
+                    const results = resultSnapshot.docs.map(item => ({ id: item.id, ...item.data() }))
                         .sort((left, right) => String(right.timestamp || '').localeCompare(String(left.timestamp || '')));
+                    const completedTestIds = new Set(results.map(result => String(result.testId || '')));
+                    const pausedSessions = sessionSnapshot.docs
+                        .map(item => ({ id: item.id, ...item.data() }))
+                        .filter(session => {
+                            const testId = String(session.testId || '');
+                            return testId && !completedTestIds.has(testId) && !session.state?.isSubmitted;
+                        })
+                        .sort((left, right) => String(right.lastSaved || '').localeCompare(String(left.lastSaved || '')));
                     list.replaceChildren();
-                    if (!results.length) {
+                    if (!results.length && !pausedSessions.length) {
                         const empty = document.createElement('div');
                         empty.className = 'card';
-                        empty.textContent = 'No completed tests yet. Your submitted attempts will appear here.';
+                        empty.textContent = 'No test history yet. Paused and completed tests will appear here.';
                         list.appendChild(empty);
                         return;
                     }
+
+                    pausedSessions.forEach(session => {
+                        const card = document.createElement('article');
+                        card.className = 'test-card';
+                        const title = document.createElement('h2');
+                        title.className = 'test-card-title';
+                        title.textContent = this.tests.find(test => test.id === session.testId)?.title || session.testId || 'Paused test';
+                        const status = document.createElement('p');
+                        status.className = 'page-subtitle';
+                        status.textContent = `Paused · Last saved ${session.lastSaved ? new Date(session.lastSaved).toLocaleString() : 'time unavailable'}`;
+                        const resume = document.createElement('button');
+                        resume.className = 'btn btn-primary';
+                        resume.type = 'button';
+                        resume.textContent = 'Resume test';
+                        resume.addEventListener('click', () => void this.resumeTest(session.testId));
+                        card.append(title, status, resume);
+                        list.appendChild(card);
+                    });
+
                     results.forEach(result => {
                         const card = document.createElement('article');
                         card.className = 'test-card';
