@@ -752,11 +752,11 @@
             background: rgba(255, 255, 255, 0.8);
         }
 
-        .category-filter-panel > summary {
+        .category-filter-panel>summary {
             list-style: none;
         }
 
-        .category-filter-panel > summary::-webkit-details-marker {
+        .category-filter-panel>summary::-webkit-details-marker {
             display: none;
         }
 
@@ -804,11 +804,6 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-        }
-
-        .category-filter-content {
-            display: grid;
-            gap: 8px;
         }
 
         .category-filter-title {
@@ -3148,7 +3143,8 @@
                     Completed <span id="test-count-completed" class="dashboard-filter-count">0</span>
                 </button>
             </div>
-            <details id="test-category-filters" class="category-filter-panel" hidden aria-label="Filter tests by category">
+            <details id="test-category-filters" class="category-filter-panel" hidden
+                aria-label="Filter tests by category">
             </details>
             <input id="test-search" class="test-search" type="search"
                 placeholder="Search tests by name, chapter, or tag" aria-label="Search tests by name, chapter, or tag">
@@ -3164,7 +3160,7 @@
                     <h1 class="page-title" style="margin-top:10px;">Flashcards</h1>
                     <p class="page-subtitle">Practice new questions and revisit missed ones until mastered.</p>
                 </div>
-                <button class="btn btn-ghost" type="button" onclick="app.loadFlashcards()">Refresh</button>
+                <button class="btn btn-ghost" type="button" onclick="app.loadFlashcards(true)">Refresh</button>
             </div>
             <section id="flashcard-card" class="card" style="max-width:760px;margin:0 auto;">
                 <div id="flashcard-progress" class="page-subtitle" role="status">Loading flashcards…</div>
@@ -3528,6 +3524,8 @@
             testStatusFilter: 'all',
             activeTestFilters: {},
             flashcards: [],
+            flashcardsLoaded: false,
+            flashcardsLoading: false,
             solvedCorrectIds: [],
             wrongQueueIds: [],
             currentFlashcardId: null,
@@ -4390,11 +4388,7 @@
                         if (subjectScopeLabel) {
                             const subjectScope = document.createElement('span');
                             subjectScope.className = 'test-tag';
-                            const scopeIcon = document.createElement('i');
-                            scopeIcon.className = `fa ${subjectValues.length === 1 ? this.getCategoryIcon('subjects', subjectValues[0]) : 'fa-layer-group'}`;
-                            scopeIcon.setAttribute('aria-hidden', 'true');
-                            scopeIcon.style.marginRight = '6px';
-                            subjectScope.append(scopeIcon, document.createTextNode(subjectScopeLabel));
+                            subjectScope.textContent = subjectScopeLabel;
                             tags.appendChild(subjectScope);
                         }
                         if (tagText) {
@@ -5326,6 +5320,7 @@
                 });
                 if (pageId !== 'test-selector-page') this.closeProfileMenu();
                 this.state.currentView = pageId;
+                if (pageId === 'flashcards-page') void this.loadFlashcards();
                 const nav = document.getElementById('app-bottom-nav');
                 const navVisible = this.state.profileComplete &&
                     ['test-selector-page', 'result-page', 'flashcards-page', 'history-page', 'doubts-page'].includes(pageId);
@@ -5413,7 +5408,6 @@
                 }
                 if (!['test-selector-page', 'flashcards-page', 'history-page', 'doubts-page'].includes(pageId)) return;
                 this.showPage(pageId);
-                if (pageId === 'flashcards-page') void this.loadFlashcards();
                 if (pageId === 'history-page') void this.loadResultHistory();
                 if (pageId === 'doubts-page') void this.loadMyDoubts();
             },
@@ -5446,24 +5440,30 @@
                 }
             },
 
-            async loadFlashcards() {
+            async loadFlashcards(force = false) {
                 const progress = document.getElementById('flashcard-progress');
                 const content = document.getElementById('flashcard-content');
                 if (!progress || !content) return;
+                if (this.flashcardsLoading) return;
+                if (this.flashcardsLoaded && !force) return;
                 content.replaceChildren();
                 progress.textContent = 'Loading flashcards…';
                 document.getElementById('next-flashcard-button').hidden = true;
                 this.loadFlashcardProgress();
+                this.flashcardsLoading = true;
                 try {
                     const snapshot = await getDocs(collection(db, 'flashcards'));
                     this.flashcards = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
                         .filter(item => typeof (item.question || item.text) === 'string' &&
                             Array.isArray(item.options) && Number.isInteger(item.correct));
+                    this.flashcardsLoaded = true;
                     this.showNextFlashcard();
                 } catch (error) {
                     console.error('Could not load flashcards:', error);
                     progress.textContent = 'Could not load flashcards. Check your connection and try again.';
                     this.notifyError(error, 'Could not load flashcards.');
+                } finally {
+                    this.flashcardsLoading = false;
                 }
             },
 
@@ -7063,7 +7063,7 @@
         app.init();
     </script>
     <!-- Bump this label for every index.html update. -->
-    <small class="app-version" aria-label="Application version">v1.1.0</small>
+    <small class="app-version" aria-label="Application version">v1.1.1</small>
 </body>
 
 </html>
