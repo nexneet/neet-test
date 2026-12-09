@@ -5377,7 +5377,8 @@
                 } else if (this.state.userEmail && ['landing-page', 'login-page'].includes(pageId)) {
                     pageId = this.state.profileComplete ? 'test-selector-page' : 'profile-page';
                 } else if (this.state.userEmail && this.state.profileComplete && pageId === 'profile-page') {
-                    pageId = 'test-selector-page';
+                    this.openEditProfile();
+                    return;
                 } else if (this.state.userEmail && ['instructions-page', 'test-interface', 'result-page'].includes(pageId) && !this.selectedTest) {
                     pageId = 'test-selector-page';
                 }
@@ -7063,7 +7064,7 @@
         app.init();
     </script>
     <!-- Bump this label for every index.html update. -->
-    <small class="app-version" aria-label="Application version">v1.1.1</small>
+    <small class="app-version" aria-label="Application version">v1.1.2</small>
 </body>
 
 </html>
