@@ -192,27 +192,6 @@
             gap: 10px;
         }
 
-        .question-feedback {
-            padding: 9px 18px;
-            border-bottom: 1px solid #d6e5f7;
-            color: #155eb8;
-            background: #edf5ff;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .question-feedback.success {
-            border-color: #c9ead4;
-            color: #176b36;
-            background: #effaf2;
-        }
-
-        .question-feedback.info {
-            border-color: #d6e5f7;
-            color: #155eb8;
-            background: #edf5ff;
-        }
-
         /* --- LOGIN & INSTRUCTIONS --- */
         .overlay {
             position: fixed;
@@ -3263,7 +3242,6 @@
                         </div>
                     </div>
                 </div>
-                <div id="question-feedback" class="question-feedback hidden" role="status" aria-live="polite"></div>
                 <div class="q-body" id="question-area">
                     <!-- Q Content -->
                 </div>
@@ -5838,7 +5816,6 @@
                 resp.status = 'answered';
                 this.updatePaletteUI(this.state.currentIndex);
                 this.saveToLocal();
-                this.setQuestionFeedback(`Option ${String.fromCharCode(65 + idx)} selected.`, 'success');
 
                 const optionEls = document.querySelectorAll('#question-area .option');
                 optionEls.forEach((optionEl, optionIndex) => {
@@ -5858,12 +5835,10 @@
                 resp.status = (resp.option !== null) ? 'answered' : 'not-answered';
                 this.updatePaletteUI(this.state.currentIndex);
                 if (this.state.currentIndex === this.questions.length - 1) {
-                    this.setQuestionFeedback('This is the last question. Review your summary and confirm submission to finish.', 'info');
                     this.submitTrigger();
                     return;
                 }
                 this.navigate(1);
-                this.setQuestionFeedback(resp.option !== null ? 'Answer saved. Moved to the next question.' : 'Question saved as unanswered. Moved to the next question.', 'info');
             },
 
             markForReview() {
@@ -5871,7 +5846,6 @@
                 resp.status = (resp.option !== null) ? 'answered-review' : 'review';
                 this.updatePaletteUI(this.state.currentIndex);
                 this.navigate(1);
-                this.setQuestionFeedback('Question marked for review.', 'info');
             },
 
             clearResponse() {
@@ -5880,19 +5854,6 @@
                 this.updatePaletteUI(this.state.currentIndex);
                 this.saveToLocal();
                 this.renderQuestion();
-                this.setQuestionFeedback('Response cleared.', 'info');
-            },
-
-            setQuestionFeedback(message, type = 'info') {
-                const feedback = document.getElementById('question-feedback');
-                if (!feedback) return;
-                feedback.textContent = message;
-                feedback.dataset.type = type;
-                feedback.classList.toggle('success', type === 'success');
-                feedback.classList.toggle('info', type === 'info');
-                feedback.classList.remove('hidden');
-                clearTimeout(this.questionFeedbackTimer);
-                this.questionFeedbackTimer = window.setTimeout(() => feedback.classList.add('hidden'), 3000);
             },
 
             updatePaletteUI(idx) {
