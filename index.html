@@ -1816,6 +1816,39 @@
             color: #fee2e2;
         }
 
+        .offline-test-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 2200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--navy);
+            background: rgba(15, 23, 42, 0.78);
+        }
+
+        .offline-test-gate-card {
+            width: min(460px, 100%);
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .offline-test-gate-card h2 {
+            margin-bottom: 10px;
+            color: var(--navy-deep);
+            font-size: 22px;
+        }
+
+        .offline-test-gate-card p {
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
         .referral-code {
             display: inline-block;
             padding: 8px 12px;
@@ -3218,8 +3251,8 @@
             <div id="test-selector-list" class="dashboard-grid"></div>
             <section id="app-about-section" class="page-card" style="margin-top:18px;">
                 <h2 class="page-title" style="font-size:1.15rem;">About NexNEET &amp; latest update</h2>
-                <p class="page-subtitle">Version <strong data-app-version>v1.2.0</strong></p>
-                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Offline test saving and sync, referral links, and improved bottom-bar spacing.</span></p>
+                <p class="page-subtitle">Version <strong data-app-version>v1.3.0</strong></p>
+                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Offline-only test attempts, submit-on-reconnect, referrals, and bottom-bar fixes.</span></p>
             </section>
         </main>
     </div>
@@ -3338,8 +3371,8 @@
                     <ul style="margin-top: 8px; padding-left: 18px;">
                         <li>Carry a pen and blank paper for rough work.</li>
                         <li>Do not refresh the page during the test.</li>
-                        <li>If your connection drops, continue your attempt; answers are saved on this device and will sync after reconnecting. Keep this browser data until the result upload is confirmed.</li>
-                        <li>Offline mode supports continuity, but cannot prevent tampering or control the device's network connection.</li>
+                        <li>After starting, disconnect from the internet. The timer begins when the app detects that you are offline. Reconnecting automatically submits the test.</li>
+                        <li>Keep this browser page open until your result upload is confirmed. Browser offline detection is not tamper-proof and cannot control the device's network.</li>
                         <li>Clock will auto-submit at <strong>00:00:00</strong>.</li>
                         <li>Use the question palette to mark, review, and move between questions.</li>
                         <li>Shortcuts: ←/→ Navigate · 1–4 or A–D Select · Enter Save &amp; Next · R Review · X Clear.
@@ -3396,7 +3429,7 @@
         <header>
             <div style="display:flex;align-items:center;gap:8px;font-size:16px;">
                 <span>NEET UG 2027 - MOCK TEST</span>
-                <span class="test-version-label" data-app-version>v1.2.0</span>
+                <span class="test-version-label" data-app-version>v1.3.0</span>
             </div>
             <div class="header-right">
                 <span id="connectivity-status" class="connectivity-status" role="status" aria-live="polite">Online</span>
@@ -3500,6 +3533,12 @@
                 <button class="btn btn-danger" onclick="app.submitTrigger()">Submit</button>
             </div>
         </footer>
+        <div id="offline-test-gate" class="offline-test-gate hidden" role="status" aria-live="polite">
+            <section class="offline-test-gate-card">
+                <h2 id="offline-test-gate-title">Go offline to begin</h2>
+                <p id="offline-test-gate-message">Disconnect from the internet. Your test timer and answer controls will activate when this page detects that you are offline.</p>
+            </section>
+        </div>
     </div>
 
     <!-- 4. RESULT ANALYTICS -->
@@ -3585,8 +3624,8 @@
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
         const APP_RELEASE = Object.freeze({
-            version: 'v1.2.0',
-            summary: 'Offline test saving and sync, referral links, and improved bottom-bar spacing.'
+            version: 'v1.3.0',
+            summary: 'Offline-only test attempts, submit-on-reconnect, referrals, and bottom-bar fixes.'
         });
 
         // --- FIREBASE CONFIG ---
@@ -3632,6 +3671,7 @@
                 imageScale: 0.5,
                 questionFontSize: 18,
                 isSubmitted: false,
+                offlineTestPhase: 'idle',
                 currentView: 'landing-page'
             },
             timerId: null,
@@ -3647,6 +3687,7 @@
             wrongQueueIds: [],
             currentFlashcardId: null,
             currentResultData: null,
+            isResumingTest: false,
             offlineSyncInProgress: false,
             sessionSaveInProgress: null,
             referralCollectionLoading: false,
@@ -3659,9 +3700,12 @@
                 this.updateConnectivityStatus();
                 window.addEventListener('online', () => {
                     this.updateConnectivityStatus();
-                    void this.syncOfflineData();
+                    if (!this.handleTestConnectivityChange()) void this.syncOfflineData();
                 });
-                window.addEventListener('offline', () => this.updateConnectivityStatus());
+                window.addEventListener('offline', () => {
+                    this.updateConnectivityStatus();
+                    this.handleTestConnectivityChange();
+                });
                 window.addEventListener('hashchange', () => this.handleHashChange());
                 await new Promise(resolve => {
                     let unsubscribe = () => { };
@@ -3765,6 +3809,64 @@
                 const online = navigator.onLine;
                 status.textContent = online ? 'Online' : 'Offline · saved on this device';
                 status.classList.toggle('offline', !online);
+            },
+
+            showOfflineTestGate(visible, title, message) {
+                const gate = document.getElementById('offline-test-gate');
+                if (!gate) return;
+                gate.classList.toggle('hidden', !visible);
+                const titleElement = document.getElementById('offline-test-gate-title');
+                const messageElement = document.getElementById('offline-test-gate-message');
+                if (titleElement && title) titleElement.textContent = title;
+                if (messageElement && message) messageElement.textContent = message;
+            },
+
+            canSolveTest() {
+                return this.state.currentView === 'test-interface'
+                    && this.state.offlineTestPhase === 'active'
+                    && !navigator.onLine
+                    && !this.state.isSubmitted;
+            },
+
+            handleTestConnectivityChange() {
+                if (this.state.isSubmitted) return false;
+                if (!navigator.onLine && this.state.currentView === 'test-interface' &&
+                    this.state.offlineTestPhase === 'waiting') {
+                    this.state.offlineTestPhase = 'active';
+                    if (!Number.isFinite(Number(this.state.activeQuestionStartedAt)) ||
+                        Number(this.state.activeQuestionStartedAt) <= 0) {
+                        this.state.activeQuestionStartedAt = Date.now();
+                    }
+                    this.showOfflineTestGate(false);
+                    this.startTimer();
+                    void this.saveToLocal();
+                    this.notify('Offline detected. Your test has started.', 'info');
+                    return false;
+                }
+
+                if (navigator.onLine && ['active', 'awaiting-submit'].includes(this.state.offlineTestPhase)) {
+                    this.state.offlineTestPhase = 'submitting';
+                    clearInterval(this.timerId);
+                    this.timerId = null;
+                    this.showOfflineTestGate(
+                        true,
+                        'Connection restored',
+                        'Your test is being submitted now.'
+                    );
+                    if (!auth.currentUser) {
+                        this.state.offlineTestPhase = 'awaiting-submit';
+                        this.showOfflineTestGate(
+                            true,
+                            'Sign-in required',
+                            'Reconnect your account to submit this saved attempt.'
+                        );
+                        this.notify('Your test is ready to submit, but your sign-in session has expired.', 'error');
+                        return true;
+                    }
+                    void this.submitTest(true);
+                    return true;
+                }
+                return false;
             },
 
             async syncOfflineData() {
@@ -3958,6 +4060,7 @@
 
                 const testInterface = document.getElementById('test-interface');
                 if (!testInterface || testInterface.classList.contains('hidden') || this.isEditableTarget(event.target)) return;
+                if (!this.canSolveTest()) return;
                 if (event.key === 'Enter' && event.target.closest && event.target.closest('button')) return;
 
                 const key = event.key.toLowerCase();
@@ -4718,6 +4821,7 @@
             async selectTest(testId) {
                 const test = this.tests.find(t => t.id === testId);
                 if (!test) return;
+                this.isResumingTest = false;
                 this.selectedTest = test;
                 let existingResult = null;
                 try {
@@ -4776,6 +4880,10 @@
                 this.state = session.state;
                 this.state.userEmail = email;
                 this.state.testId = testId;
+                if (!['waiting', 'active', 'awaiting-submit', 'submitting'].includes(this.state.offlineTestPhase)) {
+                    this.state.offlineTestPhase = navigator.onLine ? 'waiting' : 'active';
+                }
+                this.isResumingTest = true;
                 this.questions = Array.isArray(test.questions) ? test.questions : [];
                 this.restoreSessionFromState();
                 document.getElementById('test-selector-page').classList.add('hidden');
@@ -4784,6 +4892,7 @@
 
             setupTestFromDefinition(test) {
                 this.questions = Array.isArray(test.questions) ? test.questions : [];
+                this.isResumingTest = false;
                 this.state.currentIndex = 0;
                 this.state.responses = {};
                 this.state.questionTimesSec = {};
@@ -4791,6 +4900,7 @@
                 this.state.timeLeft = (test.timeLimit || 180) * 60;
                 this.state.imageScale = 0.5;
                 this.state.isSubmitted = false;
+                this.state.offlineTestPhase = 'waiting';
                 this.state.testId = test.id;
                 this.selectedTest.imageFolder = this.normalizeStorageFolder(test.imageFolder || test.imagePath || test.id || '');
                 this.selectedTest.sections = this.getSubjectRanges().map(r => r.subject.charAt(0).toUpperCase() + r.subject.slice(1));
@@ -4939,7 +5049,8 @@
             },
 
             async saveSessionToFirebase() {
-                if (!this.state.userEmail || !this.state.testId || this.state.isSubmitted || !navigator.onLine) return;
+                if (!this.state.userEmail || !this.state.testId || this.state.isSubmitted ||
+                    this.state.offlineTestPhase === 'submitting' || !navigator.onLine) return;
                 if (this.sessionSaveInProgress) return this.sessionSaveInProgress;
                 const sessionId = `${this.state.userEmail}_${this.state.testId}`;
                 const sessionRef = doc(db, "sessions", sessionId);
@@ -5327,8 +5438,10 @@
                     imageScale: 0.5,
                     questionFontSize: 18,
                     isSubmitted: false,
+                    offlineTestPhase: 'idle',
                     currentView: view || this.state.currentView || 'landing-page'
                 };
+                this.isResumingTest = false;
                 this.questions = [];
                 this.selectedTest = null;
                 this.testStatusFilter = 'all';
@@ -5665,6 +5778,9 @@
                 });
                 if (pageId !== 'test-selector-page') this.closeProfileMenu();
                 this.state.currentView = pageId;
+                if (pageId === 'test-interface' && !navigator.onLine) {
+                    this.handleTestConnectivityChange();
+                }
                 if (pageId === 'flashcards-page') void this.loadFlashcards();
                 if (pageId === 'referrals-page') void this.loadReferrals();
                 const nav = document.getElementById('app-bottom-nav');
@@ -6219,21 +6335,51 @@
                     this.notify('Please select a test first.', 'info');
                     return;
                 }
-                if (!isResume && !document.getElementById('accept-check').checked) {
+                const resumingAttempt = isResume || this.isResumingTest;
+                if (!resumingAttempt && !document.getElementById('accept-check').checked) {
                     this.notify('Please accept the instructions before starting.', 'info');
                     return;
                 }
+                this.isResumingTest = false;
+                const previousPhase = this.state.offlineTestPhase;
+                if (!resumingAttempt || !['waiting', 'active', 'awaiting-submit', 'submitting'].includes(previousPhase)) {
+                    this.state.offlineTestPhase = navigator.onLine ? 'waiting' : 'active';
+                } else if (!navigator.onLine) {
+                    this.state.offlineTestPhase = ['awaiting-submit', 'submitting'].includes(previousPhase)
+                        ? 'awaiting-submit'
+                        : 'active';
+                } else if (['active', 'awaiting-submit', 'submitting'].includes(previousPhase)) {
+                    this.state.offlineTestPhase = 'submitting';
+                } else {
+                    this.state.offlineTestPhase = 'waiting';
+                }
                 this.toggleMobileTools(false);
                 this.showPage('test-interface');
-
                 this.initPalette();
-                if (this.state.activeQuestionStartedAt === null || this.state.activeQuestionStartedAt === undefined ||
-                    !Number.isFinite(Number(this.state.activeQuestionStartedAt)) || Number(this.state.activeQuestionStartedAt) <= 0) {
+                if (this.state.offlineTestPhase === 'active' &&
+                    (!Number.isFinite(Number(this.state.activeQuestionStartedAt)) || Number(this.state.activeQuestionStartedAt) <= 0)) {
                     this.state.activeQuestionStartedAt = Date.now();
+                } else if (this.state.offlineTestPhase !== 'active') {
+                    this.state.activeQuestionStartedAt = null;
+                }
+                this.renderQuestion();
+                this.updateTimerDisplay();
+                if (this.state.offlineTestPhase === 'active') {
+                    this.showOfflineTestGate(false);
+                    this.startTimer();
+                } else if (this.state.offlineTestPhase === 'submitting') {
+                    this.showOfflineTestGate(true, 'Connection restored', 'Your test is being submitted now.');
+                    void this.submitTest(true);
+                } else if (this.state.offlineTestPhase === 'awaiting-submit') {
+                    this.showOfflineTestGate(true, 'Reconnect to submit', 'Your test is saved. Reconnect to submit it.');
+                } else {
+                    this.showOfflineTestGate(
+                        true,
+                        'Go offline to begin',
+                        'Disconnect from the internet. Your test timer and answer controls will activate when this page detects that you are offline.'
+                    );
                 }
                 void this.saveToLocal();
-                this.renderQuestion();
-                this.startTimer();
             },
 
             initPalette() {
@@ -6248,6 +6394,7 @@
                     if (i === this.state.currentIndex) div.classList.add('current');
                     div.innerText = i + 1;
                     div.onclick = () => {
+                        if (!this.canSolveTest()) return;
                         if (i !== this.state.currentIndex) {
                             this.accrueActiveQuestionTime();
                             this.markVisited(this.state.currentIndex);
@@ -6554,6 +6701,7 @@
             },
 
             selectOption(idx) {
+                if (!this.canSolveTest()) return;
                 const resp = this.state.responses[this.state.currentIndex];
                 const options = this.questions[this.state.currentIndex]?.options;
                 if (!resp || !Array.isArray(options) || idx < 0 || idx >= options.length) return;
@@ -6576,6 +6724,7 @@
             },
 
             saveAndNext() {
+                if (!this.canSolveTest()) return;
                 const resp = this.state.responses[this.state.currentIndex];
                 resp.status = (resp.option !== null) ? 'answered' : 'not-answered';
                 this.updatePaletteUI(this.state.currentIndex);
@@ -6587,6 +6736,7 @@
             },
 
             markForReview() {
+                if (!this.canSolveTest()) return;
                 const resp = this.state.responses[this.state.currentIndex];
                 resp.status = (resp.option !== null) ? 'answered-review' : 'review';
                 this.updatePaletteUI(this.state.currentIndex);
@@ -6594,6 +6744,7 @@
             },
 
             clearResponse() {
+                if (!this.canSolveTest()) return;
                 this.state.responses[this.state.currentIndex].option = null;
                 this.state.responses[this.state.currentIndex].status = 'not-answered';
                 this.updatePaletteUI(this.state.currentIndex);
@@ -6623,6 +6774,7 @@
             },
 
             navigate(step) {
+                if (!this.canSolveTest()) return;
                 const nextIndex = Math.min(this.questions.length - 1, Math.max(0, this.state.currentIndex + step));
                 if (nextIndex !== this.state.currentIndex) {
                     this.accrueActiveQuestionTime();
@@ -6683,6 +6835,7 @@
             },
 
             startTimer() {
+                if (this.state.offlineTestPhase !== 'active' || navigator.onLine) return;
                 clearInterval(this.timerId);
                 this.updateTimerDisplay();
                 this.timerId = setInterval(() => {
@@ -6691,8 +6844,23 @@
                     this.updateTimerDisplay();
 
                     if (this.state.timeLeft <= 0 && !this.state.isSubmitted) {
-                        this.notify('Time is up! Your test has been auto-submitted.', 'info');
-                        this.submitTest(true);
+                        clearInterval(this.timerId);
+                        this.timerId = null;
+                        this.accrueActiveQuestionTime();
+                        this.state.activeQuestionStartedAt = null;
+                        if (navigator.onLine) {
+                            this.state.offlineTestPhase = 'submitting';
+                            void this.submitTest(true);
+                        } else {
+                            this.state.offlineTestPhase = 'awaiting-submit';
+                            this.showOfflineTestGate(
+                                true,
+                                'Time is up',
+                                'Reconnect to the internet to submit your test.'
+                            );
+                            void this.saveToLocal();
+                            this.notify('Time is up. Your saved test will submit when you reconnect.', 'info');
+                        }
                     }
                 }, 1000);
             },
@@ -6754,14 +6922,15 @@
             },
 
             submitTrigger() {
-                const summary = this.getSubmitSummary();
-                this.openConfirmModal({
-                    title: 'Submit your exam?',
-                    message: 'Please review your attempt summary before submitting. You cannot change your answers after submission.',
-                    confirmText: 'Confirm Submit',
-                    summary,
-                    onConfirm: () => this.submitTest()
-                });
+                if (this.state.offlineTestPhase !== 'active') {
+                    this.notify('Start the test while offline before submitting.', 'info');
+                    return;
+                }
+                if (!navigator.onLine) {
+                    this.notify('Reconnect to the internet to submit the test.', 'info');
+                    return;
+                }
+                this.handleTestConnectivityChange();
             },
 
             updateSubmissionProgress(percent, message, status = 'in-progress') {
@@ -6788,6 +6957,18 @@
 
             async submitTest(isAutoSubmit = false) {
                 if (this.state.isSubmitted) return;
+                if (this.state.offlineTestPhase !== 'submitting' || !navigator.onLine) {
+                    this.state.offlineTestPhase = navigator.onLine ? 'active' : 'awaiting-submit';
+                    this.showOfflineTestGate(
+                        true,
+                        navigator.onLine ? 'Test is still in progress' : 'Reconnect to submit',
+                        navigator.onLine
+                            ? 'The test can only be submitted after the offline attempt reconnects.'
+                            : 'Reconnect to the internet to submit your saved test.'
+                    );
+                    this.notify('The test can only be submitted after reconnecting.', 'info');
+                    return;
+                }
                 if (!auth.currentUser) {
                     this.notify('Your sign-in session has expired. Log in again before submitting.', 'error');
                     return;
@@ -7612,7 +7793,7 @@
         app.init();
     </script>
     <!-- Bump this label for every index.html update. -->
-    <small class="app-version" aria-label="Application version" data-app-version>v1.2.0</small>
+    <small class="app-version" aria-label="Application version" data-app-version>v1.3.0</small>
 </body>
 
 </html>
