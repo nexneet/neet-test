@@ -27,6 +27,7 @@
             --muted: #657387;
             --border: #e1e7f0;
             --shadow: 0 12px 32px rgba(25, 42, 68, 0.09);
+            --app-bottom-nav-space: calc(88px + env(safe-area-inset-bottom));
         }
 
         * {
@@ -34,6 +35,8 @@
             margin: 0;
             padding: 0;
             font-family: 'Roboto', 'Segoe UI', sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
         }
 
         body {
@@ -48,7 +51,7 @@
             position: fixed;
             left: max(6px, env(safe-area-inset-left));
             bottom: max(4px, env(safe-area-inset-bottom));
-            z-index: 1100;
+            z-index: 1090;
             padding: 3px 5px;
             border-radius: 5px;
             color: var(--muted);
@@ -336,6 +339,15 @@
             border-radius: 12px;
             background: #fff;
             color: var(--navy);
+        }
+
+        input:not([readonly]),
+        textarea,
+        select,
+        [contenteditable="true"],
+        .copyable {
+            -webkit-user-select: text;
+            user-select: text;
         }
 
         .hero-badge {
@@ -1735,6 +1747,7 @@
             display: none;
             justify-content: center;
             gap: 8px;
+            min-height: calc(64px + env(safe-area-inset-bottom));
             padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
             border-top: 1px solid var(--border);
             background: rgba(255, 255, 255, 0.96);
@@ -1770,13 +1783,60 @@
 
         .app-content-page {
             min-height: 100vh;
-            padding-bottom: 90px;
+            padding-bottom: var(--app-bottom-nav-space);
             overflow-y: auto;
             background: #f4f7fb;
         }
 
+        #test-selector-page {
+            padding-bottom: var(--app-bottom-nav-space);
+        }
+
         #result-page {
-            padding-bottom: 90px !important;
+            padding-bottom: var(--app-bottom-nav-space) !important;
+        }
+
+        .connectivity-status {
+            padding: 5px 9px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            color: #fff;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .connectivity-status.offline {
+            border-color: #fecaca;
+            color: #fee2e2;
+        }
+
+        .referral-code {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px dashed var(--accent);
+            border-radius: 10px;
+            color: var(--accent);
+            background: var(--accent-soft);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+        }
+
+        .referral-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .referral-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
         }
 
         .flashcard-option {
@@ -2452,7 +2512,7 @@
             }
 
             #question-area {
-                padding-bottom: calc(72px + env(safe-area-inset-bottom));
+                padding-bottom: calc(88px + env(safe-area-inset-bottom));
             }
 
             .sidebar {
@@ -2703,6 +2763,7 @@
             .header-right {
                 width: 100%;
                 justify-content: space-between;
+                flex-wrap: wrap;
                 gap: 8px;
             }
 
@@ -2872,11 +2933,11 @@
             .app-content-page,
             #test-selector-page,
             #profile-page {
-                padding-bottom: 90px;
+                padding-bottom: var(--app-bottom-nav-space);
             }
 
             #result-page {
-                padding-bottom: 90px !important;
+                padding-bottom: var(--app-bottom-nav-space) !important;
             }
         }
     </style>
@@ -3198,6 +3259,38 @@
         </main>
     </div>
 
+    <div id="referrals-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="dashboard-heading">
+                <div class="hero-badge"><i class="fa fa-user-plus"></i> Referral Program</div>
+                <h1 class="page-title" style="margin-top:10px;">Referrals</h1>
+                <p class="page-subtitle">Invite students with your personal link. This program currently tracks referrals and does not issue rewards.</p>
+            </div>
+            <section class="page-card">
+                <h2 class="page-title" style="font-size:1.2rem;">Your referral link</h2>
+                <p class="page-subtitle">Share your unique code or link with a new student.</p>
+                <p style="margin:14px 0;">
+                    <span id="referral-code" class="referral-code copyable" aria-label="Your referral code">Loading…</span>
+                    <button class="btn btn-ghost" type="button" onclick="app.copyReferralCode()">Copy code</button>
+                </p>
+                <label class="profile-label" for="referral-link">Referral link</label>
+                <input id="referral-link" type="url" readonly aria-label="Referral link">
+                <button class="btn btn-primary" type="button" style="max-width:220px;"
+                    onclick="app.copyReferralLink()">Copy referral link</button>
+                <div id="referral-own-status" class="status" role="status" aria-live="polite"></div>
+            </section>
+            <section class="page-card" style="margin-top:16px;">
+                <h2 class="page-title" style="font-size:1.2rem;">Your referrals</h2>
+                <p id="referral-count" class="page-subtitle" role="status" aria-live="polite">Loading referrals…</p>
+                <div id="referral-list" class="referral-list"></div>
+            </section>
+            <section class="page-card" style="margin-top:16px;">
+                <h2 class="page-title" style="font-size:1.2rem;">Referred by</h2>
+                <p id="referred-by-status" class="page-subtitle" role="status" aria-live="polite">Checking referral attribution…</p>
+            </section>
+        </main>
+    </div>
+
     <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="App navigation">
         <button type="button" data-app-tab="flashcards-page" onclick="app.navigateAppTab('flashcards-page')"><i
                 class="fa fa-layer-group" aria-hidden="true"></i> Flashcards</button>
@@ -3207,6 +3300,8 @@
                 class="fa fa-chart-line" aria-hidden="true"></i> History</button>
         <button type="button" data-app-tab="doubts-page" onclick="app.navigateAppTab('doubts-page')"><i
                 class="fa fa-circle-question" aria-hidden="true"></i> Doubts</button>
+        <button type="button" data-app-tab="referrals-page" onclick="app.navigateAppTab('referrals-page')"><i
+                class="fa fa-user-plus" aria-hidden="true"></i> Referrals</button>
     </nav>
 
     <!-- 2. INSTRUCTIONS -->
@@ -3232,6 +3327,8 @@
                     <ul style="margin-top: 8px; padding-left: 18px;">
                         <li>Carry a pen and blank paper for rough work.</li>
                         <li>Do not refresh the page during the test.</li>
+                        <li>If your connection drops, continue your attempt; answers are saved on this device and will sync after reconnecting. Keep this browser data until the result upload is confirmed.</li>
+                        <li>Offline mode supports continuity, but cannot prevent tampering or control the device's network connection.</li>
                         <li>Clock will auto-submit at <strong>00:00:00</strong>.</li>
                         <li>Use the question palette to mark, review, and move between questions.</li>
                         <li>Shortcuts: ←/→ Navigate · 1–4 or A–D Select · Enter Save &amp; Next · R Review · X Clear.
@@ -3288,6 +3385,7 @@
         <header>
             <div style="font-size: 16px;">NEET UG 2027 - MOCK TEST</div>
             <div class="header-right">
+                <span id="connectivity-status" class="connectivity-status" role="status" aria-live="polite">Online</span>
                 <div id="header-user-name" class="user-pill">Student</div>
                 <div id="timer" style="font-weight: bold; padding: 6px 12px; border-radius: 999px;">
                     03:00:00</div>
@@ -3530,10 +3628,20 @@
             wrongQueueIds: [],
             currentFlashcardId: null,
             currentResultData: null,
+            offlineSyncInProgress: false,
+            sessionSaveInProgress: null,
+            referralCollectionLoading: false,
 
             async init() {
                 this.bindEvents();
                 this.setupUnloadListener();
+                this.capturePendingReferral();
+                this.updateConnectivityStatus();
+                window.addEventListener('online', () => {
+                    this.updateConnectivityStatus();
+                    void this.syncOfflineData();
+                });
+                window.addEventListener('offline', () => this.updateConnectivityStatus());
                 window.addEventListener('hashchange', () => this.handleHashChange());
                 await new Promise(resolve => {
                     let unsubscribe = () => { };
@@ -3555,6 +3663,131 @@
                     });
                 });
                 await this.loadTests();
+            },
+
+            testCacheDatabaseName: 'neet_test_cache_v1',
+            pendingReferralKey: 'neet_pending_referral_code',
+
+            openTestCacheDatabase() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.testCacheDatabaseName, 1);
+                    request.onupgradeneeded = () => {
+                        if (!request.result.objectStoreNames.contains('tests')) {
+                            request.result.createObjectStore('tests', { keyPath: 'id' });
+                        }
+                    };
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error || new Error('Could not open the offline test cache.'));
+                    request.onblocked = () => reject(new Error('The offline test cache is blocked by another tab.'));
+                });
+            },
+
+            async cacheTests(tests) {
+                let database;
+                try {
+                    database = await this.openTestCacheDatabase();
+                    await new Promise((resolve, reject) => {
+                        const transaction = database.transaction('tests', 'readwrite');
+                        const store = transaction.objectStore('tests');
+                        store.clear();
+                        tests.forEach(test => store.put(test));
+                        transaction.oncomplete = resolve;
+                        transaction.onerror = () => reject(transaction.error || new Error('Could not save offline test data.'));
+                        transaction.onabort = () => reject(transaction.error || new Error('Offline test cache update was aborted.'));
+                    });
+                } catch (error) {
+                    console.warn('Could not cache test definitions for offline use:', error);
+                } finally {
+                    if (database) database.close();
+                }
+            },
+
+            async readCachedTests() {
+                let database;
+                try {
+                    database = await this.openTestCacheDatabase();
+                    const cached = await new Promise((resolve, reject) => {
+                        const transaction = database.transaction('tests', 'readonly');
+                        const request = transaction.objectStore('tests').getAll();
+                        request.onsuccess = () => resolve(request.result);
+                        request.onerror = () => reject(request.error || new Error('Could not read offline test data.'));
+                    });
+                    return Array.isArray(cached) ? cached.filter(test =>
+                        test && typeof test.id === 'string' && Array.isArray(test.questions)
+                    ) : [];
+                } catch (error) {
+                    console.error('Could not read cached test definitions:', error);
+                    return [];
+                } finally {
+                    if (database) database.close();
+                }
+            },
+
+            capturePendingReferral() {
+                const code = new URLSearchParams(window.location.search).get('ref');
+                if (code && /^[A-Z0-9]{6,8}$/i.test(code)) {
+                    localStorage.setItem(this.pendingReferralKey, code.toUpperCase());
+                }
+            },
+
+            updateConnectivityStatus() {
+                const status = document.getElementById('connectivity-status');
+                if (!status) return;
+                const online = navigator.onLine;
+                status.textContent = online ? 'Online' : 'Offline · saved on this device';
+                status.classList.toggle('offline', !online);
+            },
+
+            async syncOfflineData() {
+                if (!navigator.onLine || !auth.currentUser || this.offlineSyncInProgress) return;
+                this.offlineSyncInProgress = true;
+                try {
+                    if (this.state.currentView === 'test-interface' && !this.state.isSubmitted) {
+                        await this.saveSessionToFirebase();
+                    }
+                    const pendingResults = new Map();
+                    if (this.pendingResultData?.uid === auth.currentUser.uid) {
+                        pendingResults.set(this.pendingResultData.testId, this.pendingResultData);
+                    }
+                    for (let index = 0; index < localStorage.length; index++) {
+                        const key = localStorage.key(index);
+                        if (!key || !key.startsWith('neet_pending_result_')) continue;
+                        let result;
+                        try {
+                            result = JSON.parse(localStorage.getItem(key) || 'null');
+                        } catch (error) {
+                            console.error('Could not read a pending offline result:', error);
+                            continue;
+                        }
+                        if (result && result.uid === auth.currentUser.uid) pendingResults.set(result.testId, result);
+                    }
+                    for (const result of pendingResults.values()) {
+                        try {
+                            await this.withTimeout(
+                                this.persistResult(result),
+                                10000,
+                                'Offline result upload timed out.'
+                            );
+                            this.notify('Your offline test result was uploaded.', 'success');
+                            if (this.currentResultData?.testId === result.testId) {
+                                this.updateSubmissionProgress(100, 'Your result has been saved on the server.', 'complete');
+                                document.getElementById('retry-result-save')?.remove();
+                            }
+                        } catch (error) {
+                            console.warn('Offline result upload is still pending:', error);
+                            this.notifyError(error, 'A saved test result could not sync yet. It remains saved on this device.');
+                            continue;
+                        }
+                        try {
+                            await this.deleteSessionForTest(result.email, result.testId);
+                            localStorage.removeItem(`neet_state_${result.email}_${result.testId}`);
+                        } catch (error) {
+                            console.warn('Result uploaded, but saved session cleanup failed:', error);
+                        }
+                    }
+                } finally {
+                    this.offlineSyncInProgress = false;
+                }
             },
 
             generateQuestions() {
@@ -3823,14 +4056,30 @@
                 if (!this._testsLoadPromise) {
                     this._testsLoadPromise = (async () => {
                         try {
+                            if (!navigator.onLine) {
+                                this.tests = await this.readCachedTests();
+                                if (!this.tests.length && this.state.userEmail) {
+                                    this.notify('No test definitions are saved on this device yet. Reconnect before starting an attempt.', 'info');
+                                }
+                                return;
+                            }
                             const testsSnap = await getDocs(collection(db, "tests"));
                             const testsById = new Map();
                             testsSnap.forEach(docSnap => {
                                 testsById.set(docSnap.id, { ...docSnap.data(), id: docSnap.id });
                             });
                             this.tests = Array.from(testsById.values());
+                            await this.cacheTests(this.tests);
                         } catch (error) {
                             console.error('Failed to load tests:', error);
+                            this.tests = await this.readCachedTests();
+                            if (!this.tests.length) {
+                                if (this.state.userEmail) {
+                                    this.notifyError(error, 'Tests could not be loaded. Please try again.');
+                                }
+                            } else {
+                                this.notify('Using saved test definitions. Results will sync when you reconnect.', 'info');
+                            }
                         }
                     })();
                 }
@@ -4261,6 +4510,16 @@
                     if (!this.state.userEmail) {
                         return { test, hasResult: false, hasSession: false, hasPendingResult: false };
                     }
+                    const hasLocalSession = !!localStorage.getItem(`neet_state_${this.state.userEmail}_${test.id}`);
+                    const hasLocalPendingResult = !!this.getPendingResult(this.state.userEmail, test.id);
+                    if (!navigator.onLine) {
+                        return {
+                            test,
+                            hasResult: false,
+                            hasSession: hasLocalSession,
+                            hasPendingResult: hasLocalPendingResult
+                        };
+                    }
                     const [resultDoc, sessionDoc] = await Promise.all([
                         this.fetchResult(this.state.userEmail, test.id),
                         this.fetchSession(`${this.state.userEmail}_${test.id}`)
@@ -4271,7 +4530,11 @@
                         : null;
                     if (pendingResult) {
                         try {
-                            await this.persistResult(pendingResult);
+                            await this.withTimeout(
+                                this.persistResult(pendingResult),
+                                10000,
+                                'Pending result upload timed out.'
+                            );
                             hasResult = true;
                             try {
                                 await this.deleteSessionForTest(this.state.userEmail, test.id);
@@ -4427,7 +4690,17 @@
                 const test = this.tests.find(t => t.id === testId);
                 if (!test) return;
                 this.selectedTest = test;
-                const existingResult = await this.fetchResult(this.state.userEmail, testId);
+                let existingResult = null;
+                try {
+                    existingResult = await this.fetchResult(this.state.userEmail, testId);
+                } catch (error) {
+                    console.warn('Could not check the saved test result:', error);
+                    if (navigator.onLine) {
+                        this.notifyError(error, 'Could not verify whether this test was already completed.');
+                        return;
+                    }
+                    this.notify('You are offline. Test completion status cannot be verified until you reconnect.', 'info');
+                }
                 if (existingResult) {
                     this.questions = Array.isArray(test.questions) ? test.questions : [];
                     this.state.testId = testId;
@@ -4446,8 +4719,23 @@
                     this.notify('Please log in first to resume a test.', 'info');
                     return;
                 }
-                const sessionId = `${email}_${testId}`;
-                const session = await this.fetchSession(sessionId);
+                let session = null;
+                const localSession = localStorage.getItem(`neet_state_${email}_${testId}`);
+                if (localSession) {
+                    try {
+                        session = { state: JSON.parse(localSession) };
+                    } catch (error) {
+                        console.error('Could not restore the locally saved test session:', error);
+                    }
+                }
+                if (!session) {
+                    try {
+                        session = await this.fetchSession(`${email}_${testId}`);
+                    } catch (error) {
+                        this.notifyError(error, 'Could not load the saved test session. Reconnect and try again.');
+                        return;
+                    }
+                }
                 if (!session || !session.state) {
                     this.notify('No saved session was found for this test. Start a new attempt.', 'info');
                     return;
@@ -4565,11 +4853,22 @@
                     this.notify('No pending result was found to retry.', 'error');
                     return;
                 }
+                if (!navigator.onLine) {
+                    if (!refreshDashboard) {
+                        this.updateSubmissionProgress(90, 'Your result is saved on this device. Reconnect to upload it.', 'pending');
+                    }
+                    this.notify('Reconnect to the internet before retrying the result upload.', 'info');
+                    return;
+                }
                 if (!refreshDashboard) {
                     this.updateSubmissionProgress(75, 'Retrying the server upload...', 'pending');
                 }
                 try {
-                    await this.persistResult(pendingResult);
+                    await this.withTimeout(
+                        this.persistResult(pendingResult),
+                        10000,
+                        'Result upload timed out.'
+                    );
                     if (!refreshDashboard) {
                         this.updateSubmissionProgress(100, 'Your result is saved on the server.', 'complete');
                     }
@@ -4611,7 +4910,8 @@
             },
 
             async saveSessionToFirebase() {
-                if (!this.state.userEmail || !this.state.testId || this.state.isSubmitted) return;
+                if (!this.state.userEmail || !this.state.testId || this.state.isSubmitted || !navigator.onLine) return;
+                if (this.sessionSaveInProgress) return this.sessionSaveInProgress;
                 const sessionId = `${this.state.userEmail}_${this.state.testId}`;
                 const sessionRef = doc(db, "sessions", sessionId);
                 const sessionData = {
@@ -4620,11 +4920,20 @@
                     state: this.state,
                     lastSaved: new Date().toISOString()
                 };
-                try {
-                    await setDoc(sessionRef, sessionData);
-                } catch (e) {
-                    console.warn('Could not save session to Firebase', e);
-                }
+                this.sessionSaveInProgress = (async () => {
+                    try {
+                        await this.withTimeout(
+                            setDoc(sessionRef, sessionData),
+                            5000,
+                            'Session save timed out.'
+                        );
+                    } catch (e) {
+                        console.warn('Could not save session to Firebase:', e);
+                    } finally {
+                        this.sessionSaveInProgress = null;
+                    }
+                })();
+                return this.sessionSaveInProgress;
             },
 
             async deleteSessionFromFirebase() {
@@ -5081,6 +5390,13 @@
                     this.state.userEmail = normalizedEmail;
                     this.state.userDisplayName = normalizedEmail.split('@')[0];
                     this.state.profileComplete = false;
+                    try {
+                        await this.linkReferralForCurrentUser();
+                    } catch (referralError) {
+                        console.error('Account created, but referral attribution could not be saved:', referralError);
+                        localStorage.removeItem(this.pendingReferralKey);
+                        this.notify('Your account was created, but the referral could not be recorded.', 'info');
+                    }
                     this.updateDisplayedUserName();
                     this.showPage('profile-page');
                     this.notify('Your account is ready. Complete your student profile to continue.', 'success');
@@ -5313,7 +5629,7 @@
             },
 
             showPage(pageId, syncHash = true) {
-                const pages = ['landing-page', 'login-page', 'profile-page', 'test-selector-page', 'instructions-page', 'test-interface', 'result-page', 'flashcards-page', 'history-page', 'doubts-page'];
+                const pages = ['landing-page', 'login-page', 'profile-page', 'test-selector-page', 'instructions-page', 'test-interface', 'result-page', 'flashcards-page', 'history-page', 'doubts-page', 'referrals-page'];
                 pages.forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.classList.toggle('hidden', id !== pageId);
@@ -5321,9 +5637,10 @@
                 if (pageId !== 'test-selector-page') this.closeProfileMenu();
                 this.state.currentView = pageId;
                 if (pageId === 'flashcards-page') void this.loadFlashcards();
+                if (pageId === 'referrals-page') void this.loadReferrals();
                 const nav = document.getElementById('app-bottom-nav');
                 const navVisible = this.state.profileComplete &&
-                    ['test-selector-page', 'result-page', 'flashcards-page', 'history-page', 'doubts-page'].includes(pageId);
+                    ['test-selector-page', 'result-page', 'flashcards-page', 'history-page', 'doubts-page', 'referrals-page'].includes(pageId);
                 if (nav) {
                     nav.classList.toggle('visible', navVisible);
                     nav.querySelectorAll('[data-app-tab]').forEach(button => {
@@ -5343,7 +5660,8 @@
                     'result-page': 'result',
                     'flashcards-page': 'flashcards',
                     'history-page': 'history',
-                    'doubts-page': 'doubts'
+                    'doubts-page': 'doubts',
+                    'referrals-page': 'referrals'
                 };
                 const nextHash = pageHashes[pageId];
                 if (syncHash && nextHash && window.location.hash !== `#${nextHash}`) {
@@ -5363,7 +5681,8 @@
                     result: 'result-page',
                     flashcards: 'flashcards-page',
                     history: 'history-page',
-                    doubts: 'doubts-page'
+                    doubts: 'doubts-page',
+                    referrals: 'referrals-page'
                 };
                 const requestedPage = routes[window.location.hash.slice(1).toLowerCase()];
                 let pageId = requestedPage || (this.state.userEmail
@@ -5394,7 +5713,8 @@
                     'result-page': 'result',
                     'flashcards-page': 'flashcards',
                     'history-page': 'history',
-                    'doubts-page': 'doubts'
+                    'doubts-page': 'doubts',
+                    'referrals-page': 'referrals'
                 };
                 const expectedHash = `#${pageHashes[pageId]}`;
                 if (window.location.hash !== expectedHash) {
@@ -5407,10 +5727,192 @@
                     this.openLogin('login');
                     return;
                 }
-                if (!['test-selector-page', 'flashcards-page', 'history-page', 'doubts-page'].includes(pageId)) return;
+                if (!['test-selector-page', 'flashcards-page', 'history-page', 'doubts-page', 'referrals-page'].includes(pageId)) return;
                 this.showPage(pageId);
                 if (pageId === 'history-page') void this.loadResultHistory();
                 if (pageId === 'doubts-page') void this.loadMyDoubts();
+            },
+
+            generateReferralCode() {
+                const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                const maxByte = 256 - (256 % alphabet.length);
+                let code = '';
+                while (code.length < 8) {
+                    const bytes = new Uint8Array(8);
+                    crypto.getRandomValues(bytes);
+                    for (const byte of bytes) {
+                        if (byte < maxByte) code += alphabet[byte % alphabet.length];
+                        if (code.length === 8) break;
+                    }
+                    if (code.length === 8 && (!/[A-Z]/.test(code) || !/\d/.test(code))) code = '';
+                }
+                return code;
+            },
+
+            async ensureReferralCode() {
+                const user = auth.currentUser;
+                if (!user || !user.email) throw new Error('Sign in before opening referrals.');
+                const profileRef = doc(db, 'students', user.email.toLowerCase());
+                const profileSnap = await getDoc(profileRef);
+                const savedCode = profileSnap.exists() ? profileSnap.data().referralCode : '';
+                if (typeof savedCode === 'string' && /^[A-Z0-9]{6,8}$/.test(savedCode)) {
+                    const savedCodeSnap = await getDoc(doc(db, 'referralCodes', savedCode));
+                    if (savedCodeSnap.exists() && savedCodeSnap.data().uid === user.uid) return savedCode;
+                }
+
+                for (let attempt = 0; attempt < 5; attempt++) {
+                    const code = this.generateReferralCode();
+                    const codeRef = doc(db, 'referralCodes', code);
+                    try {
+                        await runTransaction(db, async transaction => {
+                            const codeSnap = await transaction.get(codeRef);
+                            if (codeSnap.exists()) throw new Error('Referral code collision.');
+                            transaction.set(codeRef, {
+                                code,
+                                uid: user.uid,
+                                createdAt: serverTimestamp()
+                            });
+                            transaction.set(profileRef, { referralCode: code }, { merge: true });
+                        });
+                        return code;
+                    } catch (error) {
+                        if (error?.message !== 'Referral code collision.') throw error;
+                    }
+                }
+                throw new Error('Could not generate an available referral code. Please try again.');
+            },
+
+            async linkReferralForCurrentUser() {
+                const code = localStorage.getItem(this.pendingReferralKey);
+                const user = auth.currentUser;
+                if (!code || !user) return;
+                if (!/^[A-Z0-9]{6,8}$/.test(code)) {
+                    localStorage.removeItem(this.pendingReferralKey);
+                    return;
+                }
+                const referralRef = doc(db, 'referrals', user.uid);
+                const existingReferral = await getDoc(referralRef);
+                if (existingReferral.exists()) {
+                    localStorage.removeItem(this.pendingReferralKey);
+                    return;
+                }
+                const codeSnap = await getDoc(doc(db, 'referralCodes', code));
+                if (!codeSnap.exists()) {
+                    localStorage.removeItem(this.pendingReferralKey);
+                    this.notify('This referral code is not valid.', 'info');
+                    return;
+                }
+                if (codeSnap.data().uid === user.uid) {
+                    localStorage.removeItem(this.pendingReferralKey);
+                    this.notify('You cannot use your own referral code.', 'info');
+                    return;
+                }
+                await setDoc(referralRef, {
+                    referralCode: code,
+                    referrerUid: codeSnap.data().uid,
+                    refereeUid: user.uid,
+                    createdAt: serverTimestamp()
+                });
+                localStorage.removeItem(this.pendingReferralKey);
+            },
+
+            async loadReferrals() {
+                if (this.referralCollectionLoading) return;
+                this.referralCollectionLoading = true;
+                const ownStatus = document.getElementById('referral-own-status');
+                const count = document.getElementById('referral-count');
+                const list = document.getElementById('referral-list');
+                const referredByStatus = document.getElementById('referred-by-status');
+                if (ownStatus) ownStatus.textContent = 'Loading your referral code…';
+                if (count) count.textContent = 'Loading referrals…';
+                if (list) list.replaceChildren();
+                try {
+                    const code = await this.ensureReferralCode();
+                    const codeLabel = document.getElementById('referral-code');
+                    const linkInput = document.getElementById('referral-link');
+                    if (codeLabel) codeLabel.textContent = code;
+                    if (linkInput) {
+                        const link = new URL(window.location.href);
+                        link.searchParams.set('ref', code);
+                        link.hash = 'login';
+                        linkInput.value = link.toString();
+                    }
+                    if (ownStatus) ownStatus.textContent = 'Your code is ready to share.';
+
+                    const user = auth.currentUser;
+                    const referrals = await getDocs(query(
+                        collection(db, 'referrals'),
+                        where('referrerUid', '==', user.uid)
+                    ));
+                    if (count) count.textContent = `${referrals.size} ${referrals.size === 1 ? 'student has' : 'students have'} joined with your link.`;
+                    referrals.forEach(referral => {
+                        const item = document.createElement('div');
+                        item.className = 'referral-list-item';
+                        const label = document.createElement('span');
+                        label.textContent = 'Referred student';
+                        const date = document.createElement('span');
+                        const createdAt = referral.data().createdAt;
+                        date.textContent = createdAt?.toDate
+                            ? createdAt.toDate().toLocaleDateString()
+                            : 'Date unavailable';
+                        item.append(label, date);
+                        list.appendChild(item);
+                    });
+                    const referredBy = await getDoc(doc(db, 'referrals', user.uid));
+                    if (referredByStatus) {
+                        referredByStatus.textContent = referredBy.exists()
+                            ? `You joined using referral code ${referredBy.data().referralCode}.`
+                            : 'No referral code was used when your account was created.';
+                    }
+                } catch (error) {
+                    console.error('Could not load referral information:', error);
+                    if (ownStatus) ownStatus.textContent = 'Referral information is unavailable. Reconnect and try again.';
+                    if (count) count.textContent = 'Referral information could not be loaded.';
+                    if (referredByStatus) referredByStatus.textContent = 'Referral information could not be loaded.';
+                    this.notifyError(error, 'Could not load your referral information.');
+                } finally {
+                    this.referralCollectionLoading = false;
+                }
+            },
+
+            async copyReferralCode() {
+                const code = document.getElementById('referral-code')?.textContent?.trim();
+                if (!code || !/^[A-Z0-9]{6,8}$/.test(code)) {
+                    this.notify('Your referral code is not ready yet.', 'info');
+                    return;
+                }
+                await this.copyToClipboard(code);
+            },
+
+            async copyReferralLink() {
+                const link = document.getElementById('referral-link')?.value;
+                if (!link) {
+                    this.notify('Your referral link is not ready yet.', 'info');
+                    return;
+                }
+                await this.copyToClipboard(link);
+            },
+
+            async copyToClipboard(value) {
+                try {
+                    if (navigator.clipboard?.writeText) {
+                        await navigator.clipboard.writeText(value);
+                    } else {
+                        const field = document.createElement('textarea');
+                        field.value = value;
+                        field.setAttribute('readonly', '');
+                        field.style.position = 'fixed';
+                        field.style.opacity = '0';
+                        document.body.appendChild(field);
+                        field.select();
+                        const copied = document.execCommand('copy');
+                        field.remove();
+                        if (!copied) throw new Error('Clipboard access is unavailable.');
+                    }
+                    this.notify('Copied to clipboard.', 'success');
+                } catch (error) {
+                    this.notifyError(error, 'Could not copy to clipboard. Please copy it manually.');
+                }
             },
 
             flashcardProgressKey(kind) {
@@ -5700,6 +6202,7 @@
                     !Number.isFinite(Number(this.state.activeQuestionStartedAt)) || Number(this.state.activeQuestionStartedAt) <= 0) {
                     this.state.activeQuestionStartedAt = Date.now();
                 }
+                void this.saveToLocal();
                 this.renderQuestion();
                 this.startTimer();
             },
@@ -6310,21 +6813,37 @@
 
                 let saveFailed = false;
                 let saveError = null;
-                this.updateSubmissionProgress(65, 'Uploading your result to the server...');
-                try {
-                    await this.persistResult(finalData);
-                    this.updateSubmissionProgress(100, 'Your result has been saved on the server.', 'complete');
-                } catch (error) {
+                if (!navigator.onLine) {
                     saveFailed = true;
-                    saveError = error;
-                    console.error('Failed to save the primary result document:', error);
+                    saveError = new Error('You are offline. The result is saved locally and will upload when you reconnect.');
                     this.updateSubmissionProgress(
                         90,
                         localCopySaved
-                            ? 'Server upload failed. Your result is saved locally and ready to retry.'
-                            : 'Server upload failed. Your result is retained for retry in this session.',
+                            ? 'You are offline. Your result is saved locally and will upload when you reconnect.'
+                            : 'You are offline. Your result is retained for retry in this session.',
                         'pending'
                     );
+                } else {
+                    this.updateSubmissionProgress(65, 'Uploading your result to the server...');
+                    try {
+                        await this.withTimeout(
+                            this.persistResult(finalData),
+                            10000,
+                            'Result upload timed out. Your result remains saved locally for retry.'
+                        );
+                        this.updateSubmissionProgress(100, 'Your result has been saved on the server.', 'complete');
+                    } catch (error) {
+                        saveFailed = true;
+                        saveError = error;
+                        console.error('Failed to save the primary result document:', error);
+                        this.updateSubmissionProgress(
+                            90,
+                            localCopySaved
+                                ? 'Server upload failed. Your result is saved locally and ready to retry.'
+                                : 'Server upload failed. Your result is retained for retry in this session.',
+                            'pending'
+                        );
+                    }
                 }
 
                 if (!saveFailed) {
