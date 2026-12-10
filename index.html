@@ -1849,6 +1849,22 @@
             line-height: 1.55;
         }
 
+        .offline-test-grace-countdown {
+            display: grid;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: var(--navy-deep);
+            font-size: 14px;
+        }
+
+        .offline-test-grace-countdown strong {
+            font-size: 20px;
+            font-variant-numeric: tabular-nums;
+        }
+
         .referral-code {
             display: inline-block;
             padding: 8px 12px;
@@ -3251,8 +3267,8 @@
             <div id="test-selector-list" class="dashboard-grid"></div>
             <section id="app-about-section" class="page-card" style="margin-top:18px;">
                 <h2 class="page-title" style="font-size:1.15rem;">About NexNEET &amp; latest update</h2>
-                <p class="page-subtitle">Version <strong data-app-version>v1.3.0</strong></p>
-                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Offline-only test attempts, submit-on-reconnect, referrals, and bottom-bar fixes.</span></p>
+                <p class="page-subtitle">Version <strong data-app-version>v1.3.1</strong></p>
+                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Five-minute reconnect warning; test timer continues during the grace period.</span></p>
             </section>
         </main>
     </div>
@@ -3371,9 +3387,9 @@
                     <ul style="margin-top: 8px; padding-left: 18px;">
                         <li>Carry a pen and blank paper for rough work.</li>
                         <li>Do not refresh the page during the test.</li>
-                        <li>After starting, disconnect from the internet. The timer begins when the app detects that you are offline. Reconnecting automatically submits the test.</li>
+                        <li>After starting, disconnect from the internet. The timer begins when the app detects that you are offline. If you reconnect, a five-minute warning appears; go offline again before it expires. The test timer keeps running, and the attempt submits if you remain online for the full five minutes.</li>
                         <li>Keep this browser page open until your result upload is confirmed. Browser offline detection is not tamper-proof and cannot control the device's network.</li>
-                        <li>Clock will auto-submit at <strong>00:00:00</strong>.</li>
+                        <li>At <strong>00:00:00</strong>, test time ends. If offline, reconnect to submit the saved attempt.</li>
                         <li>Use the question palette to mark, review, and move between questions.</li>
                         <li>Shortcuts: ←/→ Navigate · 1–4 or A–D Select · Enter Save &amp; Next · R Review · X Clear.
                         </li>
@@ -3537,6 +3553,10 @@
             <section class="offline-test-gate-card">
                 <h2 id="offline-test-gate-title">Go offline to begin</h2>
                 <p id="offline-test-gate-message">Disconnect from the internet. Your test timer and answer controls will activate when this page detects that you are offline.</p>
+                <div id="offline-test-grace-countdown" class="offline-test-grace-countdown hidden" aria-live="off">
+                    <div>Go offline again within: <strong id="offline-test-grace-time">05:00</strong></div>
+                    <div>Test time remaining: <strong id="offline-test-remaining-time">00:00:00</strong></div>
+                </div>
             </section>
         </div>
     </div>
@@ -3624,9 +3644,10 @@
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
         const APP_RELEASE = Object.freeze({
-            version: 'v1.3.0',
-            summary: 'Offline-only test attempts, submit-on-reconnect, referrals, and bottom-bar fixes.'
+            version: 'v1.3.1',
+            summary: 'Five-minute reconnect warning; test timer continues during the grace period.'
         });
+        const OFFLINE_RECONNECT_GRACE_MS = 5 * 60 * 1000;
 
         // --- FIREBASE CONFIG ---
         const firebaseConfig = {
@@ -3672,6 +3693,7 @@
                 questionFontSize: 18,
                 isSubmitted: false,
                 offlineTestPhase: 'idle',
+                onlineGraceDeadline: null,
                 currentView: 'landing-page'
             },
             timerId: null,
@@ -3817,8 +3839,68 @@
                 gate.classList.toggle('hidden', !visible);
                 const titleElement = document.getElementById('offline-test-gate-title');
                 const messageElement = document.getElementById('offline-test-gate-message');
+                const countdown = document.getElementById('offline-test-grace-countdown');
                 if (titleElement && title) titleElement.textContent = title;
                 if (messageElement && message) messageElement.textContent = message;
+                if (countdown) {
+                    countdown.classList.toggle('hidden', !visible || this.state.offlineTestPhase !== 'online-grace');
+                }
+                if (visible && this.state.offlineTestPhase === 'online-grace') this.updateOfflineGraceCountdown();
+            },
+
+            updateOfflineGraceCountdown() {
+                const graceTime = document.getElementById('offline-test-grace-time');
+                const remainingTime = document.getElementById('offline-test-remaining-time');
+                if (!graceTime || !remainingTime) return;
+                const graceRemaining = Math.max(0, Math.ceil((Number(this.state.onlineGraceDeadline) - Date.now()) / 1000));
+                const testRemaining = Math.max(0, Number(this.state.timeLeft) || 0);
+                const formatTime = seconds => {
+                    const hours = Math.floor(seconds / 3600);
+                    const minutes = Math.floor((seconds % 3600) / 60);
+                    const remainder = seconds % 60;
+                    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
+                };
+                graceTime.textContent = formatTime(graceRemaining);
+                remainingTime.textContent = formatTime(testRemaining);
+            },
+
+            beginOnlineGracePeriod() {
+                if (!Number.isFinite(Number(this.state.onlineGraceDeadline)) || Number(this.state.onlineGraceDeadline) <= 0) {
+                    this.state.onlineGraceDeadline = Date.now() + OFFLINE_RECONNECT_GRACE_MS;
+                }
+                this.state.offlineTestPhase = 'online-grace';
+                this.showOfflineTestGate(
+                    true,
+                    'Connection restored — go offline again',
+                    'Your test is not being submitted yet. Disconnect again within five minutes. The test timer continues running, and the attempt will submit if this warning expires while you are online.'
+                );
+            },
+
+            submitAfterOnlineGrace() {
+                clearInterval(this.timerId);
+                this.timerId = null;
+                this.accrueActiveQuestionTime();
+                this.state.activeQuestionStartedAt = null;
+                this.state.onlineGraceDeadline = null;
+                this.state.offlineTestPhase = 'submitting';
+                const testTimeExpired = Number(this.state.timeLeft) <= 0;
+                this.showOfflineTestGate(
+                    true,
+                    testTimeExpired ? 'Time is up' : 'Five-minute warning expired',
+                    'Submitting your test now.'
+                );
+                if (!auth.currentUser) {
+                    this.state.offlineTestPhase = 'awaiting-submit';
+                    this.showOfflineTestGate(
+                        true,
+                        'Sign-in required',
+                        'Your test is saved. Sign in again to submit this attempt.'
+                    );
+                    void this.saveToLocal();
+                    this.notify('Your test is ready to submit, but your sign-in session has expired.', 'error');
+                    return;
+                }
+                void this.submitTest(true);
             },
 
             canSolveTest() {
@@ -3831,40 +3913,44 @@
             handleTestConnectivityChange() {
                 if (this.state.isSubmitted) return false;
                 if (!navigator.onLine && this.state.currentView === 'test-interface' &&
-                    this.state.offlineTestPhase === 'waiting') {
-                    this.state.offlineTestPhase = 'active';
+                    ['waiting', 'online-grace'].includes(this.state.offlineTestPhase)) {
+                    const returningFromGrace = this.state.offlineTestPhase === 'online-grace';
+                    if (returningFromGrace && Number(this.state.onlineGraceDeadline) <= Date.now()) {
+                        this.submitAfterOnlineGrace();
+                        return true;
+                    }
+                    this.state.offlineTestPhase = Number(this.state.timeLeft) > 0 ? 'active' : 'awaiting-submit';
+                    this.state.onlineGraceDeadline = null;
                     if (!Number.isFinite(Number(this.state.activeQuestionStartedAt)) ||
                         Number(this.state.activeQuestionStartedAt) <= 0) {
-                        this.state.activeQuestionStartedAt = Date.now();
+                        this.state.activeQuestionStartedAt = this.state.offlineTestPhase === 'active' ? Date.now() : null;
                     }
-                    this.showOfflineTestGate(false);
-                    this.startTimer();
+                    if (this.state.offlineTestPhase === 'active') {
+                        this.showOfflineTestGate(false);
+                        this.startTimer();
+                    } else {
+                        this.showOfflineTestGate(
+                            true,
+                            'Time is up',
+                            'Your test time has ended. Reconnect to submit your saved attempt.'
+                        );
+                    }
                     void this.saveToLocal();
-                    this.notify('Offline detected. Your test has started.', 'info');
+                    this.notify(returningFromGrace
+                        ? 'Offline detected. You can continue your test.'
+                        : 'Offline detected. Your test has started.', 'info');
                     return false;
                 }
 
-                if (navigator.onLine && ['active', 'awaiting-submit'].includes(this.state.offlineTestPhase)) {
-                    this.state.offlineTestPhase = 'submitting';
-                    clearInterval(this.timerId);
-                    this.timerId = null;
-                    this.showOfflineTestGate(
-                        true,
-                        'Connection restored',
-                        'Your test is being submitted now.'
-                    );
-                    if (!auth.currentUser) {
-                        this.state.offlineTestPhase = 'awaiting-submit';
-                        this.showOfflineTestGate(
-                            true,
-                            'Sign-in required',
-                            'Reconnect your account to submit this saved attempt.'
-                        );
-                        this.notify('Your test is ready to submit, but your sign-in session has expired.', 'error');
-                        return true;
+                if (navigator.onLine && this.state.currentView === 'test-interface' &&
+                    ['active', 'awaiting-submit'].includes(this.state.offlineTestPhase)) {
+                    if (this.state.offlineTestPhase === 'active') {
+                        this.accrueActiveQuestionTime();
+                        this.state.activeQuestionStartedAt = null;
                     }
-                    void this.submitTest(true);
-                    return true;
+                    this.beginOnlineGracePeriod();
+                    this.startTimer();
+                    void this.saveToLocal();
                 }
                 return false;
             },
@@ -4880,9 +4966,10 @@
                 this.state = session.state;
                 this.state.userEmail = email;
                 this.state.testId = testId;
-                if (!['waiting', 'active', 'awaiting-submit', 'submitting'].includes(this.state.offlineTestPhase)) {
+                if (!['waiting', 'active', 'online-grace', 'awaiting-submit', 'submitting'].includes(this.state.offlineTestPhase)) {
                     this.state.offlineTestPhase = navigator.onLine ? 'waiting' : 'active';
                 }
+                if (!Number.isFinite(Number(this.state.onlineGraceDeadline))) this.state.onlineGraceDeadline = null;
                 this.isResumingTest = true;
                 this.questions = Array.isArray(test.questions) ? test.questions : [];
                 this.restoreSessionFromState();
@@ -4901,6 +4988,7 @@
                 this.state.imageScale = 0.5;
                 this.state.isSubmitted = false;
                 this.state.offlineTestPhase = 'waiting';
+                this.state.onlineGraceDeadline = null;
                 this.state.testId = test.id;
                 this.selectedTest.imageFolder = this.normalizeStorageFolder(test.imageFolder || test.imagePath || test.id || '');
                 this.selectedTest.sections = this.getSubjectRanges().map(r => r.subject.charAt(0).toUpperCase() + r.subject.slice(1));
@@ -5439,6 +5527,7 @@
                     questionFontSize: 18,
                     isSubmitted: false,
                     offlineTestPhase: 'idle',
+                    onlineGraceDeadline: null,
                     currentView: view || this.state.currentView || 'landing-page'
                 };
                 this.isResumingTest = false;
@@ -6342,16 +6431,21 @@
                 }
                 this.isResumingTest = false;
                 const previousPhase = this.state.offlineTestPhase;
-                if (!resumingAttempt || !['waiting', 'active', 'awaiting-submit', 'submitting'].includes(previousPhase)) {
+                if (!resumingAttempt || !['waiting', 'active', 'online-grace', 'awaiting-submit', 'submitting'].includes(previousPhase)) {
                     this.state.offlineTestPhase = navigator.onLine ? 'waiting' : 'active';
                 } else if (!navigator.onLine) {
-                    this.state.offlineTestPhase = ['awaiting-submit', 'submitting'].includes(previousPhase)
+                    this.state.offlineTestPhase = ['awaiting-submit', 'submitting'].includes(previousPhase) ||
+                        Number(this.state.timeLeft) <= 0
                         ? 'awaiting-submit'
                         : 'active';
-                } else if (['active', 'awaiting-submit', 'submitting'].includes(previousPhase)) {
-                    this.state.offlineTestPhase = 'submitting';
-                } else {
+                    this.state.onlineGraceDeadline = null;
+                } else if (previousPhase === 'waiting') {
                     this.state.offlineTestPhase = 'waiting';
+                } else {
+                    if (previousPhase !== 'online-grace') this.state.onlineGraceDeadline = null;
+                    if (previousPhase === 'active') this.accrueActiveQuestionTime();
+                    this.state.activeQuestionStartedAt = null;
+                    this.beginOnlineGracePeriod();
                 }
                 this.toggleMobileTools(false);
                 this.showPage('test-interface');
@@ -6367,11 +6461,11 @@
                 if (this.state.offlineTestPhase === 'active') {
                     this.showOfflineTestGate(false);
                     this.startTimer();
-                } else if (this.state.offlineTestPhase === 'submitting') {
-                    this.showOfflineTestGate(true, 'Connection restored', 'Your test is being submitted now.');
-                    void this.submitTest(true);
+                } else if (this.state.offlineTestPhase === 'online-grace') {
+                    this.beginOnlineGracePeriod();
+                    this.startTimer();
                 } else if (this.state.offlineTestPhase === 'awaiting-submit') {
-                    this.showOfflineTestGate(true, 'Reconnect to submit', 'Your test is saved. Reconnect to submit it.');
+                    this.showOfflineTestGate(true, 'Time is up', 'Your test time has ended. Reconnect to submit your saved attempt.');
                 } else {
                     this.showOfflineTestGate(
                         true,
@@ -6835,31 +6929,60 @@
             },
 
             startTimer() {
-                if (this.state.offlineTestPhase !== 'active' || navigator.onLine) return;
+                const phase = this.state.offlineTestPhase;
+                if (!['active', 'online-grace'].includes(phase) ||
+                    (phase === 'active' && navigator.onLine) ||
+                    (phase === 'online-grace' && !navigator.onLine)) return;
                 clearInterval(this.timerId);
+                if (phase === 'online-grace' && Number(this.state.onlineGraceDeadline) <= Date.now()) {
+                    this.submitAfterOnlineGrace();
+                    return;
+                }
                 this.updateTimerDisplay();
+                if (phase === 'online-grace') this.updateOfflineGraceCountdown();
                 this.timerId = setInterval(() => {
-                    this.state.timeLeft--;
-                    if (this.state.timeLeft % 5 === 0) this.saveToLocal();
+                    const timeBeforeTick = Number(this.state.timeLeft) || 0;
+                    if (timeBeforeTick > 0) this.state.timeLeft = timeBeforeTick - 1;
+                    if (this.state.timeLeft > 0 && this.state.timeLeft % 5 === 0) this.saveToLocal();
                     this.updateTimerDisplay();
+                    if (this.state.offlineTestPhase === 'online-grace') this.updateOfflineGraceCountdown();
 
-                    if (this.state.timeLeft <= 0 && !this.state.isSubmitted) {
-                        clearInterval(this.timerId);
-                        this.timerId = null;
-                        this.accrueActiveQuestionTime();
-                        this.state.activeQuestionStartedAt = null;
-                        if (navigator.onLine) {
-                            this.state.offlineTestPhase = 'submitting';
-                            void this.submitTest(true);
-                        } else {
+                    const testTimerExpired = timeBeforeTick > 0 && this.state.timeLeft <= 0;
+                    const gracePeriodExpired = this.state.offlineTestPhase === 'online-grace' &&
+                        Number(this.state.onlineGraceDeadline) <= Date.now();
+                    if ((testTimerExpired || gracePeriodExpired) && !this.state.isSubmitted) {
+                        if (!navigator.onLine && gracePeriodExpired && !testTimerExpired) {
+                            this.state.onlineGraceDeadline = null;
                             this.state.offlineTestPhase = 'awaiting-submit';
+                            this.state.activeQuestionStartedAt = null;
                             this.showOfflineTestGate(
                                 true,
-                                'Time is up',
-                                'Reconnect to the internet to submit your test.'
+                                'Reconnect to submit',
+                                'The five-minute warning expired. Reconnect to submit your saved attempt.'
                             );
                             void this.saveToLocal();
-                            this.notify('Time is up. Your saved test will submit when you reconnect.', 'info');
+                            clearInterval(this.timerId);
+                            this.timerId = null;
+                            return;
+                        }
+                        clearInterval(this.timerId);
+                        this.timerId = null;
+                        if (navigator.onLine) {
+                            this.submitAfterOnlineGrace();
+                        } else {
+                            if (testTimerExpired) {
+                                this.accrueActiveQuestionTime();
+                                this.state.activeQuestionStartedAt = null;
+                                this.state.onlineGraceDeadline = null;
+                                this.state.offlineTestPhase = 'awaiting-submit';
+                                this.showOfflineTestGate(
+                                    true,
+                                    'Time is up',
+                                    'Reconnect to the internet to submit your test.'
+                                );
+                                void this.saveToLocal();
+                                this.notify('Time is up. Your saved test will submit when you reconnect.', 'info');
+                            }
                         }
                     }
                 }, 1000);
