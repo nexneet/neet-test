@@ -63,6 +63,12 @@
             user-select: none;
         }
 
+        .test-version-label {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
         /* --- UTILS --- */
         .hidden {
             display: none !important;
@@ -3210,6 +3216,11 @@
             <input id="test-search" class="test-search" type="search"
                 placeholder="Search tests by name, chapter, or tag" aria-label="Search tests by name, chapter, or tag">
             <div id="test-selector-list" class="dashboard-grid"></div>
+            <section id="app-about-section" class="page-card" style="margin-top:18px;">
+                <h2 class="page-title" style="font-size:1.15rem;">About NexNEET &amp; latest update</h2>
+                <p class="page-subtitle">Version <strong data-app-version>v1.2.0</strong></p>
+                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Offline test saving and sync, referral links, and improved bottom-bar spacing.</span></p>
+            </section>
         </main>
     </div>
 
@@ -3383,7 +3394,10 @@
     <!-- 3. TEST INTERFACE -->
     <div id="test-interface" class="hidden">
         <header>
-            <div style="font-size: 16px;">NEET UG 2027 - MOCK TEST</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:16px;">
+                <span>NEET UG 2027 - MOCK TEST</span>
+                <span class="test-version-label" data-app-version>v1.2.0</span>
+            </div>
             <div class="header-right">
                 <span id="connectivity-status" class="connectivity-status" role="status" aria-live="polite">Online</span>
                 <div id="header-user-name" class="user-pill">Student</div>
@@ -3570,6 +3584,11 @@
         import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
+        const APP_RELEASE = Object.freeze({
+            version: 'v1.2.0',
+            summary: 'Offline test saving and sync, referral links, and improved bottom-bar spacing.'
+        });
+
         // --- FIREBASE CONFIG ---
         const firebaseConfig = {
             apiKey: "AIzaSyDf_kq42OfdI1C5jH_-1bOklMs27OecNts",
@@ -3633,6 +3652,7 @@
             referralCollectionLoading: false,
 
             async init() {
+                this.updateAppReleaseInfo();
                 this.bindEvents();
                 this.setupUnloadListener();
                 this.capturePendingReferral();
@@ -3663,6 +3683,15 @@
                     });
                 });
                 await this.loadTests();
+            },
+
+            updateAppReleaseInfo() {
+                document.querySelectorAll('[data-app-version]').forEach(element => {
+                    element.textContent = APP_RELEASE.version;
+                });
+                document.querySelectorAll('[data-app-release-summary]').forEach(element => {
+                    element.textContent = APP_RELEASE.summary;
+                });
             },
 
             testCacheDatabaseName: 'neet_test_cache_v1',
@@ -7583,7 +7612,7 @@
         app.init();
     </script>
     <!-- Bump this label for every index.html update. -->
-    <small class="app-version" aria-label="Application version">v1.1.2</small>
+    <small class="app-version" aria-label="Application version" data-app-version>v1.2.0</small>
 </body>
 
 </html>
