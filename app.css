@@ -674,6 +674,19 @@
             gap: 12px;
         }
 
+        .history-section-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0;
+        }
+
+        .history-section-tabs .active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
         .my-doubts-list {
             display: grid;
             grid-template-columns: minmax(0, 1fr);

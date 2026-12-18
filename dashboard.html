@@ -168,9 +168,22 @@
             <div class="dashboard-heading">
                 <div class="hero-badge"><i class="fa fa-chart-line"></i> Analytics &amp; History</div>
                 <h1 class="page-title" style="margin-top:10px;">History</h1>
-                <p class="page-subtitle">Review previous tests or resume paused tests.</p>
+                <p class="page-subtitle">Review completed practice or resume paused tests.</p>
             </div>
+            <nav class="history-section-tabs" aria-label="Practice history">
+                <button class="btn btn-ghost active" type="button" data-history-section="tests"
+                    onclick="app.showHistorySection('tests')">Tests</button>
+                <button class="btn btn-ghost" type="button" data-history-section="flashcards"
+                    onclick="app.showHistorySection('flashcards')">Flashcards</button>
+                <button class="btn btn-ghost" type="button" data-history-section="mistakes"
+                    onclick="app.showHistorySection('mistakes')">Mistakes</button>
+                <button class="btn btn-ghost" type="button" data-history-section="trapspotter"
+                    onclick="app.showHistorySection('trapspotter')">Trap Spotter</button>
+            </nav>
             <div id="history-list" class="dashboard-grid" aria-live="polite"></div>
+            <div id="flashcard-history-list" class="dashboard-grid" aria-live="polite" hidden></div>
+            <div id="mistake-history-list" class="dashboard-grid" aria-live="polite" hidden></div>
+            <div id="trap-spotter-history-list" class="dashboard-grid" aria-live="polite" hidden></div>
         </main>
     </div>
 
@@ -183,6 +196,12 @@
             </div>
             <div class="page-card">
                 <button class="btn btn-ghost" type="button" onclick="app.loadMyDoubts()">Refresh doubts</button>
+                <nav class="history-section-tabs" aria-label="Doubt history">
+                    <button class="btn btn-ghost active" type="button" data-doubt-view="open"
+                        onclick="app.loadMyDoubts('open')">Open doubts</button>
+                    <button class="btn btn-ghost" type="button" data-doubt-view="resolved"
+                        onclick="app.loadMyDoubts('resolved')">Resolved history</button>
+                </nav>
                 <div id="my-doubts-status" class="status" role="status" aria-live="polite">Your doubt requests will
                     appear here.</div>
                 <div id="my-doubts-list" class="my-doubts-list" aria-live="polite"></div>

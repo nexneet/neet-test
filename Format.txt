@@ -114,6 +114,7 @@ For a statement with no error:
 - `correct_word` is optional but recommended so the game can show the correction after an answer.
 - Set `no_error` to `true` only when no word should be selected.
 - The question still needs the standard `subject`, `text`, `options`, and `correct` fields required by the uploader.
+- Correctly spotted statements move out of practice and appear under Dashboard > History > Trap Spotter. Use Practice again in history to add one back to practice.
 
 Math rules:
 

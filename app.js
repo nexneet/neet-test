@@ -1,11 +1,11 @@
 
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
         const APP_RELEASE = Object.freeze({
-            version: 'v1.3.3',
-            summary: 'Students can access only their own test and session history.'
+            version: 'v1.3.4',
+            summary: 'Correctly completed practice now moves to its feature-specific history.'
         });
         const FUTURE_DOCTOR_RANKS = Object.freeze([
             { threshold: 0, title: 'NEET Aspirant' },
@@ -89,8 +89,13 @@
             flashcardsLoading: false,
             solvedCorrectIds: [],
             wrongQueueIds: [],
+            trapSpotterSolvedIds: [],
+            trapSpotterRetryId: null,
+            historySection: 'tests',
+            doubtHistoryView: 'open',
             currentFlashcardId: null,
             currentFlashcardStartedAt: null,
+            flashcardRetryId: null,
             lastFlashcardChallenge: null,
             currentResultData: null,
             mistakeQuiz: null,
@@ -187,8 +192,6 @@
                     const view = dashboardRoutes[window.location.hash.slice(1).toLowerCase()] || 'test-selector-page';
                     this.state.currentView = 'test-selector-page';
                     this.showPage(view, false);
-                    if (view === 'history-page') void this.loadResultHistory();
-                    if (view === 'doubts-page') void this.loadMyDoubts();
                     return;
                 }
 
@@ -1421,7 +1424,7 @@
                 this.filterTestSelector();
             },
 
-            async startMistakeRetry() {
+            async startMistakeRetry(preferredMistakeId = null) {
                 const user = auth.currentUser;
                 if (!user?.email) {
                     this.notify('Log in to load your saved mistakes.', 'info');
@@ -1431,18 +1434,35 @@
                     if (!this.tests.length) await this.loadTests();
                     const email = user.email.trim().toLowerCase();
                     const profileSnapshot = await getDoc(doc(db, 'students', email));
-                    const savedMistakes = profileSnapshot.exists() ? profileSnapshot.data().mistakes : [];
-                    if (!Array.isArray(savedMistakes) || savedMistakes.length === 0) {
+                    const profile = profileSnapshot.exists() ? profileSnapshot.data() : {};
+                    const completedIds = new Set([
+                        ...(Array.isArray(profile.mistakeHistory) ? profile.mistakeHistory : []),
+                        ...this.readPracticeHistory('mistakes').map(entry => entry.id)
+                    ].filter(id => typeof id === 'string'));
+                    const savedMistakes = Array.isArray(profile.mistakes)
+                        ? profile.mistakes.filter(id => typeof id === 'string' && !completedIds.has(id))
+                        : [];
+                    if (!savedMistakes.length) {
+                        if (completedIds.size) {
+                            this.notify('No active mistakes remain. Previously corrected questions are in Mistake History.', 'success');
+                            this.historySection = 'mistakes';
+                            this.showPage('history-page');
+                            return;
+                        }
                         this.notify('Your Mistake Vault is empty. Incorrect and unanswered mock-test questions will appear here.', 'info');
                         return;
                     }
 
                     const mistakeIds = new Set(savedMistakes.filter(id => typeof id === 'string'));
+                    const seenMistakeIds = new Set();
                     const items = [];
                     this.tests.forEach(test => {
                         (Array.isArray(test.questions) ? test.questions : []).forEach((question, questionIndex) => {
                             const id = this.mistakeQuestionId(test.id, question, questionIndex);
-                            if (mistakeIds.has(id)) items.push({ id, question, test, questionIndex });
+                            if (mistakeIds.has(id) && !seenMistakeIds.has(id)) {
+                                seenMistakeIds.add(id);
+                                items.push({ id, question, test, questionIndex });
+                            }
                         });
                     });
                     if (!items.length) {
@@ -1450,6 +1470,9 @@
                         return;
                     }
 
+                    if (preferredMistakeId) {
+                        items.sort((left, right) => Number(right.id === preferredMistakeId) - Number(left.id === preferredMistakeId));
+                    }
                     this.mistakeQuiz = { items, index: 0, selectedOption: null, checked: false, correct: 0 };
                     this.showPage('mistake-quiz-page');
                     this.renderMistakeQuizQuestion();
@@ -1465,13 +1488,22 @@
                 if (!content || !quiz) return;
                 const item = quiz.items[quiz.index];
                 if (!item) {
+                    const allCorrected = quiz.correct === quiz.items.length;
                     content.innerHTML = `
                         <div style="text-align:center;">
                             <h2 class="page-title">Mistake review complete</h2>
                             <p class="page-subtitle">${quiz.correct} correct out of ${quiz.items.length} questions.</p>
-                            <button id="mistake-quiz-again" class="btn btn-primary" type="button">Retry My Mistakes</button>
+                            <p class="page-subtitle">Correctly answered questions moved to Mistake History and will not repeat in your practice queue.</p>
+                            <button id="mistake-quiz-again" class="btn btn-primary" type="button">${allCorrected ? 'View Mistake History' : 'Retry Remaining Mistakes'}</button>
                         </div>`;
-                    content.querySelector('#mistake-quiz-again').addEventListener('click', () => void this.startMistakeRetry());
+                    content.querySelector('#mistake-quiz-again').addEventListener('click', () => {
+                        if (allCorrected) {
+                                this.historySection = 'mistakes';
+                            this.showPage('history-page');
+                        } else {
+                            void this.startMistakeRetry();
+                        }
+                    });
                     return;
                 }
 
@@ -1549,7 +1581,8 @@
                         this.renderMath(solution);
                     }
                 }
-                document.getElementById('mistake-quiz-action').addEventListener('click', () => {
+                const actionButton = document.getElementById('mistake-quiz-action');
+                actionButton.addEventListener('click', async () => {
                     if (quiz.checked) {
                         quiz.index++;
                         quiz.selectedOption = null;
@@ -1559,11 +1592,52 @@
                         return;
                     } else {
                         quiz.wasCorrect = quiz.selectedOption === question.correct;
-                        if (quiz.wasCorrect) quiz.correct++;
                         quiz.checked = true;
+                        if (quiz.wasCorrect) {
+                            quiz.correct++;
+                            actionButton.disabled = true;
+                            await this.completeMistakeRetry(item.id);
+                        }
                     }
                     this.renderMistakeQuizQuestion();
                 });
+            },
+
+            async completeMistakeRetry(mistakeId) {
+                this.recordPracticeHistory('mistakes', mistakeId);
+                const user = auth.currentUser;
+                if (!user?.email) {
+                    this.notify("Your correction is saved in this device's Mistake History. Sign in to sync it.", 'info');
+                    return;
+                }
+                try {
+                    await setDoc(doc(db, 'students', user.email.toLowerCase()), {
+                        mistakes: arrayRemove(mistakeId),
+                        mistakeHistory: arrayUnion(mistakeId)
+                    }, { merge: true });
+                } catch (error) {
+                    console.error('Could not sync the corrected mistake:', error);
+                    this.notifyError(error, 'The question is in local history, but could not be removed from your synced Mistake Vault.');
+                }
+            },
+
+            async retryMistakeFromHistory(mistakeId) {
+                const user = auth.currentUser;
+                if (!user?.email) {
+                    this.notify('Sign in before retrying a completed mistake.', 'info');
+                    return;
+                }
+                try {
+                    await setDoc(doc(db, 'students', user.email.toLowerCase()), {
+                        mistakes: arrayUnion(mistakeId),
+                        mistakeHistory: arrayRemove(mistakeId)
+                    }, { merge: true });
+                    this.removePracticeHistory('mistakes', mistakeId);
+                    await this.startMistakeRetry(mistakeId);
+                } catch (error) {
+                    console.error('Could not reopen the mistake for practice:', error);
+                    this.notifyError(error, 'Could not move this question back to your Mistake Vault.');
+                }
             },
 
             async returnFromMistakeRetry() {
@@ -1808,12 +1882,18 @@
                     };
                     if (uniqueMistakeIds.length) {
                         profileUpdate.mistakes = arrayUnion(...uniqueMistakeIds);
+                        if (!awardAlreadyApplied) {
+                            profileUpdate.mistakeHistory = arrayRemove(...uniqueMistakeIds);
+                        }
                     }
                     transaction.set(profileRef, profileUpdate, { merge: true });
                     transaction.set(resultRef, resultWithOwner);
-                    return { progress: nextProgress, result: resultWithOwner };
+                    return { progress: nextProgress, result: resultWithOwner, clearMistakeHistory: !awardAlreadyApplied };
                 });
                 this.setUserProgress(progressResult.progress);
+                if (progressResult.clearMistakeHistory) {
+                    this.removePracticeHistory('mistakes', uniqueMistakeIds);
+                }
                 if (this.pendingResultData?.email === resultData.email && this.pendingResultData?.testId === resultData.testId) {
                     this.pendingResultData = null;
                 }
@@ -2435,6 +2515,17 @@
                 this.isResumingTest = false;
                 this.questions = [];
                 this.selectedTest = null;
+                this.flashcardsLoaded = false;
+                this.flashcardsLoading = false;
+                this.solvedCorrectIds = [];
+                this.wrongQueueIds = [];
+                this.flashcardRetryId = null;
+                this.trapSpotterSolvedIds = [];
+                this.trapSpotterRetryId = null;
+                this.trapSpotterSession = null;
+                this.mistakeQuiz = null;
+                this.historySection = 'tests';
+                this.doubtHistoryView = 'open';
                 this.userProgress = this.normalizeUserProgress({});
                 this.applyTheme('default');
                 this.renderRankProgressCard();
@@ -2868,6 +2959,8 @@
                 }
                 if (pageId === 'flashcards-page') void this.loadFlashcards();
                 if (pageId === 'trap-spotter-page' && !this.trapSpotterSession) this.startTrapSpotter();
+                if (pageId === 'history-page') void this.showHistorySection(this.historySection || 'tests');
+                if (pageId === 'doubts-page') void this.loadMyDoubts();
                 if (pageId === 'referrals-page') void this.loadReferrals();
                 const nav = document.getElementById('app-bottom-nav');
                 const navVisible = this.state.profileComplete &&
@@ -2989,8 +3082,6 @@
                 }
                 if (!['test-selector-page', 'flashcards-page', 'trap-spotter-page', 'history-page', 'doubts-page', 'referrals-page'].includes(pageId)) return;
                 this.showPage(pageId);
-                if (pageId === 'history-page') void this.loadResultHistory();
-                if (pageId === 'doubts-page') void this.loadMyDoubts();
             },
 
             generateReferralCode() {
@@ -3179,6 +3270,54 @@
                 return `neet_flashcards_${auth.currentUser?.uid || 'guest'}_${kind}`;
             },
 
+            practiceHistoryKey(kind) {
+                const userKey = auth.currentUser?.uid || this.state.userEmail || 'guest';
+                return `neet_activity_history_${userKey}_${kind}`;
+            },
+
+            readPracticeHistory(kind) {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(this.practiceHistoryKey(kind)) || '[]');
+                    if (!Array.isArray(saved)) return [];
+                    return saved.map(entry => typeof entry === 'string'
+                        ? { id: entry, completedAt: '' }
+                        : entry && typeof entry.id === 'string'
+                            ? { id: entry.id, completedAt: String(entry.completedAt || '') }
+                            : null
+                    ).filter(Boolean);
+                } catch (error) {
+                    console.warn(`Could not restore ${kind} practice history:`, error);
+                    return [];
+                }
+            },
+
+            recordPracticeHistory(kind, id) {
+                if (!id) return false;
+                const entries = this.readPracticeHistory(kind).filter(entry => entry.id !== id);
+                entries.unshift({ id, completedAt: new Date().toISOString() });
+                try {
+                    localStorage.setItem(this.practiceHistoryKey(kind), JSON.stringify(entries));
+                    return true;
+                } catch (error) {
+                    console.error(`Could not save ${kind} practice history:`, error);
+                    this.notifyError(error, 'Your answer was correct, but its history could not be saved on this device.');
+                    return false;
+                }
+            },
+
+            removePracticeHistory(kind, ids) {
+                const idsToRemove = new Set((Array.isArray(ids) ? ids : [ids]).filter(id => typeof id === 'string'));
+                const entries = this.readPracticeHistory(kind).filter(entry => !idsToRemove.has(entry.id));
+                try {
+                    localStorage.setItem(this.practiceHistoryKey(kind), JSON.stringify(entries));
+                    return true;
+                } catch (error) {
+                    console.error(`Could not update ${kind} practice history:`, error);
+                    this.notifyError(error, 'The practice history could not be updated on this device.');
+                    return false;
+                }
+            },
+
             loadFlashcardProgress() {
                 const readIds = kind => {
                     try {
@@ -3189,7 +3328,10 @@
                         return [];
                     }
                 };
-                this.solvedCorrectIds = readIds('solved');
+                this.solvedCorrectIds = Array.from(new Set([
+                    ...readIds('solved'),
+                    ...this.readPracticeHistory('flashcards').map(entry => entry.id)
+                ]));
                 this.wrongQueueIds = readIds('wrong');
             },
 
@@ -3215,11 +3357,7 @@
                 this.loadFlashcardProgress();
                 this.flashcardsLoading = true;
                 try {
-                    const snapshot = await getDocs(collection(db, 'flashcards'));
-                    this.flashcards = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
-                        .filter(item => typeof (item.question || item.text) === 'string' &&
-                            Array.isArray(item.options) && Number.isInteger(item.correct));
-                    this.flashcardsLoaded = true;
+                    await this.ensureFlashcardsLoaded(force);
                     this.showNextFlashcard();
                 } catch (error) {
                     console.error('Could not load flashcards:', error);
@@ -3228,6 +3366,15 @@
                 } finally {
                     this.flashcardsLoading = false;
                 }
+            },
+
+            async ensureFlashcardsLoaded(force = false) {
+                if (this.flashcardsLoaded && !force) return;
+                const snapshot = await getDocs(collection(db, 'flashcards'));
+                this.flashcards = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+                    .filter(item => typeof (item.question || item.text) === 'string' &&
+                        Array.isArray(item.options) && Number.isInteger(item.correct));
+                this.flashcardsLoaded = true;
             },
 
             showNextFlashcard() {
@@ -3258,7 +3405,9 @@
                 }
                 if (!pool.length) pool = available.filter(card => card.id !== this.currentFlashcardId);
                 if (!pool.length) pool = available;
-                const card = pool[Math.floor(Math.random() * pool.length)];
+                const requestedCard = available.find(card => card.id === this.flashcardRetryId);
+                const card = requestedCard || pool[Math.floor(Math.random() * pool.length)];
+                this.flashcardRetryId = null;
                 this.currentFlashcardId = card.id;
                 this.currentFlashcardStartedAt = Date.now();
                 this.lastFlashcardChallenge = null;
@@ -3315,6 +3464,7 @@
                 if (isCorrect) {
                     if (!this.solvedCorrectIds.includes(card.id)) this.solvedCorrectIds.push(card.id);
                     this.wrongQueueIds = this.wrongQueueIds.filter(id => id !== card.id);
+                    this.recordPracticeHistory('flashcards', card.id);
                 } else if (!this.wrongQueueIds.includes(card.id)) {
                     this.wrongQueueIds.push(card.id);
                 }
@@ -3339,6 +3489,39 @@
                     `${this.solvedCorrectIds.length} mastered · ${this.wrongQueueIds.length} to revisit`;
                 document.getElementById('next-flashcard-button').hidden = false;
                 document.getElementById('share-flashcard-challenge').hidden = false;
+            },
+
+            async loadFlashcardHistory(container) {
+                await this.ensureFlashcardsLoaded();
+                this.loadFlashcardProgress();
+                const historyEntries = this.readPracticeHistory('flashcards');
+                const entryById = new Map(historyEntries.map(entry => [entry.id, entry]));
+                this.solvedCorrectIds.forEach(id => {
+                    if (!entryById.has(id)) entryById.set(id, { id, completedAt: '' });
+                });
+                const cardsById = new Map(this.flashcards.map(card => [card.id, card]));
+                const entries = Array.from(entryById.values())
+                    .map(entry => ({ ...entry, card: cardsById.get(entry.id) }))
+                    .filter(entry => entry.card)
+                    .sort((left, right) => right.completedAt.localeCompare(left.completedAt));
+                this.renderPracticeHistoryCards(container, entries, {
+                    emptyMessage: 'Correctly answered flashcards will appear here.',
+                    title: entry => entry.card.topic || entry.card.subject || 'Flashcard',
+                    description: entry => entry.card.question || entry.card.text || 'Question unavailable.',
+                    actionText: 'Practice again',
+                    onAction: entry => this.retryMasteredFlashcard(entry.id)
+                });
+            },
+
+            retryMasteredFlashcard(cardId) {
+                this.loadFlashcardProgress();
+                this.solvedCorrectIds = this.solvedCorrectIds.filter(id => id !== cardId);
+                this.saveFlashcardProgress();
+                this.removePracticeHistory('flashcards', cardId);
+                this.flashcardRetryId = cardId;
+                this.currentFlashcardId = null;
+                this.showPage('flashcards-page');
+                this.showNextFlashcard();
             },
 
             normalizeTrapSpotterQuestion(question, test, questionIndex) {
@@ -3400,9 +3583,44 @@
                 });
             },
 
+            trapSpotterProgressKey() {
+                return `neet_trapspotter_${auth.currentUser?.uid || this.state.userEmail || 'guest'}_solved`;
+            },
+
+            loadTrapSpotterProgress() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(this.trapSpotterProgressKey()) || '[]');
+                    this.trapSpotterSolvedIds = Array.from(new Set([
+                        ...(Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : []),
+                        ...this.readPracticeHistory('trapspotter').map(entry => entry.id)
+                    ]));
+                } catch (error) {
+                    console.warn('Could not restore Trap Spotter progress:', error);
+                    this.trapSpotterSolvedIds = [];
+                }
+            },
+
+            saveTrapSpotterProgress() {
+                try {
+                    localStorage.setItem(this.trapSpotterProgressKey(), JSON.stringify(this.trapSpotterSolvedIds));
+                } catch (error) {
+                    console.error('Could not save Trap Spotter progress:', error);
+                    this.notifyError(error, 'Your answer was correct, but Trap Spotter progress could not be saved.');
+                }
+            },
+
             startTrapSpotter() {
+                this.loadTrapSpotterProgress();
+                const allCards = this.getTrapSpotterCards();
+                const masteredIds = new Set(this.trapSpotterSolvedIds);
+                const cards = allCards.filter(card => !masteredIds.has(card.id));
+                if (this.trapSpotterRetryId) {
+                    cards.sort((left, right) => Number(right.id === this.trapSpotterRetryId) - Number(left.id === this.trapSpotterRetryId));
+                    this.trapSpotterRetryId = null;
+                }
                 this.trapSpotterSession = {
-                    cards: this.getTrapSpotterCards(),
+                    cards,
+                    totalCards: allCards.length,
                     index: 0,
                     correct: 0,
                     streak: 0,
@@ -3429,10 +3647,14 @@
                 nextButton.hidden = true;
 
                 if (!session.cards.length) {
-                    progress.textContent = 'No Trap Spotter statements are available yet.';
+                    progress.textContent = session.totalCards
+                        ? `You have mastered all ${session.totalCards} Trap Spotter statements.`
+                        : 'No Trap Spotter statements are available yet.';
                     const message = document.createElement('p');
                     message.className = 'page-subtitle';
-                    message.textContent = 'Add optional trap_spotter statement data to questions in an uploaded mock test. See Format.txt for the JSON shape.';
+                    message.textContent = session.totalCards
+                        ? 'Review completed statements in Trap Spotter History, or choose one there to practice again.'
+                        : 'Add optional trap_spotter statement data to questions in an uploaded mock test. See Format.txt for the JSON shape.';
                     content.appendChild(message);
                     return;
                 }
@@ -3485,6 +3707,11 @@
                 session.answered = true;
                 session.correct += isCorrect ? 1 : 0;
                 session.streak = isCorrect ? session.streak + 1 : 0;
+                if (isCorrect) {
+                    if (!this.trapSpotterSolvedIds.includes(card.id)) this.trapSpotterSolvedIds.push(card.id);
+                    this.saveTrapSpotterProgress();
+                    this.recordPracticeHistory('trapspotter', card.id);
+                }
                 const statement = document.querySelector('.trap-spotter-statement');
                 statement?.querySelectorAll('.trap-spotter-word').forEach((word, index) => {
                     word.disabled = true;
@@ -3518,6 +3745,153 @@
                     session.answered = false;
                 }
                 this.renderTrapSpotterCard();
+            },
+
+            loadTrapSpotterHistory(container) {
+                this.loadTrapSpotterProgress();
+                const historyEntries = this.readPracticeHistory('trapspotter');
+                const entryById = new Map(historyEntries.map(entry => [entry.id, entry]));
+                this.trapSpotterSolvedIds.forEach(id => {
+                    if (!entryById.has(id)) entryById.set(id, { id, completedAt: '' });
+                });
+                const cardsById = new Map(this.getTrapSpotterCards().map(card => [card.id, card]));
+                const entries = Array.from(entryById.values())
+                    .map(entry => ({ ...entry, card: cardsById.get(entry.id) }))
+                    .filter(entry => entry.card)
+                    .sort((left, right) => right.completedAt.localeCompare(left.completedAt));
+                this.renderPracticeHistoryCards(container, entries, {
+                    emptyMessage: 'Correctly spotted Trap Spotter statements will appear here.',
+                    title: entry => `${entry.card.subject} · ${entry.card.testTitle}`,
+                    description: entry => entry.card.statement,
+                    actionText: 'Practice again',
+                    onAction: entry => this.retryTrapSpotterHistory(entry.id)
+                });
+            },
+
+            retryTrapSpotterHistory(cardId) {
+                this.loadTrapSpotterProgress();
+                this.trapSpotterSolvedIds = this.trapSpotterSolvedIds.filter(id => id !== cardId);
+                this.saveTrapSpotterProgress();
+                this.removePracticeHistory('trapspotter', cardId);
+                this.trapSpotterRetryId = cardId;
+                this.trapSpotterSession = null;
+                this.showPage('trap-spotter-page');
+            },
+
+            renderPracticeHistoryCards(container, entries, config) {
+                container.replaceChildren();
+                if (!entries.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'card';
+                    empty.textContent = config.emptyMessage;
+                    container.appendChild(empty);
+                    return;
+                }
+                entries.forEach(entry => {
+                    const card = document.createElement('article');
+                    card.className = 'test-card';
+                    const title = document.createElement('h2');
+                    title.className = 'test-card-title';
+                    title.textContent = config.title(entry);
+                    const description = document.createElement('p');
+                    description.className = 'page-subtitle';
+                    description.textContent = config.description(entry);
+                    const completedAt = document.createElement('p');
+                    completedAt.className = 'page-subtitle';
+                    completedAt.textContent = entry.completedAt
+                        ? `Correctly completed ${new Date(entry.completedAt).toLocaleString()}`
+                        : 'Correctly completed';
+                    const action = document.createElement('button');
+                    action.type = 'button';
+                    action.className = 'btn btn-ghost';
+                    action.textContent = config.actionText;
+                    action.addEventListener('click', () => void config.onAction(entry));
+                    card.append(title, description, completedAt, action);
+                    container.appendChild(card);
+                });
+            },
+
+            async showHistorySection(section) {
+                const containers = {
+                    tests: 'history-list',
+                    flashcards: 'flashcard-history-list',
+                    mistakes: 'mistake-history-list',
+                    trapspotter: 'trap-spotter-history-list'
+                };
+                this.historySection = containers[section] ? section : 'tests';
+                Object.entries(containers).forEach(([key, id]) => {
+                    const container = document.getElementById(id);
+                    if (container) container.hidden = key !== this.historySection;
+                    const button = document.querySelector(`[data-history-section="${key}"]`);
+                    if (button) {
+                        button.classList.toggle('active', key === this.historySection);
+                        button.setAttribute('aria-pressed', String(key === this.historySection));
+                    }
+                });
+                if (this.historySection === 'tests') {
+                    await this.loadResultHistory();
+                    return;
+                }
+                const container = document.getElementById(containers[this.historySection]);
+                if (!container) return;
+                try {
+                    if (this.historySection === 'flashcards') await this.loadFlashcardHistory(container);
+                    else if (this.historySection === 'mistakes') await this.loadMistakeHistory(container);
+                    else this.loadTrapSpotterHistory(container);
+                } catch (error) {
+                    console.error(`Could not load ${this.historySection} history:`, error);
+                    container.replaceChildren();
+                    const message = document.createElement('div');
+                    message.className = 'card';
+                    message.textContent = 'Could not load this practice history. Please try again.';
+                    container.appendChild(message);
+                    this.notifyError(error, 'Could not load practice history.');
+                }
+            },
+
+            async loadMistakeHistory(container) {
+                const user = auth.currentUser;
+                if (!user?.email) {
+                    this.renderPracticeHistoryCards(container, [], {
+                        emptyMessage: 'Sign in to view corrected mistakes.',
+                        title: () => '',
+                        description: () => '',
+                        actionText: 'Practice again',
+                        onAction: () => {}
+                    });
+                    return;
+                }
+                const profileSnapshot = await getDoc(doc(db, 'students', user.email.toLowerCase()));
+                const profile = profileSnapshot.exists() ? profileSnapshot.data() : {};
+                const entriesById = new Map(this.readPracticeHistory('mistakes').map(entry => [entry.id, entry]));
+                (Array.isArray(profile.mistakeHistory) ? profile.mistakeHistory : []).forEach(id => {
+                    if (typeof id === 'string' && !entriesById.has(id)) {
+                        entriesById.set(id, { id, completedAt: '' });
+                    }
+                });
+                const questionsById = new Map();
+                this.tests.forEach(test => {
+                    (Array.isArray(test.questions) ? test.questions : []).forEach((question, index) => {
+                        questionsById.set(this.mistakeQuestionId(test.id, question, index), { test, question, index });
+                    });
+                });
+                const entries = Array.from(entriesById.values())
+                    .map(entry => ({ ...entry, item: questionsById.get(entry.id) }))
+                    .filter(entry => entry.item)
+                    .sort((left, right) => right.completedAt.localeCompare(left.completedAt));
+                this.renderPracticeHistoryCards(container, entries, {
+                    emptyMessage: 'Questions you answer correctly in Mistake Retry will appear here.',
+                    title: entry => `${entry.item.test.title || 'Mock test'} · Question ${entry.item.index + 1}`,
+                    description: entry => {
+                        const content = entry.item.question.question ||
+                            entry.item.question.text ||
+                            entry.item.question.statement ||
+                            'Question unavailable.';
+                        return typeof content === 'string' ? content : 'Question content is available in the test.';
+                    },
+                    actionText: 'Retry this question',
+                    onAction: entry => this.retryMistakeFromHistory(entry.id)
+                });
             },
 
             async loadResultHistory() {
@@ -5469,10 +5843,16 @@
                 }
             },
 
-            async loadMyDoubts() {
+            async loadMyDoubts(view = this.doubtHistoryView) {
                 const status = document.getElementById('my-doubts-status');
                 const list = document.getElementById('my-doubts-list');
                 if (!status || !list) return;
+                this.doubtHistoryView = view === 'resolved' ? 'resolved' : 'open';
+                document.querySelectorAll('[data-doubt-view]').forEach(button => {
+                    const active = button.dataset.doubtView === this.doubtHistoryView;
+                    button.classList.toggle('active', active);
+                    button.setAttribute('aria-pressed', String(active));
+                });
                 list.replaceChildren();
                 if (!auth.currentUser) {
                     status.textContent = 'Sign in to view your doubt requests.';
@@ -5483,16 +5863,27 @@
                 status.dataset.type = 'info';
                 try {
                     const snapshot = await getDocs(query(collection(db, 'doubts'), where('uid', '==', auth.currentUser.uid)));
-                    const doubts = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+                    const allDoubts = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+                    const doubts = allDoubts.filter(doubt => this.doubtHistoryView === 'resolved'
+                        ? doubt.status === 'resolved'
+                        : doubt.status !== 'resolved');
                     const testIds = Array.from(new Set(doubts.map(item => item.testId).filter(Boolean)));
                     const tests = await Promise.all(testIds.map(async testId => {
                         const testSnapshot = await getDoc(doc(db, 'tests', testId));
                         return [testId, testSnapshot.exists() ? { ...testSnapshot.data(), id: testId } : null];
                     }));
                     const testsById = new Map(tests);
-                    doubts.sort((left, right) => (right.createdAt?.toMillis?.() || 0) - (left.createdAt?.toMillis?.() || 0));
+                    doubts.sort((left, right) => {
+                        const leftDate = left.status === 'resolved' ? left.updatedAt : left.createdAt;
+                        const rightDate = right.status === 'resolved' ? right.updatedAt : right.createdAt;
+                        return (rightDate?.toMillis?.() || 0) - (leftDate?.toMillis?.() || 0);
+                    });
                     if (!doubts.length) {
-                        status.textContent = 'You have not submitted any doubts yet.';
+                        status.textContent = this.doubtHistoryView === 'resolved'
+                            ? 'Resolved doubts will appear here.'
+                            : allDoubts.length
+                                ? 'No open doubts. Your completed requests are in Resolved history.'
+                                : 'You have not submitted any doubts yet.';
                         status.dataset.type = 'success';
                         return;
                     }
@@ -5506,10 +5897,20 @@
                         title.textContent = `${test?.title || doubt.testId} · Question ${Number(doubt.questionIndex) + 1}`;
                         const state = document.createElement('span');
                         state.className = 'pill';
-                        state.textContent = doubt.status === 'approved' ? 'Answered' : doubt.status === 'rejected' ? 'Reviewed' : 'Pending';
+                        state.textContent = doubt.status === 'resolved'
+                            ? 'Resolved'
+                            : doubt.status === 'approved' ? 'Answered' : doubt.status === 'rejected' ? 'Reviewed' : 'Pending';
                         const questionText = document.createElement('p');
                         questionText.textContent = question?.question || question?.text || 'Question content is unavailable.';
                         card.append(title, state, questionText);
+                        if (doubt.status !== 'resolved') {
+                            const resolveButton = document.createElement('button');
+                            resolveButton.type = 'button';
+                            resolveButton.className = 'btn btn-ghost';
+                            resolveButton.textContent = 'Mark as resolved';
+                            resolveButton.addEventListener('click', () => void this.resolveMyDoubt(doubt.id));
+                            card.appendChild(resolveButton);
+                        }
                         const questionImageSources = this.getDoubtQuestionImageSources(question, test, Number(doubt.questionIndex));
                         if (questionImageSources.length) {
                             const image = document.createElement('img');
@@ -5569,12 +5970,30 @@
                         list.appendChild(card);
                     });
                     this.renderMath(list);
-                    status.textContent = `${doubts.length} doubt request${doubts.length === 1 ? '' : 's'} found.`;
+                    status.textContent = `${doubts.length} ${this.doubtHistoryView === 'resolved' ? 'resolved' : 'open'} doubt${doubts.length === 1 ? '' : 's'}.`;
                     status.dataset.type = 'success';
                 } catch (error) {
                     console.error('Could not load your doubts:', error);
                     status.textContent = `Could not load your doubts: ${error.message || 'Firestore request failed.'}`;
                     status.dataset.type = 'error';
+                }
+            },
+
+            async resolveMyDoubt(doubtId) {
+                if (!auth.currentUser) {
+                    this.notify('Sign in before resolving a doubt.', 'info');
+                    return;
+                }
+                try {
+                    await setDoc(doc(db, 'doubts', doubtId), {
+                        status: 'resolved',
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    this.notify('Doubt moved to Resolved history.', 'success');
+                    await this.loadMyDoubts('open');
+                } catch (error) {
+                    console.error('Could not resolve the doubt:', error);
+                    this.notifyError(error, 'Could not move this doubt to resolved history.');
                 }
             },
 
