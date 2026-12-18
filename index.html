@@ -48,6 +48,300 @@
             overflow-y: auto;
         }
 
+        body[data-theme="scrubs-green"] {
+            --accent: #15803d;
+            --accent-soft: #dcfce7;
+            --success: #15803d;
+            --bg: #f0fdf4;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        }
+
+        body[data-theme="ot-midnight"] {
+            --navy: #e2e8f0;
+            --navy-deep: #f1f5f9;
+            --accent: #818cf8;
+            --accent-soft: #312e81;
+            --success: #34d399;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --muted: #a7b3c5;
+            --border: #334155;
+            background: #0f172a;
+            color: var(--navy);
+        }
+
+        body[data-theme="ot-midnight"] .dashboard-topbar,
+        body[data-theme="ot-midnight"] .dashboard-profile-menu,
+        body[data-theme="ot-midnight"] .rank-progress-card,
+        body[data-theme="ot-midnight"] .page-card {
+            color: var(--navy);
+            background: var(--surface);
+            border-color: var(--border);
+        }
+
+        body[data-theme="ot-midnight"] .dashboard-topbar {
+            background: #17243a;
+        }
+
+        body[data-theme="ot-midnight"] .dashboard-filter,
+        body[data-theme="ot-midnight"] .theme-switcher-pill {
+            color: var(--navy);
+            background: #1e293b;
+            border-color: var(--border);
+        }
+
+        body[data-theme="ot-midnight"] .dashboard-profile-menu button {
+            color: var(--navy);
+            border-color: var(--border);
+        }
+
+        body[data-theme="ot-midnight"] .dashboard-profile-menu button:hover {
+            background: #26364b;
+        }
+
+        body[data-theme="ot-midnight"] .dashboard-page,
+        body[data-theme="ot-midnight"] .app-content-page,
+        body[data-theme="ot-midnight"] #result-page {
+            color: #e2e8f0;
+            background: #0f172a;
+        }
+
+        body[data-theme="ot-midnight"] .dashboard-page .test-card,
+        body[data-theme="ot-midnight"] .dashboard-page .category-filter-panel,
+        body[data-theme="ot-midnight"] .dashboard-page .test-search,
+        body[data-theme="ot-midnight"] .dashboard-page .dashboard-target-badge,
+        body[data-theme="ot-midnight"] .dashboard-page .dashboard-completed-pill {
+            color: #e2e8f0;
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        body[data-theme="ot-midnight"] .dashboard-page .dashboard-greeting,
+        body[data-theme="ot-midnight"] .dashboard-page .page-title,
+        body[data-theme="ot-midnight"] .dashboard-page .test-card h3,
+        body[data-theme="ot-midnight"] .dashboard-page .test-card p {
+            color: #e2e8f0;
+        }
+
+        body[data-theme="ot-midnight"] #result-page>div>div {
+            color: #e2e8f0;
+            background: #1e293b !important;
+        }
+
+        body[data-theme="ot-midnight"] #result-page [style*="background:#f4f9ff"],
+        body[data-theme="ot-midnight"] #result-page [style*="background:#eef5ff"],
+        body[data-theme="ot-midnight"] #result-page [style*="background:#fff6f4"] {
+            color: #e2e8f0 !important;
+            background: #26364b !important;
+            border-color: #334155 !important;
+        }
+
+        body[data-theme="ot-midnight"] #test-interface,
+        body[data-theme="ot-midnight"] #test-interface .workspace,
+        body[data-theme="ot-midnight"] #test-interface .question-col,
+        body[data-theme="ot-midnight"] #test-interface .q-body,
+        body[data-theme="ot-midnight"] #test-interface .sidebar,
+        body[data-theme="ot-midnight"] #test-interface .profile-box {
+            color: #e2e8f0;
+            background: #0f172a;
+        }
+
+        body[data-theme="ot-midnight"] #test-interface>header {
+            background: #17243a;
+        }
+
+        body[data-theme="ot-midnight"] #test-interface .q-header,
+        body[data-theme="ot-midnight"] #test-interface .q-header-controls {
+            color: #e2e8f0;
+            background: #1e293b;
+        }
+
+        .dashboard-profile-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-switcher-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 40px;
+            padding: 5px 10px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--navy);
+            background: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .theme-switcher-pill select {
+            width: auto;
+            max-width: 115px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            outline: 0;
+            color: inherit;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .theme-switcher-pill:focus-within {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .rank-progress-card {
+            margin: 0 0 22px;
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: var(--shadow);
+        }
+
+        .rank-progress-header,
+        .rank-progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .rank-progress-kicker {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .rank-progress-title {
+            margin-top: 5px;
+            font-size: 20px;
+        }
+
+        .rank-progress-xp {
+            color: var(--accent);
+            font-size: 18px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .rank-progress-track,
+        .stamina-track {
+            height: 9px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--accent-soft);
+        }
+
+        .rank-progress-fill,
+        .stamina-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: var(--accent);
+            transition: width .3s ease;
+        }
+
+        .rank-progress-next {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .attempt-status-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: -8px 0 20px;
+        }
+
+        .attempt-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .attempt-status-badge.clean {
+            color: #047857;
+            background: #d1fae5;
+        }
+
+        .attempt-status-badge.warning {
+            color: #92400e;
+            background: #fef3c7;
+        }
+
+        .attempt-status-badge.slot {
+            color: #3730a3;
+            background: #e0e7ff;
+        }
+
+        .attempt-status-badge.xp {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .stamina-card {
+            margin-bottom: 24px;
+            padding: 18px 20px;
+        }
+
+        .stamina-card h3 {
+            margin-bottom: 14px;
+        }
+
+        .stamina-phases {
+            display: grid;
+            gap: 12px;
+        }
+
+        .stamina-phase {
+            display: grid;
+            grid-template-columns: minmax(88px, 1fr) minmax(100px, 2fr) auto;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .stamina-phase-label {
+            font-weight: 700;
+        }
+
+        .stamina-phase-range,
+        .stamina-placeholder {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .fullscreen-toggle {
+            padding: 7px 10px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 8px;
+            color: #fff;
+            background: rgba(255,255,255,.1);
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .fullscreen-toggle:hover {
+            background: rgba(255,255,255,.2);
+        }
+
+        body[data-theme="ot-midnight"] #test-interface {
+            background: #0f172a;
+        }
+
         .app-version {
             position: fixed;
             left: max(6px, env(safe-area-inset-left));
@@ -1765,6 +2059,98 @@
             background: var(--accent);
         }
 
+        .confidence-selector {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0 18px;
+        }
+
+        .confidence-selector-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .confidence-button {
+            padding: 6px 13px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--navy);
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .confidence-button[aria-pressed="true"] {
+            border-color: var(--accent);
+            color: #4338ca;
+            background: var(--accent-soft);
+        }
+
+        .review-choice-timeline {
+            display: grid;
+            gap: 6px;
+            margin: 12px 0;
+        }
+
+        .review-choice-timeline-item {
+            padding: 9px 12px;
+            border: 1px solid #f4d28a;
+            border-radius: 9px;
+            color: #704b08;
+            background: #fff8e6;
+            font-size: 13px;
+        }
+
+        .trap-spotter-statement {
+            margin: 18px 0;
+            font-size: clamp(1.2rem, 3vw, 1.65rem);
+            line-height: 1.8;
+        }
+
+        .trap-spotter-word {
+            display: inline;
+            padding: 2px 3px;
+            border: 0;
+            border-radius: 5px;
+            color: inherit;
+            background: transparent;
+            cursor: pointer;
+            font-size: inherit;
+            line-height: inherit;
+        }
+
+        .trap-spotter-word:hover:not(:disabled) {
+            color: #4338ca;
+            background: var(--accent-soft);
+        }
+
+        .trap-spotter-word.correct,
+        .trap-spotter-no-error.correct {
+            color: #116530;
+            background: #d6f5e1;
+        }
+
+        .trap-spotter-word.incorrect,
+        .trap-spotter-no-error.incorrect {
+            color: #a81d1d;
+            background: #fde2e2;
+        }
+
+        .trap-spotter-word.target {
+            outline: 2px solid #f0ad2e;
+        }
+
+        .trap-spotter-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
         .result-header-actions,
         .flashcard-actions {
             display: flex;
@@ -2841,6 +3227,23 @@
                 padding: 1.5rem;
             }
 
+            .app-bottom-nav {
+                justify-content: space-around;
+                gap: 2px;
+                padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+            }
+
+            .app-bottom-nav button {
+                min-width: 0;
+                flex: 1 1 0;
+                flex-direction: column;
+                gap: 3px;
+                padding: 7px 2px;
+                font-size: 10px;
+                line-height: 1.15;
+                text-align: center;
+            }
+
         }
 
         @media (max-width: 520px) {
@@ -3025,9 +3428,55 @@
                 flex-basis: 36px;
             }
 
+            .dashboard-profile-tools {
+                gap: 6px;
+            }
+
+            .theme-switcher-pill {
+                min-height: 36px;
+                gap: 5px;
+                padding: 4px 7px;
+            }
+
+            .theme-switcher-pill>span {
+                display: none;
+            }
+
+            .theme-switcher-pill select {
+                max-width: 90px;
+                font-size: 11px;
+            }
+
             .dashboard-container,
             .profile-page-main {
                 padding: 20px 14px 32px;
+            }
+
+            .rank-progress-card {
+                padding: 15px;
+            }
+
+            .rank-progress-title {
+                font-size: 17px;
+            }
+
+            .rank-progress-xp {
+                font-size: 15px;
+            }
+
+            .stamina-card {
+                padding: 16px;
+            }
+
+            .stamina-phase {
+                grid-template-columns: minmax(78px, 1fr) minmax(70px, 2fr) auto;
+                gap: 8px;
+                font-size: 12px;
+            }
+
+            .stamina-phase-range {
+                display: block;
+                margin-top: 2px;
             }
 
             .dashboard-grid {
@@ -3362,7 +3811,16 @@
                                 id="dashboard-completed-count">0</strong></span>
                     </div>
                 </div>
-                <div class="dashboard-profile-wrap">
+                <div class="dashboard-profile-tools">
+                    <label class="theme-switcher-pill" for="dashboard-theme-switcher">
+                        <i class="fa fa-palette" aria-hidden="true"></i>
+                        <span>Theme</span>
+                        <select id="dashboard-theme-switcher" aria-label="Dashboard color theme"
+                            onchange="app.selectTheme(this.value)">
+                            <option value="default">Default</option>
+                        </select>
+                    </label>
+                    <div class="dashboard-profile-wrap">
                     <button id="dashboard-profile-toggle" class="dashboard-profile-trigger" type="button"
                         aria-label="Open profile menu" title="Profile menu" aria-haspopup="menu" aria-expanded="false"
                         aria-controls="dashboard-profile-menu" onclick="app.toggleProfileMenu()">
@@ -3378,6 +3836,7 @@
                             <i class="fa fa-right-from-bracket"></i> Logout
                         </button>
                     </div>
+                    </div>
                 </div>
             </div>
         </header>
@@ -3389,6 +3848,7 @@
                 <button class="btn btn-ghost" type="button" style="margin-top:14px;"
                     onclick="app.startMistakeRetry()">Retry My Mistakes</button>
             </div>
+            <section id="rank-progress-card" class="rank-progress-card" aria-label="Future Doctor rank progress"></section>
             <div class="dashboard-filters" role="group" aria-label="Filter tests by status">
                 <button class="dashboard-filter active" type="button" data-status-filter="all" aria-pressed="true"
                     onclick="app.filterTestStatus('all')">
@@ -3458,6 +3918,30 @@
         </main>
     </div>
 
+    <div id="trap-spotter-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="page-header">
+                <div>
+                    <div class="hero-badge"><i class="fa fa-crosshairs"></i> NCERT Trap Spotter</div>
+                    <h1 class="page-title" style="margin-top:10px;">Find the swapped word</h1>
+                    <p class="page-subtitle">Tap the incorrect word in each statement, or choose No Error.</p>
+                </div>
+                <button class="btn btn-ghost" type="button" onclick="app.startTrapSpotter()">Restart</button>
+            </div>
+            <section class="page-card" style="max-width:820px;margin:0 auto;">
+                <div id="trap-spotter-progress" class="page-subtitle" role="status" aria-live="polite"></div>
+                <div id="trap-spotter-content"></div>
+                <div class="trap-spotter-actions">
+                    <button id="trap-spotter-no-error" class="btn btn-ghost trap-spotter-no-error" type="button"
+                        onclick="app.answerTrapSpotter(null)" hidden>No Error</button>
+                    <button id="trap-spotter-next" class="btn btn-primary" type="button"
+                        onclick="app.nextTrapSpotter()" hidden>Next statement</button>
+                </div>
+                <div id="trap-spotter-feedback" class="doubt-explanation" role="status" aria-live="polite" hidden></div>
+            </section>
+        </main>
+    </div>
+
     <div id="history-page" class="app-content-page hidden">
         <main class="dashboard-container">
             <div class="dashboard-heading">
@@ -3520,6 +4004,8 @@
     <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="App navigation">
         <button type="button" data-app-tab="flashcards-page" onclick="app.navigateAppTab('flashcards-page')"><i
                 class="fa fa-layer-group" aria-hidden="true"></i> Flashcards</button>
+        <button type="button" data-app-tab="trap-spotter-page" onclick="app.navigateAppTab('trap-spotter-page')"><i
+                class="fa fa-crosshairs" aria-hidden="true"></i> Trap Spotter</button>
         <button type="button" data-app-tab="test-selector-page" onclick="app.navigateAppTab('test-selector-page')"><i
                 class="fa fa-clipboard-list" aria-hidden="true"></i> Mock Tests</button>
         <button type="button" data-app-tab="history-page" onclick="app.navigateAppTab('history-page')"><i
@@ -3614,6 +4100,10 @@
                 <span class="test-version-label" data-app-version>v1.3.0</span>
             </div>
             <div class="header-right">
+                <button id="fullscreen-toggle" class="fullscreen-toggle" type="button"
+                    onclick="app.toggleTestFullscreen()" aria-label="Toggle fullscreen mode">
+                    <i class="fa fa-expand" aria-hidden="true"></i> Fullscreen
+                </button>
                 <span id="connectivity-status" class="connectivity-status" role="status" aria-live="polite">Online</span>
                 <div id="header-user-name" class="user-pill">Student</div>
                 <div id="timer" style="font-weight: bold; padding: 6px 12px; border-radius: 999px;">
@@ -3762,6 +4252,11 @@
                 <div id="result-details"
                     style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px;">
                 </div>
+                <div id="attempt-status-badges" class="attempt-status-badges" aria-live="polite"></div>
+                <section id="stamina-curve-card" class="page-card stamina-card" aria-labelledby="stamina-curve-title">
+                    <h3 id="stamina-curve-title">Stamina Curve</h3>
+                    <div id="stamina-curve-content" class="stamina-placeholder">Your performance across the test will appear here.</div>
+                </section>
                 <div id="analytics-grid"
                     style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px;">
                 </div>
@@ -3769,6 +4264,8 @@
                     style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px;">
                 </div>
                 <section id="negative-marking-summary" class="page-card" style="margin-bottom:24px;"></section>
+                <section id="confidence-calibration" class="page-card" style="margin-bottom:24px;"
+                    aria-label="Confidence calibration"></section>
                 <section id="peer-comparison" class="peer-comparison" aria-labelledby="peer-comparison-title">
                     <div class="peer-comparison-error" role="status">Loading comparison with students who submitted this
                         test…</div>
@@ -3842,6 +4339,22 @@
             summary: 'Students can access only their own test and session history.'
         });
         const OFFLINE_RECONNECT_GRACE_MS = 5 * 60 * 1000;
+        const FUTURE_DOCTOR_RANKS = Object.freeze([
+            { threshold: 0, title: 'NEET Aspirant' },
+            { threshold: 250, title: 'White Coat Rookie' },
+            { threshold: 750, title: 'MBBS Fresher' },
+            { threshold: 1500, title: 'Ward Explorer' },
+            { threshold: 3000, title: 'Intern' },
+            { threshold: 5500, title: 'Junior Resident (JR)' },
+            { threshold: 9000, title: 'Senior Resident (SR)' },
+            { threshold: 14000, title: 'Consultant' },
+            { threshold: 20000, title: 'Neurosurgeon / HOD' }
+        ]);
+        const FUTURE_DOCTOR_THEMES = Object.freeze([
+            { id: 'default', label: 'Default' },
+            { id: 'scrubs-green', label: 'Scrubs Green' },
+            { id: 'ot-midnight', label: 'OT Midnight' }
+        ]);
 
         // --- FIREBASE CONFIG ---
         const firebaseConfig = {
@@ -3869,6 +4382,10 @@
             tests: [],
             questions: [],
             selectedTest: null,
+            userProgress: { totalXp: 0, cleanAttempts: 0, unlockedThemes: ['default'] },
+            visibilityChangeHandler: null,
+            distractionTrackingActive: false,
+            pendingVisibilityWarning: false,
             state: {
                 userEmail: '',
                 userDisplayName: '',
@@ -3882,6 +4399,9 @@
                 responses: {}, // { index: { option: null, status: 'not-visited' } }
                 questionTimesSec: {},
                 activeQuestionStartedAt: null,
+                testStartedAt: null,
+                tabSwitches: 0,
+                tabSwitchTrackingAvailable: false,
                 timeLeft: 180 * 60,
                 imageScale: 0.5,
                 questionFontSize: 18,
@@ -3906,6 +4426,7 @@
             lastFlashcardChallenge: null,
             currentResultData: null,
             mistakeQuiz: null,
+            trapSpotterSession: null,
             isResumingTest: false,
             offlineSyncInProgress: false,
             sessionSaveInProgress: null,
@@ -5331,6 +5852,9 @@
                 this.state.responses = {};
                 this.state.questionTimesSec = {};
                 this.state.activeQuestionStartedAt = null;
+                this.state.testStartedAt = null;
+                this.state.tabSwitches = 0;
+                this.state.tabSwitchTrackingAvailable = true;
                 this.state.timeLeft = (test.timeLimit || 180) * 60;
                 this.state.imageScale = 0.5;
                 this.state.isSubmitted = false;
@@ -5341,7 +5865,7 @@
                 this.selectedTest.sections = this.getSubjectRanges().map(r => r.subject.charAt(0).toUpperCase() + r.subject.slice(1));
                 this.subjectRanges = this.getSubjectRanges();
                 this.state.responses = this.questions.reduce((acc, q, idx) => {
-                    acc[idx] = { option: null, status: 'not-visited' };
+                    acc[idx] = { option: null, status: 'not-visited', confidence: '', choiceTimeline: '' };
                     return acc;
                 }, {});
                 document.getElementById('selected-test-title').innerText = test.title || 'Test Instructions';
@@ -5409,19 +5933,57 @@
             async persistResult(resultData) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('You must be signed in to save a test result.');
+                const email = String(user.email || resultData.email || '').trim().toLowerCase();
+                if (!email) throw new Error('A signed-in email is required to save a test result.');
                 const { mistakeIds = [], ...savedResultData } = resultData;
-                const resultWithOwner = { ...savedResultData, email: user.email || resultData.email, uid: user.uid };
-                await setDoc(doc(db, "results", this.resultDocumentId(resultData.email, resultData.testId)), resultWithOwner);
+                const award = this.calculateTestXp(resultData);
+                const resultRef = doc(db, 'results', this.resultDocumentId(email, resultData.testId));
+                const profileRef = doc(db, 'students', email);
                 const uniqueMistakeIds = Array.isArray(mistakeIds)
                     ? Array.from(new Set(mistakeIds.filter(id => typeof id === 'string' && id)))
                     : [];
-                if (uniqueMistakeIds.length) {
-                    const email = String(user.email || resultData.email || '').trim().toLowerCase();
-                    if (!email) throw new Error('A signed-in email is required to save mistakes.');
-                    await setDoc(doc(db, 'students', email), {
-                        mistakes: arrayUnion(...uniqueMistakeIds)
-                    }, { merge: true });
-                }
+                const progressResult = await runTransaction(db, async transaction => {
+                    const resultSnapshot = await transaction.get(resultRef);
+                    const profileSnapshot = await transaction.get(profileRef);
+                    const previousResult = resultSnapshot.exists() ? resultSnapshot.data() : {};
+                    const awardAlreadyApplied = previousResult.xpAwarded === true;
+                    const currentProgress = this.normalizeUserProgress(
+                        profileSnapshot.exists() ? profileSnapshot.data() : {}
+                    );
+                    const nextXp = currentProgress.totalXp + (awardAlreadyApplied ? 0 : award.xpEarned);
+                    const nextCleanAttempts = currentProgress.cleanAttempts +
+                        (!awardAlreadyApplied && award.cleanAttempt ? 1 : 0);
+                    const unlockedThemes = new Set(currentProgress.unlockedThemes);
+                    if (nextXp >= 750) unlockedThemes.add('scrubs-green');
+                    if (nextXp >= 3000) unlockedThemes.add('ot-midnight');
+                    const nextProgress = this.normalizeUserProgress({
+                        totalXp: nextXp,
+                        cleanAttempts: nextCleanAttempts,
+                        unlockedThemes: Array.from(unlockedThemes)
+                    });
+                    const resultWithOwner = {
+                        ...savedResultData,
+                        email,
+                        uid: user.uid,
+                        baseXp: award.baseXp,
+                        slotBonus: award.slotBonus,
+                        cleanAttemptBonus: award.cleanAttemptBonus,
+                        xpEarned: award.xpEarned,
+                        xpAwarded: true
+                    };
+                    const profileUpdate = {
+                        totalXp: nextProgress.totalXp,
+                        cleanAttempts: nextProgress.cleanAttempts,
+                        unlockedThemes: nextProgress.unlockedThemes
+                    };
+                    if (uniqueMistakeIds.length) {
+                        profileUpdate.mistakes = arrayUnion(...uniqueMistakeIds);
+                    }
+                    transaction.set(profileRef, profileUpdate, { merge: true });
+                    transaction.set(resultRef, resultWithOwner);
+                    return { progress: nextProgress, result: resultWithOwner };
+                });
+                this.setUserProgress(progressResult.progress);
                 if (this.pendingResultData?.email === resultData.email && this.pendingResultData?.testId === resultData.testId) {
                     this.pendingResultData = null;
                 }
@@ -5651,6 +6213,240 @@
                 `;
             },
 
+            normalizeUserProgress(profile = {}) {
+                const totalXp = Number(profile.totalXp);
+                const cleanAttempts = Number(profile.cleanAttempts);
+                const normalizedXp = Number.isFinite(totalXp) ? Math.max(0, Math.floor(totalXp)) : 0;
+                const storedThemes = Array.isArray(profile.unlockedThemes) ? profile.unlockedThemes : [];
+                const unlockedThemes = ['default', ...storedThemes.filter(theme =>
+                    FUTURE_DOCTOR_THEMES.some(option => option.id === theme) && theme !== 'default'
+                )];
+                if (normalizedXp >= 750) unlockedThemes.push('scrubs-green');
+                if (normalizedXp >= 3000) unlockedThemes.push('ot-midnight');
+                return {
+                    totalXp: normalizedXp,
+                    cleanAttempts: Number.isFinite(cleanAttempts) ? Math.max(0, Math.floor(cleanAttempts)) : 0,
+                    unlockedThemes: Array.from(new Set(unlockedThemes))
+                };
+            },
+
+            setUserProgress(profile) {
+                this.userProgress = this.normalizeUserProgress(profile);
+                this.renderRankProgressCard();
+                this.renderThemeSwitcher();
+            },
+
+            getThemeStorageKey() {
+                const userKey = auth.currentUser?.uid || this.state.userEmail || 'guest';
+                return `neet_theme_${userKey}`;
+            },
+
+            applyTheme(themeId) {
+                const theme = FUTURE_DOCTOR_THEMES.find(option => option.id === themeId);
+                document.body.dataset.theme = theme ? theme.id : 'default';
+            },
+
+            renderThemeSwitcher() {
+                const selector = document.getElementById('dashboard-theme-switcher');
+                if (!selector) return;
+                const unlocked = this.userProgress?.unlockedThemes || ['default'];
+                const options = FUTURE_DOCTOR_THEMES.filter(theme => unlocked.includes(theme.id));
+                selector.replaceChildren(...options.map(theme => {
+                    const option = document.createElement('option');
+                    option.value = theme.id;
+                    option.textContent = theme.label;
+                    return option;
+                }));
+                const activeTheme = options.some(theme => theme.id === document.body.dataset.theme)
+                    ? document.body.dataset.theme
+                    : 'default';
+                selector.value = activeTheme;
+            },
+
+            restoreThemePreference() {
+                let savedTheme = 'default';
+                try {
+                    savedTheme = localStorage.getItem(this.getThemeStorageKey()) || 'default';
+                } catch (error) {
+                    console.warn('Could not restore the saved theme preference:', error);
+                }
+                const unlocked = this.userProgress?.unlockedThemes || ['default'];
+                this.applyTheme(unlocked.includes(savedTheme) ? savedTheme : 'default');
+                this.renderThemeSwitcher();
+            },
+
+            selectTheme(themeId) {
+                const theme = FUTURE_DOCTOR_THEMES.find(option => option.id === themeId);
+                if (!theme || !this.userProgress.unlockedThemes.includes(themeId)) {
+                    this.notify('That theme is not unlocked yet.', 'info');
+                    this.renderThemeSwitcher();
+                    return;
+                }
+                this.applyTheme(themeId);
+                try {
+                    localStorage.setItem(this.getThemeStorageKey(), themeId);
+                } catch (error) {
+                    console.error('Could not save the selected theme:', error);
+                    this.notifyError(error, 'The theme changed, but could not be saved on this device.');
+                }
+                this.renderThemeSwitcher();
+            },
+
+            getCurrentRank(totalXp = this.userProgress.totalXp) {
+                const xp = Math.max(0, Number(totalXp) || 0);
+                let index = FUTURE_DOCTOR_RANKS.length - 1;
+                while (index > 0 && xp < FUTURE_DOCTOR_RANKS[index].threshold) index--;
+                const current = FUTURE_DOCTOR_RANKS[index];
+                const next = FUTURE_DOCTOR_RANKS[index + 1] || null;
+                const xpIntoRank = xp - current.threshold;
+                const rankSpan = next ? next.threshold - current.threshold : 0;
+                return {
+                    current,
+                    next,
+                    progress: next && rankSpan > 0 ? Math.min(100, Math.round((xpIntoRank / rankSpan) * 100)) : 100,
+                    remaining: next ? Math.max(0, next.threshold - xp) : 0
+                };
+            },
+
+            renderRankProgressCard() {
+                const card = document.getElementById('rank-progress-card');
+                if (!card) return;
+                const progress = this.getCurrentRank();
+                const xp = this.userProgress?.totalXp || 0;
+                card.innerHTML = `
+                    <div class="rank-progress-header">
+                        <div>
+                            <div class="rank-progress-kicker">Future Doctor · Current Rank</div>
+                            <h3 class="rank-progress-title">${progress.current.title}</h3>
+                        </div>
+                        <div class="rank-progress-xp">${xp.toLocaleString()} XP</div>
+                    </div>
+                    <div class="rank-progress-track" role="progressbar" aria-label="Progress to next rank"
+                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.progress}">
+                        <div class="rank-progress-fill" style="width:${progress.progress}%"></div>
+                    </div>
+                    <p class="rank-progress-next">${progress.next
+                        ? `${progress.remaining.toLocaleString()} XP to ${progress.next.title}`
+                        : 'Highest rank unlocked.'}</p>
+                `;
+            },
+
+            isRealNeetSlot(startedAt) {
+                const timestamp = typeof startedAt === 'number' ? startedAt : Date.parse(startedAt);
+                if (!Number.isFinite(timestamp) || timestamp <= 0) return false;
+                const started = new Date(timestamp);
+                const minuteOfDay = started.getHours() * 60 + started.getMinutes();
+                return minuteOfDay >= 14 * 60 && minuteOfDay <= 17 * 60 + 20;
+            },
+
+            calculateTestXp(resultData) {
+                const responses = resultData.responses && typeof resultData.responses === 'object'
+                    ? Object.values(resultData.responses)
+                    : [];
+                const responseAttempts = responses.filter(response =>
+                    response && response.option !== null && response.option !== undefined
+                ).length;
+                const attempted = Number.isFinite(Number(resultData.attemptedCount))
+                    ? Math.max(0, Math.floor(Number(resultData.attemptedCount)))
+                    : responseAttempts;
+                const correct = Number.isFinite(Number(resultData.correct))
+                    ? Math.max(0, Math.floor(Number(resultData.correct)))
+                    : 0;
+                const slotBonus = resultData.slotBonus === true || this.isRealNeetSlot(resultData.testStartedAt);
+                const tabSwitches = Number(resultData.tabSwitches);
+                const cleanAttempt = resultData.tabSwitchTrackingAvailable !== false &&
+                    Number.isInteger(tabSwitches) && tabSwitches === 0;
+                const baseXp = 5 * attempted + 2 * correct;
+                const slotAdjustedXp = Math.round(baseXp * (slotBonus ? 1.5 : 1));
+                const cleanAttemptBonus = cleanAttempt ? 25 : 0;
+                return {
+                    baseXp,
+                    slotBonus,
+                    cleanAttemptBonus,
+                    xpEarned: slotAdjustedXp + cleanAttemptBonus,
+                    cleanAttempt
+                };
+            },
+
+            getMaxWarnings(questionCount = this.questions.length) {
+                if (questionCount <= 20) return 2;
+                if (questionCount <= 90) return 3;
+                return 5;
+            },
+
+            startDistractionShield() {
+                this.endDistractionShield(false);
+                const warningLimit = this.getMaxWarnings();
+                this.pendingVisibilityWarning = false;
+                if (!Number.isInteger(Number(this.state.tabSwitches)) || Number(this.state.tabSwitches) < 0) {
+                    this.state.tabSwitches = 0;
+                } else {
+                    this.state.tabSwitches = Number(this.state.tabSwitches);
+                }
+                this.visibilityChangeHandler = () => {
+                    if (!this.distractionTrackingActive || this.state.currentView !== 'test-interface') return;
+                    if (document.hidden) {
+                        this.state.tabSwitches += 1;
+                        this.pendingVisibilityWarning = true;
+                        void this.saveToLocal().catch(error => {
+                            console.error('Could not save the distraction warning count:', error);
+                            this.notifyError(error, 'Your screen-leave count could not be saved to the test session.');
+                        });
+                        return;
+                    }
+                    if (this.pendingVisibilityWarning) {
+                        this.pendingVisibilityWarning = false;
+                        this.notify(
+                            `Exam Hall Alert: You left the test screen (${this.state.tabSwitches} / ${warningLimit} warnings).`,
+                            'info'
+                        );
+                    }
+                };
+                document.addEventListener('visibilitychange', this.visibilityChangeHandler);
+                this.distractionTrackingActive = true;
+            },
+
+            endDistractionShield(exitFullscreen = true) {
+                if (this.visibilityChangeHandler) {
+                    document.removeEventListener('visibilitychange', this.visibilityChangeHandler);
+                    this.visibilityChangeHandler = null;
+                }
+                this.distractionTrackingActive = false;
+                this.pendingVisibilityWarning = false;
+                if (exitFullscreen && document.fullscreenElement && document.exitFullscreen) {
+                    try {
+                        Promise.resolve(document.exitFullscreen()).catch(error => {
+                            console.info('Could not exit fullscreen after leaving the test:', error);
+                        });
+                    } catch (error) {
+                        console.info('Could not exit fullscreen after leaving the test:', error);
+                    }
+                }
+            },
+
+            requestTestFullscreen() {
+                const request = document.documentElement?.requestFullscreen;
+                if (!request) return;
+                try {
+                    Promise.resolve(request.call(document.documentElement)).catch(error => {
+                        console.info('Fullscreen is unavailable in this browser:', error);
+                    });
+                } catch (error) {
+                    console.info('Fullscreen is unavailable in this browser:', error);
+                }
+            },
+
+            toggleTestFullscreen() {
+                if (this.state.currentView !== 'test-interface') return;
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    Promise.resolve(document.exitFullscreen()).catch(error => {
+                        console.info('Could not exit fullscreen:', error);
+                    });
+                } else {
+                    this.requestTestFullscreen();
+                }
+            },
+
             async restoreAuthenticatedUser(user) {
                 const email = (user.email || '').trim().toLowerCase();
                 if (!email) throw new Error('The signed-in account does not have an email address.');
@@ -5658,10 +6454,12 @@
                 this.state.userEmail = email;
                 this.state.userDisplayName = email.split('@')[0];
                 this.state.profileComplete = false;
+                this.setUserProgress({});
                 try {
                     const profileSnap = await getDoc(doc(db, 'students', email));
                     if (profileSnap.exists()) {
                         const profile = profileSnap.data();
+                        this.setUserProgress(profile);
                         this.state.userDisplayName = profile.name || profile.fullName || this.state.userDisplayName;
                         this.state.userDOB = profile.dob || '';
                         this.state.userMobile = profile.mobile || '';
@@ -5677,6 +6475,7 @@
                 } catch (error) {
                     console.warn('Could not restore profile data:', error);
                 }
+                this.restoreThemePreference();
                 this.updateDisplayedUserName();
                 this.showPage(this.state.profileComplete ? 'test-selector-page' : 'profile-page');
             },
@@ -5696,10 +6495,12 @@
                 this.state.userEmail = email;
                 this.state.userDisplayName = email.split('@')[0];
                 this.state.profileComplete = false;
+                this.setUserProgress({});
                 try {
                     const profileSnap = await getDoc(doc(db, 'students', email));
                     if (profileSnap.exists()) {
                         const profile = profileSnap.data();
+                        this.setUserProgress(profile);
                         this.state.userDisplayName = profile.name || profile.fullName || email.split('@')[0];
                         this.state.userDOB = profile.dob || '';
                         this.state.userMobile = profile.mobile || '';
@@ -5712,6 +6513,7 @@
                 } catch (e) {
                     console.warn('Could not load profile data', e);
                 }
+                this.restoreThemePreference();
                 this.updateDisplayedUserName();
                 if (this.state.profileComplete) {
                     this.showPage('test-selector-page');
@@ -5760,6 +6562,7 @@
             resetUserState(clearInputs, view) {
                 clearInterval(this.timerId);
                 this.timerId = null;
+                this.endDistractionShield();
                 for (let index = localStorage.length - 1; index >= 0; index--) {
                     const key = localStorage.key(index);
                     if (key && key.startsWith('neet_state_')) {
@@ -5780,6 +6583,9 @@
                     responses: {},
                     questionTimesSec: {},
                     activeQuestionStartedAt: null,
+                    testStartedAt: null,
+                    tabSwitches: 0,
+                    tabSwitchTrackingAvailable: false,
                     timeLeft: 180 * 60,
                     imageScale: 0.5,
                     questionFontSize: 18,
@@ -5791,6 +6597,10 @@
                 this.isResumingTest = false;
                 this.questions = [];
                 this.selectedTest = null;
+                this.userProgress = this.normalizeUserProgress({});
+                this.applyTheme('default');
+                this.renderRankProgressCard();
+                this.renderThemeSwitcher();
                 this.testStatusFilter = 'all';
                 this.activeTestFilters = {};
                 this.subjectRanges = [];
@@ -5933,7 +6743,10 @@
                     mobile,
                     className,
                     photoUrl,
-                    email: this.state.userEmail
+                    email: this.state.userEmail,
+                    totalXp: this.userProgress.totalXp,
+                    cleanAttempts: this.userProgress.cleanAttempts,
+                    unlockedThemes: this.userProgress.unlockedThemes
                 };
                 await setDoc(doc(db, 'students', this.state.userEmail), profileData, { merge: true });
                 this.state.userDisplayName = name;
@@ -6118,7 +6931,10 @@
             },
 
             showPage(pageId, syncHash = true) {
-                const pages = ['landing-page', 'login-page', 'profile-page', 'test-selector-page', 'mistake-quiz-page', 'instructions-page', 'test-interface', 'result-page', 'flashcards-page', 'history-page', 'doubts-page', 'referrals-page'];
+                if (this.state.currentView === 'test-interface' && pageId !== 'test-interface') {
+                    this.endDistractionShield();
+                }
+                const pages = ['landing-page', 'login-page', 'profile-page', 'test-selector-page', 'mistake-quiz-page', 'instructions-page', 'test-interface', 'result-page', 'flashcards-page', 'trap-spotter-page', 'history-page', 'doubts-page', 'referrals-page'];
                 pages.forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.classList.toggle('hidden', id !== pageId);
@@ -6129,10 +6945,11 @@
                     this.handleTestConnectivityChange();
                 }
                 if (pageId === 'flashcards-page') void this.loadFlashcards();
+                if (pageId === 'trap-spotter-page' && !this.trapSpotterSession) this.startTrapSpotter();
                 if (pageId === 'referrals-page') void this.loadReferrals();
                 const nav = document.getElementById('app-bottom-nav');
                 const navVisible = this.state.profileComplete &&
-                    ['test-selector-page', 'result-page', 'flashcards-page', 'history-page', 'doubts-page', 'referrals-page'].includes(pageId);
+                    ['test-selector-page', 'result-page', 'flashcards-page', 'trap-spotter-page', 'history-page', 'doubts-page', 'referrals-page'].includes(pageId);
                 if (nav) {
                     nav.classList.toggle('visible', navVisible);
                     nav.querySelectorAll('[data-app-tab]').forEach(button => {
@@ -6152,6 +6969,7 @@
                     'test-interface': 'test',
                     'result-page': 'result',
                     'flashcards-page': 'flashcards',
+                    'trap-spotter-page': 'traps',
                     'history-page': 'history',
                     'doubts-page': 'doubts',
                     'referrals-page': 'referrals'
@@ -6174,6 +6992,7 @@
                     test: 'test-interface',
                     result: 'result-page',
                     flashcards: 'flashcards-page',
+                    traps: 'trap-spotter-page',
                     history: 'history-page',
                     doubts: 'doubts-page',
                     referrals: 'referrals-page'
@@ -6214,6 +7033,7 @@
                     'test-interface': 'test',
                     'result-page': 'result',
                     'flashcards-page': 'flashcards',
+                    'trap-spotter-page': 'traps',
                     'history-page': 'history',
                     'doubts-page': 'doubts',
                     'referrals-page': 'referrals'
@@ -6229,7 +7049,7 @@
                     this.openLogin('login');
                     return;
                 }
-                if (!['test-selector-page', 'flashcards-page', 'history-page', 'doubts-page', 'referrals-page'].includes(pageId)) return;
+                if (!['test-selector-page', 'flashcards-page', 'trap-spotter-page', 'history-page', 'doubts-page', 'referrals-page'].includes(pageId)) return;
                 this.showPage(pageId);
                 if (pageId === 'history-page') void this.loadResultHistory();
                 if (pageId === 'doubts-page') void this.loadMyDoubts();
@@ -6583,6 +7403,185 @@
                 document.getElementById('share-flashcard-challenge').hidden = false;
             },
 
+            normalizeTrapSpotterQuestion(question, test, questionIndex) {
+                const trap = question?.trap_spotter || question?.trapSpotter;
+                if (!trap || typeof trap !== 'object' || Array.isArray(trap)) return null;
+                const statement = typeof trap.statement === 'string' ? trap.statement.trim() : '';
+                if (!statement) return null;
+                const words = statement.split(/\s+/);
+                const noError = trap.no_error === true || trap.noError === true;
+                const wrongWord = typeof (trap.wrong_word ?? trap.wrongWord) === 'string'
+                    ? String(trap.wrong_word ?? trap.wrongWord).trim()
+                    : '';
+                const configuredIndex = trap.wrong_word_index ?? trap.wrongWordIndex;
+                let wrongWordIndex = null;
+                const normalizeWord = value => String(value)
+                    .normalize('NFKC')
+                    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
+                    .toLowerCase();
+
+                if (noError) {
+                    if (wrongWord || Number.isInteger(configuredIndex)) return null;
+                } else if (Number.isInteger(configuredIndex) &&
+                    configuredIndex >= 0 && configuredIndex < words.length) {
+                    wrongWordIndex = configuredIndex;
+                    if (wrongWord && normalizeWord(words[wrongWordIndex]) !== normalizeWord(wrongWord)) return null;
+                } else if (wrongWord) {
+                    const target = normalizeWord(wrongWord);
+                    const matches = words.reduce((indices, word, index) => {
+                        if (normalizeWord(word) === target) indices.push(index);
+                        return indices;
+                    }, []);
+                    if (matches.length !== 1) return null;
+                    [wrongWordIndex] = matches;
+                } else {
+                    return null;
+                }
+
+                return {
+                    id: `${String(test.id)}::${questionIndex}`,
+                    subject: String(question.subject || 'biology'),
+                    testTitle: String(test.title || 'Mock test'),
+                    statement,
+                    words,
+                    wrongWordIndex,
+                    wrongWord: wrongWordIndex === null ? '' : words[wrongWordIndex],
+                    correctWord: typeof (trap.correct_word ?? trap.correctWord) === 'string'
+                        ? String(trap.correct_word ?? trap.correctWord).trim()
+                        : '',
+                    noError
+                };
+            },
+
+            getTrapSpotterCards() {
+                return this.tests.flatMap(test => {
+                    if (!Array.isArray(test.questions)) return [];
+                    return test.questions.map((question, index) =>
+                        this.normalizeTrapSpotterQuestion(question, test, index)
+                    ).filter(Boolean);
+                });
+            },
+
+            startTrapSpotter() {
+                this.trapSpotterSession = {
+                    cards: this.getTrapSpotterCards(),
+                    index: 0,
+                    correct: 0,
+                    streak: 0,
+                    answered: false,
+                    complete: false
+                };
+                this.renderTrapSpotterCard();
+            },
+
+            renderTrapSpotterCard() {
+                const session = this.trapSpotterSession;
+                const progress = document.getElementById('trap-spotter-progress');
+                const content = document.getElementById('trap-spotter-content');
+                const noErrorButton = document.getElementById('trap-spotter-no-error');
+                const nextButton = document.getElementById('trap-spotter-next');
+                const feedback = document.getElementById('trap-spotter-feedback');
+                if (!session || !progress || !content || !noErrorButton || !nextButton || !feedback) return;
+                content.replaceChildren();
+                feedback.hidden = true;
+                feedback.textContent = '';
+                noErrorButton.hidden = true;
+                noErrorButton.disabled = false;
+                noErrorButton.classList.remove('correct', 'incorrect');
+                nextButton.hidden = true;
+
+                if (!session.cards.length) {
+                    progress.textContent = 'No Trap Spotter statements are available yet.';
+                    const message = document.createElement('p');
+                    message.className = 'page-subtitle';
+                    message.textContent = 'Add optional trap_spotter statement data to questions in an uploaded mock test. See Format.txt for the JSON shape.';
+                    content.appendChild(message);
+                    return;
+                }
+
+                if (session.complete) {
+                    progress.textContent = `Drill complete · ${session.correct} of ${session.cards.length} correct`;
+                    const summary = document.createElement('h2');
+                    summary.className = 'page-title';
+                    summary.textContent = `You spotted ${session.correct}/${session.cards.length} traps`;
+                    content.appendChild(summary);
+                    return;
+                }
+
+                const card = session.cards[session.index];
+                progress.textContent = `Statement ${session.index + 1}/${session.cards.length} · ${session.correct} correct · ${session.streak} streak`;
+                const source = document.createElement('p');
+                source.className = 'page-subtitle';
+                source.textContent = `${card.subject} · ${card.testTitle}`;
+                const statement = document.createElement('p');
+                statement.className = 'trap-spotter-statement';
+                statement.setAttribute('aria-label', 'Tap the incorrect word in this statement');
+                let wordIndex = 0;
+                card.statement.split(/(\s+)/).forEach(part => {
+                    if (/^\s+$/.test(part)) {
+                        statement.appendChild(document.createTextNode(part));
+                        return;
+                    }
+                    const currentWordIndex = wordIndex++;
+                    const word = document.createElement('button');
+                    word.type = 'button';
+                    word.className = 'trap-spotter-word';
+                    word.textContent = part;
+                    word.setAttribute('aria-label', `Select word ${currentWordIndex + 1}: ${part}`);
+                    word.disabled = session.answered;
+                    word.addEventListener('click', () => this.answerTrapSpotter(currentWordIndex));
+                    statement.appendChild(word);
+                });
+                content.append(source, statement);
+                noErrorButton.hidden = session.answered;
+                nextButton.hidden = !session.answered;
+            },
+
+            answerTrapSpotter(selectedWordIndex) {
+                const session = this.trapSpotterSession;
+                const card = session?.cards?.[session.index];
+                if (!session || !card || session.answered || session.complete) return;
+                const isCorrect = card.noError
+                    ? selectedWordIndex === null
+                    : selectedWordIndex === card.wrongWordIndex;
+                session.answered = true;
+                session.correct += isCorrect ? 1 : 0;
+                session.streak = isCorrect ? session.streak + 1 : 0;
+                const statement = document.querySelector('.trap-spotter-statement');
+                statement?.querySelectorAll('.trap-spotter-word').forEach((word, index) => {
+                    word.disabled = true;
+                    if (index === selectedWordIndex) word.classList.add(isCorrect ? 'correct' : 'incorrect');
+                    if (!card.noError && index === card.wrongWordIndex) word.classList.add('target');
+                });
+                const noErrorButton = document.getElementById('trap-spotter-no-error');
+                noErrorButton.disabled = true;
+                if (selectedWordIndex === null) noErrorButton.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+                const progress = document.getElementById('trap-spotter-progress');
+                progress.textContent = `Statement ${session.index + 1}/${session.cards.length} · ${session.correct} correct · ${session.streak} streak`;
+                noErrorButton.hidden = true;
+                document.getElementById('trap-spotter-next').hidden = false;
+                const feedback = document.getElementById('trap-spotter-feedback');
+                feedback.textContent = card.noError
+                    ? (isCorrect
+                        ? 'Correct — there is no error in this statement.'
+                        : 'Not quite — there is no incorrect word in this statement.')
+                    : `${isCorrect ? 'Correct' : 'Not quite'} — "${card.wrongWord}" is the swapped word.${card.correctWord ? ` It should be "${card.correctWord}".` : ''}`;
+                feedback.hidden = false;
+            },
+
+            nextTrapSpotter() {
+                const session = this.trapSpotterSession;
+                if (!session || !session.answered || session.complete) return;
+                if (session.index + 1 >= session.cards.length) {
+                    session.complete = true;
+                } else {
+                    session.index++;
+                    session.answered = false;
+                }
+                this.renderTrapSpotterCard();
+            },
+
             async loadResultHistory() {
                 const list = document.getElementById('history-list');
                 if (!list) return;
@@ -6713,6 +7712,26 @@
                     return;
                 }
                 this.isResumingTest = false;
+                const existingStartTime = Number(this.state.testStartedAt);
+                if (!resumingAttempt) {
+                    this.state.testStartedAt = Date.now();
+                    this.state.tabSwitches = 0;
+                    this.state.tabSwitchTrackingAvailable = true;
+                } else {
+                    this.state.testStartedAt = Number.isFinite(existingStartTime) && existingStartTime > 0
+                        ? existingStartTime
+                        : null;
+                    if (typeof this.state.tabSwitchTrackingAvailable !== 'boolean') {
+                        this.state.tabSwitchTrackingAvailable = Number.isInteger(Number(this.state.tabSwitches)) &&
+                            Number(this.state.tabSwitches) >= 0;
+                    }
+                    if (!Number.isInteger(Number(this.state.tabSwitches)) || Number(this.state.tabSwitches) < 0) {
+                        this.state.tabSwitches = 0;
+                    } else {
+                        this.state.tabSwitches = Number(this.state.tabSwitches);
+                    }
+                }
+                this.requestTestFullscreen();
                 const previousPhase = this.state.offlineTestPhase;
                 if (!resumingAttempt || !['waiting', 'active', 'online-grace', 'awaiting-submit', 'submitting'].includes(previousPhase)) {
                     this.state.offlineTestPhase = navigator.onLine ? 'waiting' : 'active';
@@ -6732,6 +7751,7 @@
                 }
                 this.toggleMobileTools(false);
                 this.showPage('test-interface');
+                this.startDistractionShield();
                 this.initPalette();
                 if (this.state.offlineTestPhase === 'active' &&
                     (!Number.isFinite(Number(this.state.activeQuestionStartedAt)) || Number(this.state.activeQuestionStartedAt) <= 0)) {
@@ -7057,6 +8077,20 @@
                             ${optionImageMarkup}
                         </label>`;
                 });
+                const confidenceLevels = [
+                    ['sure', 'Sure'],
+                    ['half', '50-50'],
+                    ['guess', 'Guess']
+                ];
+                html += `
+                    <div class="confidence-selector" role="group" aria-label="How confident are you in this answer?">
+                        <span class="confidence-selector-label">Confidence</span>
+                        ${confidenceLevels.map(([value, label]) => `
+                            <button class="confidence-button" type="button" data-confidence="${value}"
+                                aria-pressed="${resp.confidence === value}"
+                                onclick="app.setQuestionConfidence('${value}')">${label}</button>
+                        `).join('')}
+                    </div>`;
                 const questionArea = document.getElementById('question-area');
                 questionArea.style.setProperty('--question-font-size', `${this.state.questionFontSize}px`);
                 questionArea.innerHTML = html;
@@ -7082,6 +8116,7 @@
                 const resp = this.state.responses[this.state.currentIndex];
                 const options = this.questions[this.state.currentIndex]?.options;
                 if (!resp || !Array.isArray(options) || idx < 0 || idx >= options.length) return;
+                this.appendChoiceTimeline(resp, idx, this.state.currentIndex);
                 resp.option = idx;
                 resp.status = 'answered';
                 this.updatePaletteUI(this.state.currentIndex);
@@ -7098,6 +8133,36 @@
                         if (input) input.checked = false;
                     }
                 });
+            },
+
+            appendChoiceTimeline(response, option, questionIndex) {
+                const history = String(response.choiceTimeline || '')
+                    .split(',')
+                    .filter(entry => /^(?:-|\d+)@\d+$/.test(entry));
+                history.push(`${option === null ? '-' : option}@${this.getQuestionElapsedSeconds(questionIndex)}`);
+                response.choiceTimeline = history.join(',');
+            },
+
+            getQuestionElapsedSeconds(index) {
+                const stored = Number(this.state.questionTimesSec?.[index]);
+                const elapsedBeforeVisit = Number.isFinite(stored) ? Math.max(0, stored) : 0;
+                const startedAt = Number(this.state.activeQuestionStartedAt);
+                const activeElapsed = index === this.state.currentIndex && Number.isFinite(startedAt) && startedAt > 0
+                    ? Math.max(0, (Date.now() - startedAt) / 1000)
+                    : 0;
+                return Math.floor(elapsedBeforeVisit + activeElapsed);
+            },
+
+            setQuestionConfidence(level) {
+                if (!this.canSolveTest()) return;
+                const allowedLevels = ['sure', 'half', 'guess'];
+                const response = this.state.responses[this.state.currentIndex];
+                if (!response || !allowedLevels.includes(level)) return;
+                response.confidence = response.confidence === level ? '' : level;
+                document.querySelectorAll('#question-area .confidence-button').forEach(button => {
+                    button.setAttribute('aria-pressed', String(button.dataset.confidence === response.confidence));
+                });
+                this.saveToLocal();
             },
 
             saveAndNext() {
@@ -7122,8 +8187,12 @@
 
             clearResponse() {
                 if (!this.canSolveTest()) return;
-                this.state.responses[this.state.currentIndex].option = null;
-                this.state.responses[this.state.currentIndex].status = 'not-answered';
+                const response = this.state.responses[this.state.currentIndex];
+                if (response.option !== null && response.option !== undefined) {
+                    this.appendChoiceTimeline(response, null, this.state.currentIndex);
+                }
+                response.option = null;
+                response.status = 'not-answered';
                 this.updatePaletteUI(this.state.currentIndex);
                 this.saveToLocal();
                 this.renderQuestion();
@@ -7406,6 +8475,8 @@
                 this.showPage('result-page');
                 this.updateSubmissionProgress(10, 'Preparing your answers...');
                 document.getElementById('result-details').innerHTML = `<div style="grid-column: span 3; padding:18px; background:#f4f9ff; border-radius:10px; text-align:center;">Calculating results...</div>`;
+                document.getElementById('attempt-status-badges').innerHTML = '';
+                document.getElementById('stamina-curve-content').textContent = 'Calculating your Stamina Curve...';
                 document.getElementById('analytics-grid').innerHTML = '';
                 document.getElementById('breakdown-bars').innerHTML = '';
 
@@ -7420,14 +8491,30 @@
 
                 const subjectMarks = this.computeSubjectMarks(this.state.responses);
                 const timeLimitSec = Math.max(0, Number(this.selectedTest?.timeLimit) || 0) * 60;
+                const attemptedCount = correct + incorrect;
+                const xpAward = this.calculateTestXp({
+                    attemptedCount,
+                    correct,
+                    testStartedAt: this.state.testStartedAt,
+                    tabSwitches: this.state.tabSwitches,
+                    tabSwitchTrackingAvailable: this.state.tabSwitchTrackingAvailable
+                });
                 const finalData = {
                     email: this.state.userEmail,
                     testId: this.state.testId,
                     uid: auth.currentUser.uid,
                     score, correct, incorrect,
+                    attemptedCount,
                     timeLeft: this.state.timeLeft,
                     totalTimeTakenSec: Math.max(0, timeLimitSec - Math.max(0, Number(this.state.timeLeft) || 0)),
                     questionTimesSec: { ...(this.state.questionTimesSec || {}) },
+                    testStartedAt: this.state.testStartedAt,
+                    tabSwitches: this.state.tabSwitches,
+                    tabSwitchTrackingAvailable: this.state.tabSwitchTrackingAvailable,
+                    baseXp: xpAward.baseXp,
+                    slotBonus: xpAward.slotBonus,
+                    cleanAttemptBonus: xpAward.cleanAttemptBonus,
+                    xpEarned: xpAward.xpEarned,
                     timestamp: new Date().toISOString(),
                     practiceStreak,
                     responses: this.state.responses,
@@ -7623,6 +8710,69 @@
                 });
             },
 
+            renderStaminaCurve(responses) {
+                const container = document.getElementById('stamina-curve-content');
+                if (!container) return;
+                const total = this.questions.length;
+                if (total < 9) {
+                    container.className = 'stamina-placeholder';
+                    container.textContent = 'Take a 9+ question test to unlock your Stamina Curve.';
+                    return;
+                }
+                const boundaries = [0, Math.ceil(total / 3), Math.ceil((total * 2) / 3), total];
+                const phases = [
+                    { label: 'Start', from: boundaries[0], to: boundaries[1] },
+                    { label: 'Middle', from: boundaries[1], to: boundaries[2] },
+                    { label: 'End', from: boundaries[2], to: boundaries[3] }
+                ];
+                container.className = '';
+                container.innerHTML = `<div class="stamina-phases">${phases.map(phase => {
+                    let attempted = 0;
+                    let correct = 0;
+                    for (let index = phase.from; index < phase.to; index++) {
+                        const option = responses[index]?.option;
+                        if (option === null || option === undefined) continue;
+                        attempted++;
+                        if (option === this.questions[index]?.correct) correct++;
+                    }
+                    const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+                    const questionRange = `Q${phase.from + 1}–${phase.to}`;
+                    return `
+                        <div class="stamina-phase">
+                            <span class="stamina-phase-label">${phase.label} <span class="stamina-phase-range">${questionRange}</span></span>
+                            <div class="stamina-track" role="progressbar" aria-label="${phase.label} phase accuracy"
+                                aria-valuemin="0" aria-valuemax="100" aria-valuenow="${accuracy}">
+                                <div class="stamina-fill" style="width:${accuracy}%"></div>
+                            </div>
+                            <strong>${accuracy}%</strong>
+                        </div>
+                    `;
+                }).join('')}</div>`;
+            },
+
+            renderAttemptStatusBadges(resultData) {
+                const container = document.getElementById('attempt-status-badges');
+                if (!container) return;
+                const badges = [];
+                const tabSwitches = Number(resultData.tabSwitches);
+                if (Number.isInteger(tabSwitches) && tabSwitches >= 0) {
+                    if (tabSwitches > 0) {
+                        badges.push(`<span class="attempt-status-badge warning">Left screen ${tabSwitches} time(s)</span>`);
+                    } else if (resultData.tabSwitchTrackingAvailable !== false) {
+                        badges.push('<span class="attempt-status-badge clean">Clean Attempt ✓ (+25 XP)</span>');
+                    }
+                }
+                const slotBonus = resultData.slotBonus === true || this.isRealNeetSlot(resultData.testStartedAt);
+                if (slotBonus) {
+                    badges.push('<span class="attempt-status-badge slot">Real NEET Slot (2–5:20 PM) · XP ×1.5</span>');
+                }
+                const xpEarned = Number(resultData.xpEarned);
+                if (Number.isFinite(xpEarned) && xpEarned > 0) {
+                    badges.push(`<span class="attempt-status-badge xp">+${Math.floor(xpEarned).toLocaleString()} XP earned</span>`);
+                }
+                container.innerHTML = badges.join('');
+            },
+
             async loadHtml2Canvas() {
                 if (typeof window.html2canvas === 'function') return window.html2canvas;
                 await new Promise((resolve, reject) => {
@@ -7700,6 +8850,113 @@
                     </div>
                     <p class="page-subtitle" style="margin-top:10px;">Tag incorrect answers as “Guessed” in Question Review to see the guess-specific penalty.</p>
                 `;
+            },
+
+            renderConfidenceCalibration(responses) {
+                const container = document.getElementById('confidence-calibration');
+                if (!container) return;
+                const levels = [
+                    { id: 'sure', label: 'Sure' },
+                    { id: 'half', label: '50-50' },
+                    { id: 'guess', label: 'Guess' }
+                ];
+                const stats = Object.fromEntries(levels.map(level => [
+                    level.id,
+                    { correct: 0, incorrect: 0, unanswered: 0, netMarks: 0 }
+                ]));
+
+                this.questions.forEach((question, index) => {
+                    const response = responses?.[index];
+                    const confidence = response?.confidence;
+                    if (!Object.prototype.hasOwnProperty.call(stats, confidence)) return;
+                    const option = response.option;
+                    if (option === null || option === undefined) {
+                        stats[confidence].unanswered++;
+                    } else if (option === question.correct) {
+                        stats[confidence].correct++;
+                        stats[confidence].netMarks += 4;
+                    } else {
+                        stats[confidence].incorrect++;
+                        stats[confidence].netMarks -= 1;
+                    }
+                });
+
+                const sureWrongQuestions = this.questions.reduce((indices, question, index) => {
+                    const response = responses?.[index];
+                    if (response?.confidence === 'sure' && response.option !== null &&
+                        response.option !== undefined && response.option !== question.correct) {
+                        indices.push(index + 1);
+                    }
+                    return indices;
+                }, []);
+                const sureWrong = sureWrongQuestions.length;
+                const ratedCount = levels.reduce((count, level) => {
+                    const group = stats[level.id];
+                    return count + group.correct + group.incorrect + group.unanswered;
+                }, 0);
+                container.innerHTML = `
+                    <h3 style="margin-bottom:8px;">Calibration Score</h3>
+                    <p class="page-subtitle" style="margin-bottom:14px;">Accuracy and net marks use answered questions with a confidence rating (+4 correct, -1 incorrect).</p>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+                        ${levels.map(level => {
+                            const group = stats[level.id];
+                            const attempts = group.correct + group.incorrect;
+                            const accuracy = attempts ? `${Math.round(group.correct / attempts * 100)}%` : '—';
+                            const netMarks = group.netMarks > 0 ? `+${group.netMarks}` : String(group.netMarks);
+                            return `
+                                <div style="padding:14px;border:1px solid var(--border);border-radius:10px;">
+                                    <strong>${level.label}</strong>
+                                    <div style="margin-top:7px;">Right ${group.correct} / ${attempts} · ${accuracy}</div>
+                                    <div>Net marks: <strong>${netMarks}</strong></div>
+                                    ${group.unanswered ? `<div class="page-subtitle">${group.unanswered} skipped with this rating</div>` : ''}
+                                </div>`;
+                        }).join('')}
+                    </div>
+                    <p class="page-subtitle" style="margin-top:12px;">
+                        ${!ratedCount
+                            ? 'No confidence ratings were recorded during this attempt.'
+                            : sureWrong
+                                ? `${sureWrong} Sure-rated question${sureWrong === 1 ? ' was' : 's were'} incorrect (Q${sureWrongQuestions.join(', Q')})—review those traps.`
+                                : 'No Sure-rated answers were incorrect.'}
+                    </p>
+                `;
+            },
+
+            getChoiceTimelineEntries(value) {
+                if (typeof value !== 'string') return [];
+                return value.split(',').reduce((entries, entry) => {
+                    const match = entry.match(/^(-|\d+)@(\d+)$/);
+                    if (!match) return entries;
+                    const option = match[1] === '-' ? null : Number(match[1]);
+                    const elapsedSec = Number(match[2]);
+                    if ((option === null || (Number.isSafeInteger(option) && option >= 0)) &&
+                        Number.isSafeInteger(elapsedSec)) {
+                        entries.push({ option, elapsedSec });
+                    }
+                    return entries;
+                }, []);
+            },
+
+            renderChoiceTimeline(response, question) {
+                const entries = this.getChoiceTimelineEntries(response?.choiceTimeline);
+                const changes = [];
+                let previous = null;
+                entries.forEach(entry => {
+                    if (previous && entry.option !== previous.option) {
+                        const optionLabel = option => option >= 0 && option < 26
+                            ? String.fromCharCode(65 + option)
+                            : `Option ${option + 1}`;
+                        const describe = option => option === null
+                            ? 'No answer (Skipped)'
+                            : `${optionLabel(option)} (${option === question.correct ? 'Right' : 'Wrong'})`;
+                        changes.push(`Changed from ${describe(previous.option)} → ${describe(entry.option)} after ${this.formatDuration(entry.elapsedSec - previous.elapsedSec)}`);
+                    }
+                    if (!previous || entry.option !== previous.option) previous = entry;
+                });
+                if (!changes.length) return '';
+                return `<div class="review-choice-timeline" aria-label="Answer change timeline">
+                    ${changes.map(change => `<div class="review-choice-timeline-item">⚠️ ${change}</div>`).join('')}
+                </div>`;
             },
 
             renderReviewTagSummary() {
@@ -7879,6 +9136,8 @@
                         <strong style="font-size: 24px;">${timeTaken}</strong>
                     </div>
                 `;
+                this.renderAttemptStatusBadges(resultData);
+                this.renderStaminaCurve(responses);
 
                 document.getElementById('analytics-grid').innerHTML = `
                     <div style="padding:18px; background:#eef5ff; border-radius:10px; border:1px solid #d5e5fb;">
@@ -7904,6 +9163,7 @@
                     </div>
                 `;
                 this.renderNegativeMarkingSummary(correctCount, incorrectCount, score);
+                this.renderConfidenceCalibration(responses);
 
                 const subjectStats = {
                     physics: { correct: 0, incorrect: 0, unanswered: 0, marks: 0, totalMarks: 0, attempted: 0, total: 0, timeSec: 0 },
@@ -8028,6 +9288,12 @@
                 const selectedReviewTag = reviewTags[index] || '';
                 const questionImage = this.getQuestionImageMarkup(index);
                 const questionContent = this.getQuestionContentMarkup(q);
+                const confidenceLabel = {
+                    sure: 'Sure',
+                    half: '50-50',
+                    guess: 'Guess'
+                }[resp.confidence] || '';
+                const choiceTimeline = this.renderChoiceTimeline(resp, q);
                 const questionTimes = this.currentResultData?.questionTimesSec ||
                     Object.fromEntries(Object.entries(this.currentResultData?.responses || {}).filter(([, response]) =>
                         response && Number.isFinite(Number(response.timeSpentSec))
@@ -8068,6 +9334,7 @@
                             <div>
                                 <div style="font-size:16px; font-weight:700; margin-bottom:8px;">Question ${index + 1} — ${(q.subject || 'Unknown').toUpperCase()}</div>
                                 <span class="pill">Time: ${questionTime}</span>
+                                ${confidenceLabel ? `<span class="pill">Confidence: ${confidenceLabel}</span>` : ''}
                                 <div class="review-question-content">${questionContent}</div>
                             </div>
                             <div style="text-align:right;">
@@ -8076,6 +9343,7 @@
                             </div>
                         </div>
                         ${questionImage}
+                        ${choiceTimeline}
                         <div>${optionsHtml}</div>
                         <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px;">
                             <div style="background:#f4f9ff; padding:14px; border-radius:12px;">
