@@ -285,6 +285,86 @@
             line-height: 1.5;
         }
 
+        .student-progress-form {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+        }
+
+        .student-progress-form .field-group {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .student-progress-form .field-group label {
+            margin: 0 0 7px;
+        }
+
+        .student-progress-form input {
+            margin: 0;
+        }
+
+        .student-progress-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .student-progress-stat {
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f8faff;
+        }
+
+        .student-progress-stat span {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .student-progress-stat strong {
+            display: block;
+            overflow-wrap: anywhere;
+            font-size: 16px;
+        }
+
+        .student-attempts-wrap {
+            margin-top: 18px;
+            overflow-x: auto;
+        }
+
+        .student-attempts-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        .student-attempts-table th,
+        .student-attempts-table td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        .student-attempts-table th {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .student-attempts-table td {
+            overflow-wrap: anywhere;
+        }
+
         .field-group + .field-group {
             margin-top: 16px;
         }
@@ -609,6 +689,10 @@
                 grid-template-columns: 1fr;
             }
 
+            .student-progress-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
             .test-list {
                 max-height: 320px;
             }
@@ -653,6 +737,15 @@
 
             .owner-admin-form button {
                 grid-column: auto;
+            }
+
+            .student-progress-form {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .student-progress-form .btn {
+                width: 100%;
                 justify-self: stretch;
             }
 
@@ -698,6 +791,23 @@
                 <i class="fa-solid fa-lock" aria-hidden="true"></i> Lock / Logout
             </button>
         </header>
+
+        <section id="student-progress-panel" class="panel student-progress-panel" hidden
+            aria-labelledby="student-progress-heading">
+            <h2 id="student-progress-heading">Student XP &amp; Attempt Lookup</h2>
+            <p class="panel-intro">Read-only lookup by exact email for current rank progress and saved attempt XP/screen-leave details. Student profiles are not listable or editable from this tool.</p>
+            <form id="student-progress-form" class="student-progress-form">
+                <div class="field-group">
+                    <label for="student-progress-email">Student email</label>
+                    <input id="student-progress-email" type="email" autocomplete="off" required>
+                </div>
+                <button id="student-progress-lookup-button" class="btn btn-primary" type="submit">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Look Up Student
+                </button>
+            </form>
+            <p id="student-progress-status" class="status" role="status" aria-live="polite"></p>
+            <div id="student-progress-results" aria-live="polite"></div>
+        </section>
 
         <div class="admin-grid">
             <div>
@@ -1095,6 +1205,190 @@
             pendingSampleDeletion: null,
             testsById: new Map(),
 
+            studentRankForXp(totalXp) {
+                const ranks = [
+                    [0, 'NEET Aspirant'],
+                    [250, 'White Coat Rookie'],
+                    [750, 'MBBS Fresher'],
+                    [1500, 'Ward Explorer'],
+                    [3000, 'Intern'],
+                    [5500, 'Junior Resident (JR)'],
+                    [9000, 'Senior Resident (SR)'],
+                    [14000, 'Consultant'],
+                    [20000, 'Neurosurgeon / HOD']
+                ];
+                const xp = Number.isFinite(Number(totalXp)) ? Math.max(0, Number(totalXp)) : 0;
+                return ranks.reduce((rank, entry) => xp >= entry[0] ? entry[1] : rank, ranks[0][1]);
+            },
+
+            timestampValue(value) {
+                if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+                if (value && typeof value.toDate === 'function') return value.toDate().getTime();
+                const parsed = Date.parse(value);
+                return Number.isFinite(parsed) ? parsed : null;
+            },
+
+            isRealNeetSlot(startedAt) {
+                const timestamp = this.timestampValue(startedAt);
+                if (!timestamp) return false;
+                const started = new Date(timestamp);
+                const minuteOfDay = started.getHours() * 60 + started.getMinutes();
+                return minuteOfDay >= 14 * 60 && minuteOfDay <= 17 * 60 + 20;
+            },
+
+            renderStudentProgress(profile, attempts) {
+                const container = document.getElementById('student-progress-results');
+                container.replaceChildren();
+                const totalXpValue = Number(profile.totalXp);
+                const totalXp = Number.isFinite(totalXpValue) ? Math.max(0, Math.floor(totalXpValue)) : 0;
+                const cleanAttemptsValue = Number(profile.cleanAttempts);
+                const cleanAttempts = Number.isFinite(cleanAttemptsValue)
+                    ? Math.max(0, Math.floor(cleanAttemptsValue))
+                    : 0;
+                const themeLabels = {
+                    default: 'Default',
+                    'scrubs-green': 'Scrubs Green',
+                    'ot-midnight': 'OT Midnight'
+                };
+                const unlockedThemes = new Set(
+                    Array.isArray(profile.unlockedThemes)
+                        ? ['default', ...profile.unlockedThemes.filter(theme =>
+                            Object.prototype.hasOwnProperty.call(themeLabels, theme)
+                        )]
+                        : ['default']
+                );
+                if (totalXp >= 750) unlockedThemes.add('scrubs-green');
+                if (totalXp >= 3000) unlockedThemes.add('ot-midnight');
+                const summary = document.createElement('div');
+                summary.className = 'student-progress-summary';
+                [
+                    ['Current rank', this.studentRankForXp(totalXp)],
+                    ['Total XP', totalXp.toLocaleString()],
+                    ['Clean attempts', cleanAttempts.toLocaleString()],
+                    ['Unlocked themes', Array.from(unlockedThemes, theme => themeLabels[theme]).join(', ')]
+                ].forEach(([label, value]) => {
+                    const stat = document.createElement('div');
+                    stat.className = 'student-progress-stat';
+                    const title = document.createElement('span');
+                    title.textContent = label;
+                    const content = document.createElement('strong');
+                    content.textContent = value;
+                    stat.append(title, content);
+                    summary.appendChild(stat);
+                });
+                container.appendChild(summary);
+
+                const sortedAttempts = attempts.slice().sort((left, right) =>
+                    (this.timestampValue(right.testStartedAt || right.timestamp) || 0) -
+                    (this.timestampValue(left.testStartedAt || left.timestamp) || 0)
+                );
+                if (!sortedAttempts.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'subtle';
+                    empty.textContent = 'No saved test attempts were found for this student.';
+                    container.appendChild(empty);
+                    return;
+                }
+
+                const heading = document.createElement('h3');
+                heading.style.margin = '18px 0 8px';
+                heading.textContent = 'Saved test attempts';
+                const wrapper = document.createElement('div');
+                wrapper.className = 'student-attempts-wrap';
+                const table = document.createElement('table');
+                table.className = 'student-attempts-table';
+                const caption = document.createElement('caption');
+                caption.textContent = 'XP, NEET-slot status, and screen-leave count for each saved attempt.';
+                caption.style.cssText = 'padding:8px;text-align:left;color:var(--muted);';
+                table.appendChild(caption);
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                ['Test', 'Started', 'NEET slot', 'Left screen', 'XP earned'].forEach(label => {
+                    const cell = document.createElement('th');
+                    cell.scope = 'col';
+                    cell.textContent = label;
+                    headerRow.appendChild(cell);
+                });
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+                const tbody = document.createElement('tbody');
+                sortedAttempts.forEach(attempt => {
+                    const row = document.createElement('tr');
+                    const test = this.testsById.get(attempt.testId);
+                    const startTimestamp = this.timestampValue(attempt.testStartedAt);
+                    const hasRecordedSlotStatus = typeof attempt.slotBonus === 'boolean';
+                    const slot = hasRecordedSlotStatus
+                        ? attempt.slotBonus
+                        : this.isRealNeetSlot(attempt.testStartedAt);
+                    const tabSwitches = Number(attempt.tabSwitches);
+                    const xpEarned = Number(attempt.xpEarned);
+                    const cleanBonus = Number(attempt.cleanAttemptBonus);
+                    const baseXp = Number(attempt.baseXp);
+                    const values = [
+                        test?.title || attempt.testId || 'Unknown test',
+                        startTimestamp ? new Date(startTimestamp).toLocaleString() : 'Not recorded',
+                        startTimestamp || hasRecordedSlotStatus ? (slot ? 'Yes (×1.5)' : 'No') : 'Not recorded',
+                        Number.isInteger(tabSwitches) && tabSwitches >= 0 ? String(tabSwitches) : 'Not recorded',
+                        Number.isFinite(xpEarned)
+                            ? `${Math.floor(xpEarned)} total · base ${Number.isFinite(baseXp) ? Math.floor(baseXp) : '—'} · clean +${Number.isFinite(cleanBonus) ? Math.floor(cleanBonus) : 0}`
+                            : 'Not recorded'
+                    ];
+                    values.forEach(value => {
+                        const cell = document.createElement('td');
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                    tbody.appendChild(row);
+                });
+                table.appendChild(tbody);
+                wrapper.appendChild(table);
+                container.append(heading, wrapper);
+            },
+
+            async lookupStudentProgress(event) {
+                event.preventDefault();
+                const input = document.getElementById('student-progress-email');
+                const status = document.getElementById('student-progress-status');
+                const button = document.getElementById('student-progress-lookup-button');
+                const container = document.getElementById('student-progress-results');
+                if (!this.currentUser || !['owner', 'admin'].includes(this.role)) {
+                    status.textContent = 'Sign in with an authorized admin account to look up student progress.';
+                    status.dataset.type = 'error';
+                    return;
+                }
+                const email = input.value.trim().toLowerCase();
+                if (!email) {
+                    status.textContent = 'Enter the student email to continue.';
+                    status.dataset.type = 'error';
+                    return;
+                }
+                button.disabled = true;
+                status.textContent = 'Loading student profile and saved attempts...';
+                status.dataset.type = 'info';
+                container.replaceChildren();
+                try {
+                    const [profileSnapshot, resultsSnapshot] = await Promise.all([
+                        getDoc(doc(db, 'students', email)),
+                        getDocs(query(collection(db, 'results'), where('email', '==', email)))
+                    ]);
+                    const attempts = resultsSnapshot.docs.map(result => result.data());
+                    this.renderStudentProgress(
+                        profileSnapshot.exists() ? profileSnapshot.data() : {},
+                        attempts
+                    );
+                    status.textContent = profileSnapshot.exists()
+                        ? `Loaded current progress and ${attempts.length} saved attempt(s) for ${email}.`
+                        : `No student profile was found for ${email}; showing ${attempts.length} saved attempt(s), if any.`;
+                    status.dataset.type = 'success';
+                } catch (error) {
+                    console.error('Could not load student XP and attempt data:', error);
+                    status.textContent = `Could not load student progress: ${error.message || 'Firestore request failed.'}`;
+                    status.dataset.type = 'error';
+                } finally {
+                    button.disabled = false;
+                }
+            },
+
             setStatus(message, type = 'info') {
                 const status = document.getElementById('admin-status');
                 status.textContent = message;
@@ -1247,11 +1541,18 @@
                 if (!user) {
                     this.role = null;
                     document.getElementById('admin-is-sample').checked = false;
+                    document.getElementById('student-progress-panel').hidden = true;
+                    document.getElementById('student-progress-email').value = '';
+                    document.getElementById('student-progress-status').textContent = '';
+                    document.getElementById('student-progress-results').replaceChildren();
                     document.getElementById('access-screen').hidden = false;
                     document.getElementById('admin-app').hidden = true;
                     return;
                 }
 
+                this.role = null;
+                document.getElementById('student-progress-panel').hidden = true;
+                document.getElementById('student-progress-results').replaceChildren();
                 try {
                     let adminSnapshot = await getDoc(doc(db, 'admins', user.uid));
                     if (!adminSnapshot.exists() && user.uid === OWNER_UID) {
@@ -1279,6 +1580,7 @@
                     document.getElementById('owner-admin-panel').hidden = this.role !== 'owner';
                     document.getElementById('sample-mark-field').hidden = this.role !== 'owner';
                     document.getElementById('sample-cleanup-panel').hidden = this.role !== 'owner';
+                    document.getElementById('student-progress-panel').hidden = false;
                     await this.loadExistingTests();
                     await this.loadDoubtQueue();
                     if (this.role === 'owner') {
@@ -2310,6 +2612,9 @@
             event.preventDefault();
             adminApp.signIn();
         });
+        document.getElementById('student-progress-form').addEventListener('submit', event =>
+            adminApp.lookupStudentProgress(event)
+        );
         document.getElementById('create-admin-form').addEventListener('submit', event => adminApp.createAdmin(event));
         document.getElementById('lock-button').addEventListener('click', () => adminApp.requestLock());
         document.getElementById('cancel-lock-button').addEventListener('click', () => {
