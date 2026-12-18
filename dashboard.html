@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexNEET | dashboard</title>
+
+    <!-- External Resources -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body data-app-page="dashboard">
+<!-- 1.5. TEST SELECTOR -->
+    <div id="test-selector-page" class="dashboard-page hidden">
+        <header class="dashboard-topbar">
+            <div class="dashboard-topbar-inner">
+                <div class="dashboard-brand-area">
+                    <div class="dashboard-portal-title">NexNEET</div>
+                    <h1 class="dashboard-greeting">Hello, <span id="dashboard-greeting-name">Student</span>!</h1>
+                    <div class="dashboard-welcome-meta">
+                        <span class="dashboard-target-badge">Target class · <strong id="dashboard-target-class">Not
+                                set</strong></span>
+                        <span class="dashboard-completed-pill">Completed tests <strong
+                                id="dashboard-completed-count">0</strong></span>
+                    </div>
+                </div>
+                <div class="dashboard-profile-tools">
+                    <label class="theme-switcher-pill" for="dashboard-theme-switcher">
+                        <i class="fa fa-palette" aria-hidden="true"></i>
+                        <span>Theme</span>
+                        <select id="dashboard-theme-switcher" aria-label="Dashboard color theme"
+                            onchange="app.selectTheme(this.value)">
+                            <option value="default">Default</option>
+                        </select>
+                    </label>
+                    <div class="dashboard-profile-wrap">
+                    <button id="dashboard-profile-toggle" class="dashboard-profile-trigger" type="button"
+                        aria-label="Open profile menu" title="Profile menu" aria-haspopup="menu" aria-expanded="false"
+                        aria-controls="dashboard-profile-menu" onclick="app.toggleProfileMenu()">
+                        <span id="dashboard-avatar" class="dashboard-avatar" aria-hidden="true"><i
+                                class="fa fa-user"></i></span>
+                    </button>
+                    <div id="dashboard-profile-menu" class="dashboard-profile-menu hidden" role="menu"
+                        aria-labelledby="dashboard-profile-toggle">
+                        <button type="button" role="menuitem" onclick="app.openEditProfile()">
+                            <i class="fa fa-user-pen"></i> My Profile / Edit Profile
+                        </button>
+                        <button type="button" role="menuitem" onclick="app.logout()">
+                            <i class="fa fa-right-from-bracket"></i> Logout
+                        </button>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main class="dashboard-container">
+            <div class="dashboard-heading">
+                <div class="hero-badge"><i class="fa fa-clipboard-list"></i> Test Dashboard</div>
+                <h2 class="page-title" style="margin-top: 9px;">Available Mock Tests</h2>
+                <p class="page-subtitle">Choose a test, resume your progress, or review a completed attempt.</p>
+                <button class="btn btn-ghost" type="button" style="margin-top:14px;"
+                    onclick="app.startMistakeRetry()">Retry My Mistakes</button>
+            </div>
+            <section id="rank-progress-card" class="rank-progress-card" aria-label="Future Doctor rank progress"></section>
+            <div class="dashboard-filters" role="group" aria-label="Filter tests by status">
+                <button class="dashboard-filter active" type="button" data-status-filter="all" aria-pressed="true"
+                    onclick="app.filterTestStatus('all')">
+                    All <span id="test-count-all" class="dashboard-filter-count">0</span>
+                </button>
+                <button class="dashboard-filter" type="button" data-status-filter="new" aria-pressed="false"
+                    onclick="app.filterTestStatus('new')">
+                    New <span id="test-count-new" class="dashboard-filter-count">0</span>
+                </button>
+                <button class="dashboard-filter" type="button" data-status-filter="in-progress" aria-pressed="false"
+                    onclick="app.filterTestStatus('in-progress')">
+                    In Progress <span id="test-count-in-progress" class="dashboard-filter-count">0</span>
+                </button>
+                <button class="dashboard-filter" type="button" data-status-filter="completed" aria-pressed="false"
+                    onclick="app.filterTestStatus('completed')">
+                    Completed <span id="test-count-completed" class="dashboard-filter-count">0</span>
+                </button>
+            </div>
+            <details id="test-category-filters" class="category-filter-panel" hidden
+                aria-label="Filter tests by category">
+            </details>
+            <input id="test-search" class="test-search" type="search"
+                placeholder="Search tests by name, chapter, or tag" aria-label="Search tests by name, chapter, or tag">
+            <div id="test-selector-list" class="dashboard-grid"></div>
+            <section id="app-about-section" class="page-card" style="margin-top:18px;">
+                <h2 class="page-title" style="font-size:1.15rem;">About NexNEET &amp; latest update</h2>
+                <p class="page-subtitle">Version <strong data-app-version>v1.3.3</strong></p>
+                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Students can access only their own test and session history.</span></p>
+            </section>
+        </main>
+    </div>
+
+    <div id="mistake-quiz-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="page-header">
+                <div>
+                    <div class="hero-badge"><i class="fa fa-rotate"></i> Mistake Vault</div>
+                    <h1 class="page-title" style="margin-top:10px;">Retry My Mistakes</h1>
+                    <p class="page-subtitle">Practice questions you previously answered incorrectly or left unanswered.</p>
+                </div>
+                <button class="btn btn-ghost" type="button" onclick="app.returnFromMistakeRetry()">Back to Tests</button>
+            </div>
+            <section id="mistake-quiz-content" class="page-card" aria-live="polite"></section>
+        </main>
+    </div>
+
+    <div id="flashcards-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="page-header">
+                <div>
+                    <div class="hero-badge"><i class="fa fa-bolt"></i> Daily Practice</div>
+                    <h1 class="page-title" style="margin-top:10px;">Flashcards</h1>
+                    <p class="page-subtitle">Practice new questions and revisit missed ones until mastered.</p>
+                </div>
+                <button class="btn btn-ghost" type="button" onclick="app.loadFlashcards(true)">Refresh</button>
+            </div>
+            <section id="flashcard-card" class="card" style="max-width:760px;margin:0 auto;">
+                <div id="flashcard-progress" class="page-subtitle" role="status">Loading flashcards…</div>
+                <div id="flashcard-content"></div>
+                <div class="flashcard-actions" style="margin-top:14px;">
+                    <button id="share-flashcard-challenge" class="btn btn-ghost" type="button"
+                        onclick="app.shareFlashcardChallenge()" hidden>Challenge a Friend</button>
+                    <button id="next-flashcard-button" class="btn btn-primary" type="button"
+                        onclick="app.showNextFlashcard()" hidden>Next question</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="trap-spotter-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="page-header">
+                <div>
+                    <div class="hero-badge"><i class="fa fa-crosshairs"></i> NCERT Trap Spotter</div>
+                    <h1 class="page-title" style="margin-top:10px;">Find the swapped word</h1>
+                    <p class="page-subtitle">Tap the incorrect word in each statement, or choose No Error.</p>
+                </div>
+                <button class="btn btn-ghost" type="button" onclick="app.startTrapSpotter()">Restart</button>
+            </div>
+            <section class="page-card" style="max-width:820px;margin:0 auto;">
+                <div id="trap-spotter-progress" class="page-subtitle" role="status" aria-live="polite"></div>
+                <div id="trap-spotter-content"></div>
+                <div class="trap-spotter-actions">
+                    <button id="trap-spotter-no-error" class="btn btn-ghost trap-spotter-no-error" type="button"
+                        onclick="app.answerTrapSpotter(null)" hidden>No Error</button>
+                    <button id="trap-spotter-next" class="btn btn-primary" type="button"
+                        onclick="app.nextTrapSpotter()" hidden>Next statement</button>
+                </div>
+                <div id="trap-spotter-feedback" class="doubt-explanation" role="status" aria-live="polite" hidden></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="history-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="dashboard-heading">
+                <div class="hero-badge"><i class="fa fa-chart-line"></i> Analytics &amp; History</div>
+                <h1 class="page-title" style="margin-top:10px;">History</h1>
+                <p class="page-subtitle">Review previous tests or resume paused tests.</p>
+            </div>
+            <div id="history-list" class="dashboard-grid" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <div id="doubts-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="dashboard-heading">
+                <div class="hero-badge"><i class="fa fa-circle-question"></i> Student Support</div>
+                <h1 class="page-title" style="margin-top:10px;">Doubts</h1>
+                <p class="page-subtitle">Track your doubt requests and read replies from the admin.</p>
+            </div>
+            <div class="page-card">
+                <button class="btn btn-ghost" type="button" onclick="app.loadMyDoubts()">Refresh doubts</button>
+                <div id="my-doubts-status" class="status" role="status" aria-live="polite">Your doubt requests will
+                    appear here.</div>
+                <div id="my-doubts-list" class="my-doubts-list" aria-live="polite"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="referrals-page" class="app-content-page hidden">
+        <main class="dashboard-container">
+            <div class="dashboard-heading">
+                <div class="hero-badge"><i class="fa fa-user-plus"></i> Referral Program</div>
+                <h1 class="page-title" style="margin-top:10px;">Referrals</h1>
+                <p class="page-subtitle">Invite students with your personal link. This program currently tracks referrals and does not issue rewards.</p>
+            </div>
+            <section class="page-card">
+                <h2 class="page-title" style="font-size:1.2rem;">Your referral link</h2>
+                <p class="page-subtitle">Share your unique code or link with a new student.</p>
+                <p style="margin:14px 0;">
+                    <span id="referral-code" class="referral-code copyable" aria-label="Your referral code">Loading…</span>
+                    <button class="btn btn-ghost" type="button" onclick="app.copyReferralCode()">Copy code</button>
+                </p>
+                <label class="profile-label" for="referral-link">Referral link</label>
+                <input id="referral-link" type="url" readonly aria-label="Referral link">
+                <button class="btn btn-primary" type="button" style="max-width:220px;"
+                    onclick="app.copyReferralLink()">Copy referral link</button>
+                <div id="referral-own-status" class="status" role="status" aria-live="polite"></div>
+            </section>
+            <section class="page-card" style="margin-top:16px;">
+                <h2 class="page-title" style="font-size:1.2rem;">Your referrals</h2>
+                <p id="referral-count" class="page-subtitle" role="status" aria-live="polite">Loading referrals…</p>
+                <div id="referral-list" class="referral-list"></div>
+            </section>
+            <section class="page-card" style="margin-top:16px;">
+                <h2 class="page-title" style="font-size:1.2rem;">Referred by</h2>
+                <p id="referred-by-status" class="page-subtitle" role="status" aria-live="polite">Checking referral attribution…</p>
+            </section>
+        </main>
+    </div>
+
+    <nav id="app-bottom-nav" class="app-bottom-nav" aria-label="App navigation">
+        <button type="button" data-app-tab="flashcards-page" onclick="app.navigateAppTab('flashcards-page')"><i
+                class="fa fa-layer-group" aria-hidden="true"></i> Flashcards</button>
+        <button type="button" data-app-tab="trap-spotter-page" onclick="app.navigateAppTab('trap-spotter-page')"><i
+                class="fa fa-crosshairs" aria-hidden="true"></i> Trap Spotter</button>
+        <button type="button" data-app-tab="test-selector-page" onclick="app.navigateAppTab('test-selector-page')"><i
+                class="fa fa-clipboard-list" aria-hidden="true"></i> Mock Tests</button>
+        <button type="button" data-app-tab="history-page" onclick="app.navigateAppTab('history-page')"><i
+                class="fa fa-chart-line" aria-hidden="true"></i> History</button>
+        <button type="button" data-app-tab="doubts-page" onclick="app.navigateAppTab('doubts-page')"><i
+                class="fa fa-circle-question" aria-hidden="true"></i> Doubts</button>
+        <button type="button" data-app-tab="referrals-page" onclick="app.navigateAppTab('referrals-page')"><i
+                class="fa fa-user-plus" aria-hidden="true"></i> Referrals</button>
+    </nav>
+
+    <div id="score-card-export" class="share-score-card" aria-hidden="true">
+        <div class="share-score-card-brand">
+            <strong>NexNEET</strong>
+            <span>PERFORMANCE CARD</span>
+        </div>
+        <div id="score-card-test" class="share-score-card-test">Mock Test</div>
+        <div id="score-card-score" class="share-score-card-score">0/0</div>
+        <div class="share-score-card-caption">Correct answers</div>
+        <div class="share-score-card-stats">
+            <div class="share-score-card-stat"><span>Rank</span><strong id="score-card-rank">—</strong></div>
+            <div class="share-score-card-stat"><span>Accuracy</span><strong id="score-card-accuracy">0%</strong></div>
+            <div class="share-score-card-stat"><span>Practice streak</span><strong id="score-card-streak">0 days</strong></div>
+            <div class="share-score-card-stat"><span>Time taken</span><strong id="score-card-time">—</strong></div>
+        </div>
+        <div class="share-score-card-footer">Every question is a step forward.<br>Keep learning. Keep improving.</div>
+    </div>
+
+    <div id="app-toast-region" aria-live="polite" aria-relevant="additions"></div>
+    <div id="app-confirm-modal" class="app-confirm-overlay hidden" role="presentation">
+        <section class="app-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title"
+            aria-describedby="confirm-message">
+            <h2 id="confirm-title">Confirm action</h2>
+            <p id="confirm-message" class="app-confirm-message"></p>
+            <div id="confirm-summary" class="confirm-summary">
+                <div class="confirm-summary-item"><span>Total Questions</span><strong id="confirm-total">0</strong>
+                </div>
+                <div class="confirm-summary-item"><span>Answered</span><strong id="confirm-answered">0</strong></div>
+                <div class="confirm-summary-item"><span>Not Answered</span><strong id="confirm-unanswered">0</strong>
+                </div>
+                <div class="confirm-summary-item"><span>Marked for Review</span><strong id="confirm-review">0</strong>
+                </div>
+            </div>
+            <div class="app-confirm-actions">
+                <button id="confirm-cancel-button" class="btn btn-ghost" type="button"
+                    onclick="app.closeConfirmModal()">Cancel</button>
+                <button id="confirm-action-button" class="btn btn-danger" type="button"
+                    onclick="app.confirmModalAction()">Confirm Submit</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    
+<script type="module" src="app.js"></script>
+</body>
+</html>

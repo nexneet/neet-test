@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexNEET | instructions</title>
+
+    <!-- External Resources -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body data-app-page="instructions">
+<!-- 2. INSTRUCTIONS -->
+    <div id="instructions-page" class="overlay hidden" style="flex-direction: column; padding: 40px;">
+        <div style="width: 100%; max-width: 900px;">
+            <div class="page-header" style="margin-bottom: 14px;">
+                <div>
+                    <div class="hero-badge"><i class="fa fa-info-circle"></i> CBT Instructions</div>
+                    <h2 id="selected-test-title" class="page-title" style="margin-top: 10px;">General Instructions</h2>
+                    <p id="selected-test-meta" class="page-subtitle">Select a test to see the instructions and timing.
+                    </p>
+                    <p id="selected-test-syllabus" class="page-subtitle hidden"></p>
+                </div>
+                <button class="btn btn-ghost" onclick="app.goBack()">Back</button>
+            </div>
+            <div class="inst-content">
+                <h4 style="margin-bottom: 10px;">Mock Test Syllabus: NEET UG 2027</h4>
+                <p>This mock test covers the selected syllabus. Subject counts and total marks are calculated
+                    dynamically for the uploaded test.</p>
+                <br>
+                <div class="rule-card">
+                    <h4>CBT Rules</h4>
+                    <ul style="margin-top: 8px; padding-left: 18px;">
+                        <li>Carry a pen and blank paper for rough work.</li>
+                        <li>Do not refresh the page during the test.</li>
+                        <li>The timer starts as soon as you begin. You can take the test while online or offline.</li>
+                        <li>Leaving the test screen triggers an alert but does not submit your test. If you lose your connection, your answers stay saved on this device; reconnect to submit.</li>
+                        <li>At <strong>00:00:00</strong>, test time ends and your attempt is submitted when a connection is available.</li>
+                        <li>Use the question palette to mark, review, and move between questions.</li>
+                        <li>Shortcuts: ←/→ Navigate · 1–4 or A–D Select · Enter Save &amp; Next · R Review · X Clear.
+                        </li>
+                    </ul>
+                </div>
+                <div class="rule-card">
+                    <h4>Marking Scheme</h4>
+                    <ul style="margin-top: 8px; padding-left: 18px;">
+                        <li>Correct Answer: +4</li>
+                        <li>Incorrect Answer: -1</li>
+                        <li>Unanswered: 0</li>
+                    </ul>
+                </div>
+                <div class="rule-card">
+                    <h4>Color Palette Legend</h4>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <div class="q-num status-not-visited"></div> Not Visited
+                        </div>
+                        <div class="legend-item">
+                            <div class="q-num status-not-answered"></div> Not Answered
+                        </div>
+                        <div class="legend-item">
+                            <div class="q-num status-answered"></div> Answered
+                        </div>
+                        <div class="legend-item">
+                            <div class="q-num status-review"></div> Marked for Review
+                        </div>
+                        <div class="legend-item" style="grid-column: span 2;">
+                            <div class="q-num status-answered-review"></div> Answered & Marked
+                        </div>
+                    </div>
+                </div>
+                <p style="margin-top: 12px;"><em>Note: You can navigate to any question by clicking its number on the
+                        palette sidebar.</em></p>
+            </div>
+
+            <div
+                style="margin-top: 20px; background: #fffde7; padding: 15px; border: 1px solid #ffe082; border-radius: 14px;">
+                <label style="cursor: pointer; font-weight: bold;">
+                    <input type="checkbox" id="accept-check" style="width: auto; margin-right: 10px;">
+                    I have read and understood the instructions. All computer hardware allotted to me is in proper
+                    working condition.
+                </label>
+            </div>
+            <button class="btn btn-success" style="margin-top: 20px; width: 100%; font-size: 18px;"
+                onclick="app.startTest()">I AM READY TO BEGIN</button>
+        </div>
+    </div>
+
+    <div id="score-card-export" class="share-score-card" aria-hidden="true">
+        <div class="share-score-card-brand">
+            <strong>NexNEET</strong>
+            <span>PERFORMANCE CARD</span>
+        </div>
+        <div id="score-card-test" class="share-score-card-test">Mock Test</div>
+        <div id="score-card-score" class="share-score-card-score">0/0</div>
+        <div class="share-score-card-caption">Correct answers</div>
+        <div class="share-score-card-stats">
+            <div class="share-score-card-stat"><span>Rank</span><strong id="score-card-rank">—</strong></div>
+            <div class="share-score-card-stat"><span>Accuracy</span><strong id="score-card-accuracy">0%</strong></div>
+            <div class="share-score-card-stat"><span>Practice streak</span><strong id="score-card-streak">0 days</strong></div>
+            <div class="share-score-card-stat"><span>Time taken</span><strong id="score-card-time">—</strong></div>
+        </div>
+        <div class="share-score-card-footer">Every question is a step forward.<br>Keep learning. Keep improving.</div>
+    </div>
+
+    <div id="app-toast-region" aria-live="polite" aria-relevant="additions"></div>
+    <div id="app-confirm-modal" class="app-confirm-overlay hidden" role="presentation">
+        <section class="app-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title"
+            aria-describedby="confirm-message">
+            <h2 id="confirm-title">Confirm action</h2>
+            <p id="confirm-message" class="app-confirm-message"></p>
+            <div id="confirm-summary" class="confirm-summary">
+                <div class="confirm-summary-item"><span>Total Questions</span><strong id="confirm-total">0</strong>
+                </div>
+                <div class="confirm-summary-item"><span>Answered</span><strong id="confirm-answered">0</strong></div>
+                <div class="confirm-summary-item"><span>Not Answered</span><strong id="confirm-unanswered">0</strong>
+                </div>
+                <div class="confirm-summary-item"><span>Marked for Review</span><strong id="confirm-review">0</strong>
+                </div>
+            </div>
+            <div class="app-confirm-actions">
+                <button id="confirm-cancel-button" class="btn btn-ghost" type="button"
+                    onclick="app.closeConfirmModal()">Cancel</button>
+                <button id="confirm-action-button" class="btn btn-danger" type="button"
+                    onclick="app.confirmModalAction()">Confirm Submit</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    
+<script type="module" src="app.js"></script>
+</body>
+</html>

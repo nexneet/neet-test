@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexNEET | test</title>
+
+    <!-- External Resources -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <link rel="stylesheet" href="app.css">
+</head>
+
+<body data-app-page="test">
+<!-- 3. TEST INTERFACE -->
+    <div id="test-interface" class="hidden">
+        <header>
+            <div style="display:flex;align-items:center;gap:8px;font-size:16px;">
+                <span>NEET UG 2027 - MOCK TEST</span>
+                <span class="test-version-label" data-app-version>v1.3.0</span>
+            </div>
+            <div class="header-right">
+                <button id="fullscreen-toggle" class="fullscreen-toggle" type="button"
+                    onclick="app.toggleTestFullscreen()" aria-label="Toggle fullscreen mode">
+                    <i class="fa fa-expand" aria-hidden="true"></i> Fullscreen
+                </button>
+                <span id="connectivity-status" class="connectivity-status" role="status" aria-live="polite">Online</span>
+                <div id="header-user-name" class="user-pill">Student</div>
+                <div id="timer" style="font-weight: bold; padding: 6px 12px; border-radius: 999px;">
+                    03:00:00</div>
+                <button id="mobile-tools-toggle" class="mobile-tools-toggle" type="button" aria-controls="test-sidebar"
+                    aria-expanded="false" aria-label="Show question palette, Submit, and Quit controls"
+                    onclick="app.toggleMobileTools()">
+                    <i class="fa fa-sliders" aria-hidden="true"></i>
+                    <span id="mobile-tools-toggle-label">Palette</span>
+                </button>
+            </div>
+        </header>
+
+        <div id="submission-progress" class="submission-progress hidden" role="status" aria-live="polite">
+            <div class="submission-progress-heading">
+                <span id="submission-progress-label">Submitting test</span>
+                <span id="submission-progress-percent">0%</span>
+            </div>
+            <div class="submission-progress-track" role="progressbar" aria-label="Test submission progress"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="submission-progress-bar" class="submission-progress-bar"></div>
+            </div>
+            <p id="submission-progress-message" class="submission-progress-message">Preparing your answers...</p>
+        </div>
+
+        <nav class="subject-tabs" id="subject-tabs">
+            <div class="tab active" data-range="physics">Physics</div>
+            <div class="tab" data-range="chemistry">Chemistry</div>
+            <div class="tab" data-range="biology">Biology</div>
+        </nav>
+
+        <main class="workspace">
+            <div class="question-col">
+                <div class="q-header">
+                    <span id="display-q-num">Question No. 1</span>
+                    <div class="q-header-controls" style="display:flex; align-items:center; gap:10px;">
+                        <span>Marks: <span style="color:green">+4</span> | <span style="color:red">-1</span></span>
+                        <div class="question-font-controls" aria-label="Question text size">
+                            <button class="question-font-btn" type="button" aria-label="Decrease question text size"
+                                title="Decrease question text size" onclick="app.adjustQuestionFontSize(-2)">A-</button>
+                            <button class="question-font-btn" type="button" aria-label="Increase question text size"
+                                title="Increase question text size" onclick="app.adjustQuestionFontSize(2)">A+</button>
+                        </div>
+                        <div class="zoom-panel hidden" id="image-zoom-panel">
+                            <button class="zoom-btn" onclick="app.adjustImageScale(-0.1)" title="Zoom out">−</button>
+                            <span class="zoom-indicator" id="image-size-label">50%</span>
+                            <button class="zoom-btn" onclick="app.adjustImageScale(0.1)" title="Zoom in">+</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="q-body" id="question-area">
+                    <!-- Q Content -->
+                </div>
+            </div>
+
+            <div class="sidebar" id="test-sidebar">
+                <div class="sidebar-mobile-actions">
+                    <button class="btn btn-ghost" type="button" aria-label="Quit test" title="Quit Test"
+                        onclick="app.quitTest()"><i class="fa fa-door-open" aria-hidden="true"></i></button>
+                    <button class="btn btn-danger" type="button" aria-label="Submit test" title="Submit"
+                        onclick="app.submitTrigger()"><i class="fa fa-check" aria-hidden="true"></i></button>
+                </div>
+                <div class="profile-box">
+                    <div class="profile-img"><i class="fa fa-user" style="font-size: 40px; color: #ccc;"></i></div>
+                    <div id="student-name" style="font-weight: bold; font-size: 14px;">Student</div>
+                </div>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="q-num status-not-visited">0</div> Not Visited
+                    </div>
+                    <div class="legend-item">
+                        <div class="q-num status-not-answered">0</div> Not Answered
+                    </div>
+                    <div class="legend-item">
+                        <div class="q-num status-answered">0</div> Answered
+                    </div>
+                    <div class="legend-item">
+                        <div class="q-num status-review">0</div> Marked Review
+                    </div>
+                    <div class="legend-item" style="grid-column: span 2;">
+                        <div class="q-num status-answered-review">0</div> Answered & Marked for Review
+                    </div>
+                </div>
+                <div class="palette-container">
+                    <div class="palette-grid" id="palette-grid"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer id="test-actions-footer">
+            <div class="footer-left">
+                <button class="btn btn-ghost" type="button" aria-label="Previous question" title="Previous"
+                    onclick="app.navigate(-1)"><i class="fa fa-chevron-left" aria-hidden="true"></i>
+                    <span class="footer-action-label">Previous</span></button>
+                <button class="btn btn-ghost" type="button" aria-label="Mark for review and go to next question"
+                    title="Mark for Review & Next" onclick="app.markForReview()">
+                    <i class="fa fa-flag" aria-hidden="true"></i>
+                    <span class="footer-action-label">Mark for Review & Next</span>
+                </button>
+                <button class="btn btn-ghost" type="button" aria-label="Clear response" title="Clear Response"
+                    onclick="app.clearResponse()"><i class="fa fa-eraser" aria-hidden="true"></i>
+                    <span class="footer-action-label">Clear Response</span></button>
+            </div>
+            <div class="footer-right">
+                <button class="btn btn-ghost" onclick="app.quitTest()">Quit Test</button>
+                <button class="btn btn-success" type="button" aria-label="Go to next question"
+                    title="Next Question" style="padding: 12px 40px;" onclick="app.saveAndNext()">
+                    <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                    <span class="footer-action-label">Next</span>
+                </button>
+                <button class="btn btn-danger" onclick="app.submitTrigger()">Submit</button>
+            </div>
+        </footer>
+        <div id="offline-test-gate" class="offline-test-gate hidden" role="status" aria-live="polite">
+            <section class="offline-test-gate-card">
+                <h2 id="offline-test-gate-title">Reconnect to submit</h2>
+                <p id="offline-test-gate-message">Your test is saved on this device. Reconnect to submit your attempt.</p>
+            </section>
+        </div>
+    </div>
+
+    <div id="score-card-export" class="share-score-card" aria-hidden="true">
+        <div class="share-score-card-brand">
+            <strong>NexNEET</strong>
+            <span>PERFORMANCE CARD</span>
+        </div>
+        <div id="score-card-test" class="share-score-card-test">Mock Test</div>
+        <div id="score-card-score" class="share-score-card-score">0/0</div>
+        <div class="share-score-card-caption">Correct answers</div>
+        <div class="share-score-card-stats">
+            <div class="share-score-card-stat"><span>Rank</span><strong id="score-card-rank">—</strong></div>
+            <div class="share-score-card-stat"><span>Accuracy</span><strong id="score-card-accuracy">0%</strong></div>
+            <div class="share-score-card-stat"><span>Practice streak</span><strong id="score-card-streak">0 days</strong></div>
+            <div class="share-score-card-stat"><span>Time taken</span><strong id="score-card-time">—</strong></div>
+        </div>
+        <div class="share-score-card-footer">Every question is a step forward.<br>Keep learning. Keep improving.</div>
+    </div>
+
+    <div id="app-toast-region" aria-live="polite" aria-relevant="additions"></div>
+    <div id="app-confirm-modal" class="app-confirm-overlay hidden" role="presentation">
+        <section class="app-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title"
+            aria-describedby="confirm-message">
+            <h2 id="confirm-title">Confirm action</h2>
+            <p id="confirm-message" class="app-confirm-message"></p>
+            <div id="confirm-summary" class="confirm-summary">
+                <div class="confirm-summary-item"><span>Total Questions</span><strong id="confirm-total">0</strong>
+                </div>
+                <div class="confirm-summary-item"><span>Answered</span><strong id="confirm-answered">0</strong></div>
+                <div class="confirm-summary-item"><span>Not Answered</span><strong id="confirm-unanswered">0</strong>
+                </div>
+                <div class="confirm-summary-item"><span>Marked for Review</span><strong id="confirm-review">0</strong>
+                </div>
+            </div>
+            <div class="app-confirm-actions">
+                <button id="confirm-cancel-button" class="btn btn-ghost" type="button"
+                    onclick="app.closeConfirmModal()">Cancel</button>
+                <button id="confirm-action-button" class="btn btn-danger" type="button"
+                    onclick="app.confirmModalAction()">Confirm Submit</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    
+<script type="module" src="app.js"></script>
+</body>
+</html>
