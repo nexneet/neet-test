@@ -3267,8 +3267,8 @@
             <div id="test-selector-list" class="dashboard-grid"></div>
             <section id="app-about-section" class="page-card" style="margin-top:18px;">
                 <h2 class="page-title" style="font-size:1.15rem;">About NexNEET &amp; latest update</h2>
-                <p class="page-subtitle">Version <strong data-app-version>v1.3.1</strong></p>
-                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Five-minute reconnect warning; test timer continues during the grace period.</span></p>
+                <p class="page-subtitle">Version <strong data-app-version>v1.3.3</strong></p>
+                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Students can access only their own test and session history.</span></p>
             </section>
         </main>
     </div>
@@ -3644,8 +3644,8 @@
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
         const APP_RELEASE = Object.freeze({
-            version: 'v1.3.1',
-            summary: 'Five-minute reconnect warning; test timer continues during the grace period.'
+            version: 'v1.3.3',
+            summary: 'Students can access only their own test and session history.'
         });
         const OFFLINE_RECONNECT_GRACE_MS = 5 * 60 * 1000;
 
@@ -4973,8 +4973,7 @@
                 this.isResumingTest = true;
                 this.questions = Array.isArray(test.questions) ? test.questions : [];
                 this.restoreSessionFromState();
-                document.getElementById('test-selector-page').classList.add('hidden');
-                document.getElementById('instructions-page').classList.remove('hidden');
+                this.showPage('instructions-page');
             },
 
             setupTestFromDefinition(test) {
@@ -5204,131 +5203,31 @@
                 }
             },
 
-            async updateRankingData(testId) {
-                if (!testId) return 0;
-                const resultsQuery = query(collection(db, "results"), where("testId", "==", testId));
-                const snap = await getDocs(resultsQuery);
-                const allResults = [];
-                snap.forEach(docSnap => {
-                    const data = docSnap.data();
-                    const computed = this.computeSubjectMarks(data.responses || {});
-                    const score = typeof data.score === 'number' ? data.score : computed.physics + computed.chemistry + computed.biology;
-                    allResults.push({ id: docSnap.id, data: { ...data, score, physicsMarks: computed.physics, chemistryMarks: computed.chemistry, biologyMarks: computed.biology } });
-                });
-                allResults.sort((a, b) => {
-                    if (b.data.score !== a.data.score) return b.data.score - a.data.score;
-                    if (b.data.biologyMarks !== a.data.biologyMarks) return b.data.biologyMarks - a.data.biologyMarks;
-                    if (b.data.chemistryMarks !== a.data.chemistryMarks) return b.data.chemistryMarks - a.data.chemistryMarks;
-                    return b.data.physicsMarks - a.data.physicsMarks;
-                });
-                const total = allResults.length;
-                await Promise.all(allResults.map((row, index) => {
-                    const rank = index + 1;
-                    const percentile = Math.round(100 - (index / total) * 100);
-                    return setDoc(doc(db, "results", row.id), {
-                        rank,
-                        percentile,
-                        totalParticipants: total,
-                        physicsMarks: row.data.physicsMarks,
-                        chemistryMarks: row.data.chemistryMarks,
-                        biologyMarks: row.data.biologyMarks
-                    }, { merge: true });
-                }));
-                return total;
-            },
-
             async ensureRankingData(resultData) {
                 if (typeof resultData.rank === 'number' && typeof resultData.percentile === 'number' && typeof resultData.totalParticipants === 'number') {
                     return resultData;
                 }
                 const testId = resultData.testId || this.state.testId;
-                const total = await this.withTimeout(
-                    this.updateRankingData(testId),
-                    4000,
-                    'Result ranking update timed out.'
-                );
+                if (!testId || !resultData.email) return resultData;
                 const fresh = await this.fetchResult(resultData.email, testId);
                 if (fresh) {
-                    resultData.rank = fresh.rank;
-                    resultData.percentile = fresh.percentile;
-                    resultData.totalParticipants = fresh.totalParticipants || total;
-                    resultData.physicsMarks = fresh.physicsMarks;
-                    resultData.chemistryMarks = fresh.chemistryMarks;
-                    resultData.biologyMarks = fresh.biologyMarks;
-                } else {
-                    resultData.totalParticipants = total;
+                    ['rank', 'percentile', 'totalParticipants', 'physicsMarks', 'chemistryMarks', 'biologyMarks']
+                        .forEach(key => {
+                            if (fresh[key] !== undefined) resultData[key] = fresh[key];
+                        });
                 }
                 return resultData;
             },
 
-            async getPeerComparisonStats(resultData) {
-                const testId = resultData.testId || this.state.testId;
-                if (!testId) return [];
-
-                const snapshot = await getDocs(query(collection(db, 'results'), where('testId', '==', testId)));
-                const asNumber = value => typeof value === 'number' && Number.isFinite(value) ? value : null;
-                const rows = new Map();
-                snapshot.forEach(docSnap => {
-                    const data = docSnap.data();
-                    const computed = this.computeSubjectMarks(data.responses || {});
-                    const physics = asNumber(data.physicsMarks) ?? computed.physics;
-                    const chemistry = asNumber(data.chemistryMarks) ?? computed.chemistry;
-                    const biology = asNumber(data.biologyMarks) ?? computed.biology;
-                    rows.set(docSnap.id, {
-                        overall: asNumber(data.score) ?? physics + chemistry + biology,
-                        physics,
-                        chemistry,
-                        biology
-                    });
-                });
-
-                const ownSubjectMarks = this.computeSubjectMarks(resultData.responses || this.state.responses);
-                const ownScores = {
-                    overall: asNumber(resultData.score) ?? ownSubjectMarks.physics + ownSubjectMarks.chemistry + ownSubjectMarks.biology,
-                    physics: ownSubjectMarks.physics,
-                    chemistry: ownSubjectMarks.chemistry,
-                    biology: ownSubjectMarks.biology
-                };
-                const ownId = this.resultDocumentId(resultData.email || this.state.userEmail, testId);
-                rows.set(ownId, ownScores);
-
-                const maximums = {
-                    overall: this.questions.length * 4,
-                    physics: 0,
-                    chemistry: 0,
-                    biology: 0
-                };
-                this.questions.forEach(question => {
-                    const subject = (question.subject || '').trim().toLowerCase();
-                    if (Object.prototype.hasOwnProperty.call(maximums, subject)) maximums[subject] += 4;
-                });
-
-                return [
-                    { key: 'overall', label: 'Overall' },
-                    { key: 'physics', label: 'Physics' },
-                    { key: 'chemistry', label: 'Chemistry' },
-                    { key: 'biology', label: 'Biology' }
-                ].map(category => {
-                    const values = Array.from(rows.values())
-                        .map(row => row[category.key])
-                        .filter(value => Number.isFinite(value));
-                    const total = values.reduce((sum, value) => sum + value, 0);
-                    return {
-                        ...category,
-                        yourScore: ownScores[category.key],
-                        average: values.length ? total / values.length : 0,
-                        topper: values.length ? values.reduce((highest, value) => Math.max(highest, value), -Infinity) : 0,
-                        participantCount: values.length,
-                        maximum: maximums[category.key]
-                    };
-                });
+            async getPeerComparisonStats() {
+                return [];
             },
 
             renderPeerComparison(categories) {
                 const container = document.getElementById('peer-comparison');
                 if (!container) return;
                 if (!categories.length) {
-                    container.innerHTML = '<div class="peer-comparison-error" role="status">No submitted results are available for comparison yet.</div>';
+                    container.innerHTML = '<div class="peer-comparison-error" role="status">Peer comparisons are unavailable while student results are kept private.</div>';
                     return;
                 }
 
@@ -7916,7 +7815,7 @@
         app.init();
     </script>
     <!-- Bump this label for every index.html update. -->
-    <small class="app-version" aria-label="Application version" data-app-version>v1.3.0</small>
+    <small class="app-version" aria-label="Application version" data-app-version>v1.3.3</small>
 </body>
 
 </html>
