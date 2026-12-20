@@ -61,7 +61,7 @@ Common parser errors to prevent:
 Choose the root shape that matches the uploader:
 
 - Mock test uploader: use a test object containing a "questions" array, or a top-level array of question objects. Each question must have a non-empty "options" array, a lowercase subject, and "correct" as an integer from 0 through options.length - 1.
-- Flashcard uploader: use one question object, a top-level question array, or an object containing a "questions" array. Each question needs at least two options, a lowercase subject, and "correct" as an integer from 0 through options.length - 1.
+- Flashcard uploader: use one question object, a top-level question array, or an object containing a "questions" array. Each question needs at least two options, a lowercase subject, boolean `hasImage`, and "correct" as an integer from 0 through options.length - 1.
 - Do not mix the test metadata form with a question object or put multiple top-level JSON values in one output.
 - A JSON syntax check does not guarantee that the uploader accepts the data. Also verify the required fields and zero-based correct index described in the appropriate section below.
 
@@ -228,6 +228,7 @@ Flashcards are uploaded separately from mock tests. Use one question object, a t
 
 - The admin uploader auto-fixes some unambiguous formatting mistakes (Markdown fences/surrounding text, BOM, trailing commas, raw control characters, common raw LaTeX backslashes, and math delimiters around a quoted option). It does not guess missing content, keys, or separators; always generate strict JSON.
 - subject: physics / chemistry / biology
+- hasImage: boolean, required; true when the card has a question or answer-option image, false otherwise
 - question (or text): question stem
 - options: array of at least two strings or objects with a "text" string
 - correct: zero-based integer option index
@@ -246,6 +247,7 @@ Example:
 [
   {
     "subject": "biology",
+    "hasImage": false,
     "topic": "Cell Biology",
     "difficulty": "moderate",
     "question": "Which organelle is the primary site of ATP synthesis?",
@@ -257,9 +259,9 @@ Example:
 
 Do not include student/admin personal data, credentials, or app configuration in flashcard JSON.
 
-Flashcard images can also be attached after upload without changing JSON: open Admin > Flashcard images, select the existing card and Question image or Answer option, then upload an image. The Cloudinary URL is saved directly to that flashcard.
+Flashcard images can also be attached after upload: open Admin > Flashcard images, select the existing card and Question image or Answer option, then upload an image. The Cloudinary URL is saved directly to that flashcard and sets `hasImage` to `true`. Both test and flashcard image pickers show all items by default; enable the `hasImage: true` filter to narrow the lists to flagged tests/questions or flashcards.
 
-Practice filters, profiles, and release v1.4.1
+Practice filters, profiles, and release v1.4.2
 
 - Flashcards and Trap Spotter have subject and chapter filters. Flashcards are selected randomly; Trap Spotter statements are shuffled at the start of each drill or restart.
 - Flashcard filters use `subject` plus `chapter`; if `chapter` is omitted, `topic` is used. Trap Spotter filters use each question's optional `chapter` (or `topic`). Questions without a chapter are listed as Uncategorized; a test's multi-chapter list is not used to guess an individual question's chapter.

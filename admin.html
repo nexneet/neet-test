@@ -400,6 +400,21 @@
             overflow-wrap: anywhere;
         }
 
+        .attachment-flag-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .attachment-flag-filter input {
+            flex: 0 0 auto;
+            margin: 0;
+        }
+
         .test-description-input {
             min-height: 76px;
             font-family: inherit;
@@ -890,7 +905,7 @@
             <div>
                 <h1>NEET Content Admin</h1>
                 <p id="active-admin-label" class="subtle">Manage tests, practice cards, and images.</p>
-                <span class="admin-version">v1.4.1</span>
+                <span class="admin-version">v1.4.2</span>
             </div>
             <button id="lock-button" class="btn btn-quiet" type="button">
                 <i class="fa-solid fa-lock" aria-hidden="true"></i> Lock / Logout
@@ -1094,6 +1109,10 @@
                             placeholder="Search code, subject, chapter, or question text">
                         <p id="attach-flashcard-search-status" class="help-text" role="status" aria-live="polite"></p>
                     </div>
+                    <label class="attachment-flag-filter">
+                        <input id="attach-flashcard-only-has-image" type="checkbox">
+                        Only show flashcards marked <code>hasImage: true</code>
+                    </label>
                     <div class="two-column-fields">
                         <div class="field-group">
                             <label for="attach-flashcard-card">Flashcard</label>
@@ -1151,6 +1170,10 @@
                             <p id="attach-image-question-search-status" class="help-text" role="status" aria-live="polite"></p>
                         </div>
                     </div>
+                    <label class="attachment-flag-filter">
+                        <input id="attach-image-only-has-image" type="checkbox">
+                        Only show tests and questions marked <code>hasImage: true</code>
+                    </label>
                     <p id="attach-image-selection-code" class="attachment-code" role="status" aria-live="polite">Automatic test and question codes appear after selection.</p>
                     <div class="two-column-fields">
                         <div class="field-group">
@@ -2014,7 +2037,9 @@
                 const allTests = Array.from(this.testsById.values())
                     .filter(test => Array.isArray(test.questions) && test.questions.length)
                     .sort((a, b) => String(a.title || a.id).localeCompare(String(b.title || b.id)));
+                const onlyHasImage = document.getElementById('attach-image-only-has-image').checked;
                 const filteredTests = allTests.filter(test => {
+                    if (onlyHasImage && !test.questions.some(question => question?.hasImage === true)) return false;
                     const searchable = [
                         this.getTestAttachmentCode(test),
                         test.id,
@@ -2064,6 +2089,8 @@
                 searchInput.disabled = false;
                 const filteredQuestions = test.questions.map((question, index) => ({ question, index }))
                     .filter(({ question, index }) => {
+                        if (document.getElementById('attach-image-only-has-image').checked &&
+                            question?.hasImage !== true) return false;
                         const searchable = [
                             this.getQuestionAttachmentCode(test, index),
                             `question ${index + 1}`,
@@ -2131,11 +2158,13 @@
             populateFlashcardImageAttachmentCards(selectedId = document.getElementById('attach-flashcard-card').value) {
                 const select = document.getElementById('attach-flashcard-card');
                 const search = document.getElementById('attach-flashcard-search').value.trim().toLowerCase();
+                const onlyHasImage = document.getElementById('attach-flashcard-only-has-image').checked;
                 select.replaceChildren(new Option('Select a flashcard', ''));
                 const allCards = Array.from(this.flashcardsById.values());
                 const filteredCards = allCards
                     .sort((a, b) => String(a.question || a.text || a.id).localeCompare(String(b.question || b.text || b.id)))
                     .filter(card => {
+                        if (onlyHasImage && card.hasImage !== true) return false;
                         const searchable = [
                             this.getFlashcardAttachmentCode(card),
                             card.id,
@@ -2627,9 +2656,13 @@
                             const question = String(raw.question || raw.text || '').trim();
                             const options = raw.options;
                             const image = String(raw.image || '').trim();
+                            const hasImage = raw.hasImage;
                             const correct = typeof raw.correct === 'string' && raw.correct.trim() !== ''
                                 ? Number(raw.correct)
                                 : raw.correct;
+                            if (typeof hasImage !== 'boolean') {
+                                throw new Error(`Flashcard ${index + 1} must include hasImage as true or false.`);
+                            }
                             if (!['physics', 'chemistry', 'biology'].includes(subject)) {
                                 throw new Error(`Flashcard ${index + 1} must have subject physics, chemistry, or biology.`);
                             }
@@ -2637,6 +2670,12 @@
                             if (!Array.isArray(options) || options.length < 2 ||
                                 options.some(option => !(typeof option === 'string' || (option && typeof option.text === 'string')))) {
                                 throw new Error(`Flashcard ${index + 1} must include at least two text options.`);
+                            }
+                            const hasOptionImage = options.some(option =>
+                                option && typeof option === 'object' && (option.image || option.img || option.imageUrl)
+                            );
+                            if ((image || hasOptionImage) && !hasImage) {
+                                throw new Error(`Flashcard ${index + 1} has an image but hasImage is false.`);
                             }
                             if (!Number.isInteger(correct) || correct < 0 || correct >= options.length) {
                                 throw new Error(`Flashcard ${index + 1} has an invalid zero-based correct option index.`);
@@ -2656,6 +2695,7 @@
                                 options,
                                 correct,
                                 subject,
+                                hasImage,
                                 explanation: String(raw.explanation || ''),
                                 topic: String(raw.topic || ''),
                                 chapter: String(raw.chapter || raw.topic || '').trim(),
@@ -3249,11 +3289,14 @@
                         options[optionIndex] = typeof selectedOption === 'string'
                             ? { text: selectedOption, image: uploadResult.secure_url }
                             : { ...selectedOption, image: uploadResult.secure_url };
-                        await setDoc(doc(db, 'flashcards', cardId), { options }, { merge: true });
-                        updatedCard = { ...card, options };
+                        await setDoc(doc(db, 'flashcards', cardId), { hasImage: true, options }, { merge: true });
+                        updatedCard = { ...card, hasImage: true, options };
                     } else {
-                        await setDoc(doc(db, 'flashcards', cardId), { image: uploadResult.secure_url }, { merge: true });
-                        updatedCard = { ...card, image: uploadResult.secure_url };
+                        await setDoc(doc(db, 'flashcards', cardId), {
+                            hasImage: true,
+                            image: uploadResult.secure_url
+                        }, { merge: true });
+                        updatedCard = { ...card, hasImage: true, image: uploadResult.secure_url };
                     }
 
                     this.flashcardsById.set(cardId, updatedCard);
@@ -3309,6 +3352,9 @@
         document.getElementById('attach-image-test-search').addEventListener('input', () => {
             adminApp.populateImageAttachmentTests();
         });
+        document.getElementById('attach-image-only-has-image').addEventListener('change', () => {
+            adminApp.populateImageAttachmentTests();
+        });
         document.getElementById('attach-image-question-search').addEventListener('input', () => {
             adminApp.populateImageAttachmentQuestions();
         });
@@ -3333,6 +3379,9 @@
             adminApp.updateFlashcardImageAttachmentCode();
         });
         document.getElementById('attach-flashcard-search').addEventListener('input', () => {
+            adminApp.populateFlashcardImageAttachmentCards();
+        });
+        document.getElementById('attach-flashcard-only-has-image').addEventListener('change', () => {
             adminApp.populateFlashcardImageAttachmentCards();
         });
         document.getElementById('attach-flashcard-target').addEventListener('change', event => {

@@ -4,8 +4,8 @@
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
         const APP_RELEASE = Object.freeze({
-            version: 'v1.4.0',
-            summary: 'Added optional NEET profile details, randomized subject and chapter practice, and flashcard image attachments.'
+            version: 'v1.4.2',
+            summary: 'Admin image pickers can filter for tests, questions, and flashcards marked hasImage: true.'
         });
         const FUTURE_DOCTOR_RANKS = Object.freeze([
             { threshold: 0, title: 'NEET Aspirant' },
