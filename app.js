@@ -4307,13 +4307,28 @@
                 return `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${normalized}`;
             },
 
+            getQuestionImagePath(test, subject, imageNumber) {
+                const imageFolder = this.normalizeStorageFolder(test?.imageFolder || test?.imagePath || test?.id || '');
+                const normalizedSubject = String(subject || '').toLowerCase();
+                if (!imageFolder || !normalizedSubject) return '';
+                const folderIncludesSubject = imageFolder.toLowerCase() === normalizedSubject ||
+                    imageFolder.toLowerCase().endsWith(`/${normalizedSubject}`);
+                const folder = folderIncludesSubject ? imageFolder : `${imageFolder}/${normalizedSubject}`;
+                return `${folder}/q${imageNumber}`;
+            },
+
             getQuestionImageMarkup(qIndex, renderToken = this.state.currentView === 'test-interface' ? this.imageRenderToken : -1) {
                 const q = this.questions[qIndex];
-                if (q?.hasImage !== true || !this.selectedTest?.imageFolder || !q.subject) return '';
+                if (!q) return '';
                 const width = Math.max(20, Math.min(100, Math.round(this.state.imageScale * 100)));
-                const subject = q.subject.toLowerCase();
-                const imagePath = `${this.selectedTest.imageFolder}/${subject}/q${qIndex + 1}`;
-                const srcCandidates = this.getStorageImageCandidates(imagePath, this.selectedTest);
+                const explicitImage = q.image || q.img || q.imageUrl || '';
+                let srcCandidates = explicitImage
+                    ? this.getStorageImageCandidates(explicitImage, this.selectedTest)
+                    : [];
+                if (!srcCandidates.length && q.hasImage === true && this.selectedTest?.imageFolder && q.subject) {
+                    const imagePath = this.getQuestionImagePath(this.selectedTest, q.subject, qIndex + 1);
+                    srcCandidates = this.getStorageImageCandidates(imagePath, this.selectedTest);
+                }
                 if (!srcCandidates.length) return '';
                 this.imagePendingLoads += 1;
                 const srcAttr = srcCandidates.map(src => src.replace(/"/g, '&quot;')).join('||');
@@ -6038,16 +6053,16 @@
             },
 
             getDoubtQuestionImageSources(question, test, questionIndex) {
+                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
+                if (explicitImage) return this.getStorageImageCandidates(explicitImage, test);
                 const imageFolder = test?.imageFolder || test?.imagePath || test?.id;
                 if (question?.hasImage === true && imageFolder && question.subject) {
-                    const normalizedFolder = this.normalizeStorageFolder(imageFolder);
                     return this.getStorageImageCandidates(
-                        `${normalizedFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}`,
+                        this.getQuestionImagePath(test, question.subject, questionIndex + 1),
                         test
                     );
                 }
-                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
-                return explicitImage ? this.getStorageImageCandidates(explicitImage, test) : [];
+                return [];
             },
 
             setImageSourceFallback(image, sources) {

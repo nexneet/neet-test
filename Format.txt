@@ -141,6 +141,7 @@ Cloudinary image naming conventions:
 
 - Question image: <testFolder>/<subject>/q<number>
   - The number is the question number shown in the test (for example, Question No. 6 uses q6).
+  - For images with numbering that does not match the test position, use Admin > Attach an Image to a Question to select the test and question directly; no filename-number calculation or JSON edit is needed.
 - Option image: <testFolder>/<subject>/q<number>_<optionIndex>
   - Example: q20_0 means the 1st option image for question 20, q20_1 means the 2nd option image for question 20
   - Use q<number>_0 for the first option image; option indexing is zero-based
@@ -148,6 +149,7 @@ Cloudinary image naming conventions:
 - The test view also checks simple q<number> and <number> filenames with .png, .jpg, .jpeg, or .webp extensions.
 - Direct HTTPS image URLs in question and option image fields are supported.
 - Images uploaded through the admin uploader have their versioned Cloudinary URLs saved automatically; existing Cloudinary images must be uploaded through it once to save their versions.
+- Recommended for one-off images or filenames that do not match the test question number: upload the test JSON first, then use Admin > Attach an Image to a Question. Select the existing test and question, choose Question image or Answer option, select the image file, and upload. Admin saves the Cloudinary URL directly to that Firestore question/option; for question images, it also sets `hasImage` to `true`. No image URL, folder name, filename number, or offset needs to be added to JSON.
 
 Example public IDs:
 - aiats/physics/q4

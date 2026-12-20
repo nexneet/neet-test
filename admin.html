@@ -972,6 +972,46 @@
                     <div id="doubt-queue-list" class="test-list" aria-live="polite"></div>
                 </section>
 
+                <section class="panel" style="margin-top:18px;" aria-labelledby="attach-question-image-heading">
+                    <h2 id="attach-question-image-heading">Attach an Image to a Question</h2>
+                    <p class="panel-intro">Choose an existing test, question, and optionally an answer option. The uploaded image URL is saved directly on that question—no filename numbering or JSON edits needed.</p>
+                    <div class="two-column-fields">
+                        <div class="field-group">
+                            <label for="attach-image-test">Existing test</label>
+                            <select id="attach-image-test">
+                                <option value="">Select a test</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="attach-image-question">Question</label>
+                            <select id="attach-image-question" disabled>
+                                <option value="">Select a test first</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="attach-image-target">Attach image to</label>
+                            <select id="attach-image-target">
+                                <option value="question">Question image</option>
+                                <option value="option">Answer option</option>
+                            </select>
+                        </div>
+                        <div class="field-group" id="attach-image-option-group" hidden>
+                            <label for="attach-image-option">Answer option</label>
+                            <select id="attach-image-option" disabled>
+                                <option value="">Select a question first</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-group" style="margin-top:14px;">
+                        <label for="attach-image-file">Image file</label>
+                        <input id="attach-image-file" type="file" accept="image/*">
+                    </div>
+                    <button id="attach-image-button" class="btn btn-primary" type="button" style="margin-top:14px;">
+                        <i class="fa-solid fa-image" aria-hidden="true"></i> Upload and Attach Image
+                    </button>
+                    <div id="attach-image-status" class="status" role="status" aria-live="polite"></div>
+                </section>
+
                 <section class="panel" style="margin-top:18px;" aria-labelledby="image-upload-heading">
                     <h2 id="image-upload-heading">Sequential Image Uploader</h2>
                     <p class="panel-intro">Select a folder or image files. Uploads run one at a time, keep their subject subfolder paths, and save versioned image URLs to the test automatically.</p>
@@ -1417,6 +1457,7 @@
                 document.getElementById('upload-json-button').disabled = isUploading;
                 document.getElementById('upload-flashcards-button').disabled = isUploading;
                 document.getElementById('upload-images-button').disabled = isUploading;
+                document.getElementById('attach-image-button').disabled = isUploading;
                 if (!isUploading && this.logoutAfterUpload) {
                     this.logoutAfterUpload = false;
                     this.lock();
@@ -1749,6 +1790,70 @@
                 }
             },
 
+            setImageAttachmentStatus(message, type = 'info') {
+                const status = document.getElementById('attach-image-status');
+                status.textContent = message;
+                status.dataset.type = type;
+            },
+
+            populateImageAttachmentTests(selectedTestId = document.getElementById('attach-image-test').value) {
+                const select = document.getElementById('attach-image-test');
+                select.replaceChildren(new Option('Select a test', ''));
+                Array.from(this.testsById.values())
+                    .sort((a, b) => String(a.title || a.id).localeCompare(String(b.title || b.id)))
+                    .forEach(test => {
+                        if (!Array.isArray(test.questions) || !test.questions.length) return;
+                        const option = new Option(`${test.title || test.id} (${test.id})`, test.id);
+                        select.appendChild(option);
+                    });
+                select.value = this.testsById.has(selectedTestId) ? selectedTestId : '';
+                this.populateImageAttachmentQuestions();
+            },
+
+            populateImageAttachmentQuestions(selectedQuestionIndex = '') {
+                const testId = document.getElementById('attach-image-test').value;
+                const questionSelect = document.getElementById('attach-image-question');
+                const test = this.testsById.get(testId);
+                questionSelect.replaceChildren(new Option(test ? 'Select a question' : 'Select a test first', ''));
+                if (!test || !Array.isArray(test.questions)) {
+                    questionSelect.disabled = true;
+                    this.populateImageAttachmentOptions();
+                    return;
+                }
+                test.questions.forEach((question, index) => {
+                    const subject = String(question?.subject || 'unknown');
+                    const text = String(question?.text || question?.question || '').replace(/\s+/g, ' ').trim();
+                    const summary = text.length > 72 ? `${text.slice(0, 69)}...` : text;
+                    const label = `Question ${index + 1} · ${subject}${summary ? ` · ${summary}` : ''}`;
+                    questionSelect.appendChild(new Option(label, String(index)));
+                });
+                questionSelect.disabled = false;
+                questionSelect.value = Array.from(questionSelect.options).some(option => option.value === String(selectedQuestionIndex))
+                    ? String(selectedQuestionIndex)
+                    : '';
+                this.populateImageAttachmentOptions();
+            },
+
+            populateImageAttachmentOptions() {
+                const optionSelect = document.getElementById('attach-image-option');
+                const testId = document.getElementById('attach-image-test').value;
+                const questionValue = document.getElementById('attach-image-question').value;
+                const question = questionValue === ''
+                    ? null
+                    : this.testsById.get(testId)?.questions?.[Number(questionValue)];
+                optionSelect.replaceChildren(new Option(question ? 'Select an option' : 'Select a question first', ''));
+                if (!question || !Array.isArray(question.options)) {
+                    optionSelect.disabled = true;
+                    return;
+                }
+                question.options.forEach((option, index) => {
+                    const text = typeof option === 'string' ? option : String(option?.text || '');
+                    const summary = text.length > 60 ? `${text.slice(0, 57)}...` : text;
+                    optionSelect.appendChild(new Option(`Option ${index + 1}${summary ? ` · ${summary}` : ''}`, String(index)));
+                });
+                optionSelect.disabled = false;
+            },
+
             async loadExistingTests() {
                 const list = document.getElementById('existing-tests-list');
                 list.replaceChildren();
@@ -1761,6 +1866,7 @@
                     const tests = snapshot.docs.map(testDoc => ({ ...testDoc.data(), id: testDoc.id }))
                         .sort((a, b) => String(a.title || a.id).localeCompare(String(b.title || b.id)));
                     this.testsById = new Map(tests.map(test => [test.id, test]));
+                    this.populateImageAttachmentTests();
                     list.replaceChildren();
                     if (!tests.length) {
                         const empty = document.createElement('div');
@@ -2059,6 +2165,44 @@
                     if (!questions.length) throw new Error('No questions found in the selected JSON.');
                     const existingSnapshot = await getDoc(doc(db, 'tests', testId));
                     const existingTest = existingSnapshot.exists() ? existingSnapshot.data() : {};
+                    const existingQuestions = Array.isArray(existingTest.questions) ? existingTest.questions : [];
+                    const imageFrom = value => value && typeof value === 'object'
+                        ? value.image || value.img || value.imageUrl || ''
+                        : '';
+                    const normalizedText = value => String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    const questionsWithExistingImages = questions.map((question, questionIndex) => {
+                        const existingQuestion = existingQuestions[questionIndex];
+                        if (!existingQuestion || typeof existingQuestion !== 'object') return question;
+                        const sameQuestion = String(existingQuestion.subject || '').toLowerCase() === question.subject &&
+                            normalizedText(existingQuestion.text || existingQuestion.question) ===
+                                normalizedText(question.text || question.question) &&
+                            normalizedText(question.text || question.question) !== '';
+                        if (!sameQuestion) return question;
+
+                        const mergedQuestion = { ...question };
+                        if (question.hasImage !== false && !imageFrom(question)) {
+                            const savedQuestionImage = imageFrom(existingQuestion);
+                            if (savedQuestionImage) {
+                                mergedQuestion.image = savedQuestionImage;
+                                mergedQuestion.hasImage = true;
+                            }
+                        }
+                        if (Array.isArray(question.options) && Array.isArray(existingQuestion.options)) {
+                            mergedQuestion.options = question.options.map((option, optionIndex) => {
+                                const oldOption = existingQuestion.options[optionIndex];
+                                const savedOptionImage = imageFrom(oldOption);
+                                const optionText = typeof option === 'string' ? option : option?.text;
+                                const oldOptionText = typeof oldOption === 'string' ? oldOption : oldOption?.text;
+                                if (!savedOptionImage || imageFrom(option) ||
+                                    normalizedText(optionText) !== normalizedText(oldOptionText) ||
+                                    normalizedText(optionText) === '') return option;
+                                return typeof option === 'string'
+                                    ? { text: option, image: savedOptionImage }
+                                    : { ...option, image: savedOptionImage };
+                            });
+                        }
+                        return mergedQuestion;
+                    });
                     const categorizedSubjects = selectedSubjects.length ? selectedSubjects : Array.from(subjects);
                     const sections = categorizedSubjects.map(subject => subject.charAt(0).toUpperCase() + subject.slice(1));
                     const imageFolder = folderPath
@@ -2082,7 +2226,7 @@
                         sections,
                         questionCount: questions.length,
                         imageFolder: imageFolder || '',
-                        questions
+                        questions: questionsWithExistingImages
                     };
                     if (this.role === 'owner') {
                         testDocument.isSample = document.getElementById('admin-is-sample').checked;
@@ -2255,13 +2399,18 @@
             },
 
             getModerationQuestionImageSources(question, test, questionIndex) {
+                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
+                if (explicitImage) return this.getModerationImageSources(explicitImage, test);
                 const imageFolder = test?.imageFolder || test?.imagePath || test?.id;
                 if (question?.hasImage === true && imageFolder && question.subject) {
                     const normalizedFolder = this.normalizeStorageFolder(imageFolder);
-                    return [this.getModerationCloudinaryUrl(`${normalizedFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}.png`)];
+                    const subject = String(question.subject).toLowerCase();
+                    const folderIncludesSubject = normalizedFolder.toLowerCase() === subject ||
+                        normalizedFolder.toLowerCase().endsWith(`/${subject}`);
+                    const folder = folderIncludesSubject ? normalizedFolder : `${normalizedFolder}/${subject}`;
+                    return this.getModerationImageSources(`${folder}/q${questionIndex + 1}`, test);
                 }
-                const explicitImage = question?.image || question?.img || question?.imageUrl || '';
-                return explicitImage ? this.getModerationImageSources(explicitImage, test) : [];
+                return [];
             },
 
             async loadDoubtQueue() {
@@ -2605,6 +2754,107 @@
                 } finally {
                     this.setUploading(false);
                 }
+            },
+
+            async uploadAndAttachQuestionImage() {
+                if (this.isUploading) return;
+                const testId = document.getElementById('attach-image-test').value;
+                const questionValue = document.getElementById('attach-image-question').value;
+                const questionIndex = Number(questionValue);
+                const target = document.getElementById('attach-image-target').value;
+                const optionValue = document.getElementById('attach-image-option').value;
+                const optionIndex = Number(optionValue);
+                const file = document.getElementById('attach-image-file').files?.[0];
+                const test = this.testsById.get(testId);
+                if (!test) {
+                    this.setImageAttachmentStatus('Select an existing test.', 'error');
+                    return;
+                }
+                if (!Array.isArray(test.questions) || questionValue === '' || !Number.isInteger(questionIndex) ||
+                    questionIndex < 0 || questionIndex >= test.questions.length) {
+                    this.setImageAttachmentStatus('Select a question from the chosen test.', 'error');
+                    return;
+                }
+                const question = test.questions[questionIndex];
+                if (!question || typeof question !== 'object' || Array.isArray(question)) {
+                    this.setImageAttachmentStatus('The selected test question is invalid.', 'error');
+                    return;
+                }
+                if (target === 'option' &&
+                    (!Array.isArray(question.options) || optionValue === '' || !Number.isInteger(optionIndex) ||
+                        optionIndex < 0 || optionIndex >= question.options.length)) {
+                    this.setImageAttachmentStatus('Select an answer option.', 'error');
+                    return;
+                }
+                if (target === 'option') {
+                    const selectedOption = question.options[optionIndex];
+                    if (typeof selectedOption !== 'string' &&
+                        (!selectedOption || typeof selectedOption !== 'object' || Array.isArray(selectedOption))) {
+                        this.setImageAttachmentStatus('The selected answer option cannot store an image.', 'error');
+                        return;
+                    }
+                }
+                if (target !== 'question' && target !== 'option') {
+                    this.setImageAttachmentStatus('Choose whether the image belongs to the question or an option.', 'error');
+                    return;
+                }
+                if (!file) {
+                    this.setImageAttachmentStatus('Choose an image file.', 'error');
+                    return;
+                }
+                if (!file.type.startsWith('image/')) {
+                    this.setImageAttachmentStatus('The selected file is not an image.', 'error');
+                    return;
+                }
+                const storageFolder = this.normalizeStorageFolder(test.imageFolder || test.imagePath || test.id);
+                if (!storageFolder) {
+                    this.setImageAttachmentStatus('The selected test has an invalid image folder.', 'error');
+                    return;
+                }
+
+                this.setUploading(true);
+                this.setImageAttachmentStatus('Uploading image and attaching it to the selected question...', 'info');
+                try {
+                    const targetSuffix = target === 'option' ? `_option${optionIndex + 1}` : '_question';
+                    const publicId = `attached/q${questionIndex + 1}${targetSuffix}_${Date.now()}`;
+                    const uploadResult = await this.uploadFileToCloudinary(file, publicId, storageFolder);
+                    if (typeof uploadResult.secure_url !== 'string' || !uploadResult.secure_url || !uploadResult.version) {
+                        throw new Error('Cloudinary did not return a versioned image URL.');
+                    }
+
+                    const questions = test.questions.map(item => ({ ...item }));
+                    const updatedQuestion = { ...questions[questionIndex] };
+                    if (target === 'option') {
+                        const options = [...updatedQuestion.options];
+                        const currentOption = options[optionIndex];
+                        options[optionIndex] = typeof currentOption === 'string'
+                            ? { text: currentOption, image: uploadResult.secure_url }
+                            : { ...currentOption, image: uploadResult.secure_url };
+                        updatedQuestion.options = options;
+                    } else {
+                        updatedQuestion.hasImage = true;
+                        updatedQuestion.image = uploadResult.secure_url;
+                    }
+                    questions[questionIndex] = updatedQuestion;
+                    await setDoc(doc(db, 'tests', testId), {
+                        imageFolder: storageFolder,
+                        questions
+                    }, { merge: true });
+
+                    const attachmentLabel = target === 'option'
+                        ? `option ${optionIndex + 1} of question ${questionIndex + 1}`
+                        : `question ${questionIndex + 1}`;
+                    this.setImageAttachmentStatus(`Image attached to ${attachmentLabel} in ${test.title || testId}.`, 'success');
+                    document.getElementById('attach-image-file').value = '';
+                    await this.loadExistingTests();
+                    document.getElementById('attach-image-test').value = testId;
+                    this.populateImageAttachmentQuestions(String(questionIndex));
+                } catch (error) {
+                    console.error('Could not upload and attach question image:', error);
+                    this.setImageAttachmentStatus(error.message || 'Image upload or attachment failed.', 'error');
+                } finally {
+                    this.setUploading(false);
+                }
             }
         };
 
@@ -2622,6 +2872,20 @@
         });
         document.getElementById('confirm-lock-button').addEventListener('click', () => adminApp.lock());
         document.getElementById('admin-image-files').addEventListener('change', () => adminApp.setImageSummary());
+        document.getElementById('attach-image-test').addEventListener('change', () => {
+            adminApp.populateImageAttachmentQuestions();
+        });
+        document.getElementById('attach-image-question').addEventListener('change', () => {
+            adminApp.populateImageAttachmentOptions();
+        });
+        document.getElementById('attach-image-target').addEventListener('change', event => {
+            const optionGroup = document.getElementById('attach-image-option-group');
+            optionGroup.hidden = event.target.value !== 'option';
+            adminApp.populateImageAttachmentOptions();
+        });
+        document.getElementById('attach-image-button').addEventListener('click', () => {
+            void adminApp.uploadAndAttachQuestionImage();
+        });
         document.getElementById('upload-json-button').addEventListener('click', () => adminApp.uploadTestJson());
         document.getElementById('upload-flashcards-button').addEventListener('click', () => adminApp.uploadFlashcards());
         document.getElementById('upload-images-button').addEventListener('click', () => adminApp.uploadTestImages());
