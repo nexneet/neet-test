@@ -259,13 +259,14 @@ Do not include student/admin personal data, credentials, or app configuration in
 
 Flashcard images can also be attached after upload without changing JSON: open Admin > Flashcard images, select the existing card and Question image or Answer option, then upload an image. The Cloudinary URL is saved directly to that flashcard.
 
-Practice filters, profiles, and release v1.4.0
+Practice filters, profiles, and release v1.4.1
 
 - Flashcards and Trap Spotter have subject and chapter filters. Flashcards are selected randomly; Trap Spotter statements are shuffled at the start of each drill or restart.
 - Flashcard filters use `subject` plus `chapter`; if `chapter` is omitted, `topic` is used. Trap Spotter filters use each question's optional `chapter` (or `topic`). Questions without a chapter are listed as Uncategorized; a test's multi-chapter list is not used to guess an individual question's chapter.
 - XP and rank progress are shown in Edit Profile, not on the test dashboard. The profile theme selector is in the same section.
 - Optional preparation details are collected only when editing a complete profile, not during initial account setup. They are stored under the student's `neetProfile` object and may include target year, preparation mode, coaching institute, current stage, state/city, target score, daily self-study hours, weakest subject, preferred test length, board, college target, leaderboard alias, and referral source.
 - The admin page has section shortcuts and collapsible panels to reduce scrolling. Test categories and JSON upload controls are grouped in expandable sections.
+- Image attachment pickers show stable automatic codes derived from Firestore document IDs: `TEST-{testId}`, `TEST-{testId}-Q001`, and `CARD-{flashcardId}`. Search by code, test/card name or question, subject, and chapter; no separate numbering needs to be maintained.
 
 Doubt moderation data is app-managed and does not belong in question JSON. Student requests are grouped by test ID and question index. Only admins publish official explanations (text/LaTeX, HTTPS link, and/or HTTPS image).
 
