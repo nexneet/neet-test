@@ -4,8 +4,8 @@
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, getDocs, collection, query, where, runTransaction, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
 
         const APP_RELEASE = Object.freeze({
-            version: 'v1.3.4',
-            summary: 'Correctly completed practice now moves to its feature-specific history.'
+            version: 'v1.4.0',
+            summary: 'Added optional NEET profile details, randomized subject and chapter practice, and flashcard image attachments.'
         });
         const FUTURE_DOCTOR_RANKS = Object.freeze([
             { threshold: 0, title: 'NEET Aspirant' },
@@ -52,6 +52,7 @@
             questions: [],
             selectedTest: null,
             userProgress: { totalXp: 0, cleanAttempts: 0, unlockedThemes: ['default'] },
+            neetProfile: {},
             visibilityChangeHandler: null,
             distractionTrackingActive: false,
             pendingVisibilityWarning: false,
@@ -87,10 +88,12 @@
             flashcards: [],
             flashcardsLoaded: false,
             flashcardsLoading: false,
+            flashcardFilters: { subject: 'all', chapter: 'all' },
             solvedCorrectIds: [],
             wrongQueueIds: [],
             trapSpotterSolvedIds: [],
             trapSpotterRetryId: null,
+            trapSpotterFilters: { subject: 'all', chapter: 'all' },
             historySection: 'tests',
             doubtHistoryView: 'open',
             currentFlashcardId: null,
@@ -2364,12 +2367,15 @@
                 this.state.userEmail = email;
                 this.state.userDisplayName = email.split('@')[0];
                 this.state.profileComplete = false;
+                this.neetProfile = {};
                 this.setUserProgress({});
                 try {
                     const profileSnap = await getDoc(doc(db, 'students', email));
                     if (profileSnap.exists()) {
                         const profile = profileSnap.data();
                         this.setUserProgress(profile);
+                        this.neetProfile = profile.neetProfile && typeof profile.neetProfile === 'object' &&
+                            !Array.isArray(profile.neetProfile) ? { ...profile.neetProfile } : {};
                         this.state.userDisplayName = profile.name || profile.fullName || this.state.userDisplayName;
                         this.state.userDOB = profile.dob || '';
                         this.state.userMobile = profile.mobile || '';
@@ -2404,12 +2410,15 @@
                 this.state.userEmail = email;
                 this.state.userDisplayName = email.split('@')[0];
                 this.state.profileComplete = false;
+                this.neetProfile = {};
                 this.setUserProgress({});
                 try {
                     const profileSnap = await getDoc(doc(db, 'students', email));
                     if (profileSnap.exists()) {
                         const profile = profileSnap.data();
                         this.setUserProgress(profile);
+                        this.neetProfile = profile.neetProfile && typeof profile.neetProfile === 'object' &&
+                            !Array.isArray(profile.neetProfile) ? { ...profile.neetProfile } : {};
                         this.state.userDisplayName = profile.name || profile.fullName || email.split('@')[0];
                         this.state.userDOB = profile.dob || '';
                         this.state.userMobile = profile.mobile || '';
@@ -2512,6 +2521,7 @@
                     offlineTestPhase: 'idle',
                     currentView: view || this.state.currentView || 'landing-page'
                 };
+                this.neetProfile = {};
                 this.isResumingTest = false;
                 this.questions = [];
                 this.selectedTest = null;
@@ -2532,6 +2542,8 @@
                 this.renderThemeSwitcher();
                 this.testStatusFilter = 'all';
                 this.activeTestFilters = {};
+                this.flashcardFilters = { subject: 'all', chapter: 'all' };
+                this.trapSpotterFilters = { subject: 'all', chapter: 'all' };
                 this.subjectRanges = [];
                 this.imagePendingLoads = 0;
                 this.imageHasLoaded = false;
@@ -2545,16 +2557,26 @@
                 const profileTitle = document.getElementById('profile-page-title');
                 const profileSubtitle = document.getElementById('profile-page-subtitle');
                 const profileSaveButton = document.getElementById('profile-save-button');
+                const neetProfileSection = document.getElementById('profile-neet-details');
+                const profileProgressSection = document.getElementById('profile-progress-section');
+                if (neetProfileSection) neetProfileSection.hidden = true;
+                if (profileProgressSection) profileProgressSection.hidden = true;
                 if (profileTitle) profileTitle.textContent = 'Create your student profile';
                 if (profileSubtitle) profileSubtitle.textContent = 'Tell us a little about yourself before you begin your mock tests.';
                 if (profileSaveButton) profileSaveButton.textContent = 'Save Profile & Continue';
 
                 if (clearInputs) {
                     ['login-email', 'login-pass', 'signup-email', 'signup-pass', 'signup-pass-confirm',
-                        'profile-name', 'profile-dob', 'profile-mobile', 'profile-photo-input'].forEach(id => {
+                        'profile-name', 'profile-dob', 'profile-mobile', 'profile-photo-input',
+                        'profile-neet-target-year', 'profile-neet-coaching', 'profile-neet-state-city',
+                        'profile-neet-dream-college-name', 'profile-neet-leaderboard-alias',
+                        'profile-neet-referral-other'].forEach(id => {
                             const input = document.getElementById(id);
                             if (input) input.value = '';
                         });
+                    document.querySelectorAll('#profile-neet-details select').forEach(select => {
+                        select.selectedIndex = 0;
+                    });
                     const loginPassword = document.getElementById('login-pass');
                     if (loginPassword) loginPassword.type = 'password';
                     const passwordToggle = document.querySelector('.auth-password-toggle');
@@ -2670,6 +2692,26 @@
                         return;
                     }
                 }
+                const neetProfileSection = document.getElementById('profile-neet-details');
+                const neetProfile = neetProfileSection && !neetProfileSection.hidden
+                    ? {
+                        targetYear: document.getElementById('profile-neet-target-year').value.trim(),
+                        preparationMode: document.getElementById('profile-neet-preparation-mode').value,
+                        coachingInstitute: document.getElementById('profile-neet-coaching').value.trim(),
+                        currentStage: document.getElementById('profile-neet-stage').value,
+                        stateCity: document.getElementById('profile-neet-state-city').value.trim(),
+                        targetScore: document.getElementById('profile-neet-target-score').value,
+                        dailyStudyHours: document.getElementById('profile-neet-study-hours').value,
+                        weakestSubject: document.getElementById('profile-neet-weakest-subject').value,
+                        preferredTestLength: document.getElementById('profile-neet-test-length').value,
+                        board: document.getElementById('profile-neet-board').value,
+                        dreamCollegeCategory: document.getElementById('profile-neet-dream-college').value,
+                        dreamCollegeName: document.getElementById('profile-neet-dream-college-name').value.trim(),
+                        leaderboardAlias: document.getElementById('profile-neet-leaderboard-alias').value.trim(),
+                        referralSource: document.getElementById('profile-neet-referral-source').value,
+                        referralSourceOther: document.getElementById('profile-neet-referral-other').value.trim()
+                    }
+                    : this.neetProfile;
                 const profileData = {
                     name,
                     dob,
@@ -2679,9 +2721,11 @@
                     email: this.state.userEmail,
                     totalXp: this.userProgress.totalXp,
                     cleanAttempts: this.userProgress.cleanAttempts,
-                    unlockedThemes: this.userProgress.unlockedThemes
+                    unlockedThemes: this.userProgress.unlockedThemes,
+                    neetProfile
                 };
                 await setDoc(doc(db, 'students', this.state.userEmail), profileData, { merge: true });
+                this.neetProfile = neetProfile;
                 this.state.userDisplayName = name;
                 this.state.userDOB = dob;
                 this.state.userMobile = mobile;
@@ -2769,6 +2813,30 @@
                 document.getElementById('profile-dob').value = this.state.userDOB || '';
                 document.getElementById('profile-mobile').value = this.state.userMobile || '';
                 document.getElementById('profile-class').value = this.state.userClass || '';
+                const neetProfile = this.neetProfile || {};
+                const optionalProfileFields = {
+                    'profile-neet-target-year': 'targetYear',
+                    'profile-neet-preparation-mode': 'preparationMode',
+                    'profile-neet-coaching': 'coachingInstitute',
+                    'profile-neet-stage': 'currentStage',
+                    'profile-neet-state-city': 'stateCity',
+                    'profile-neet-target-score': 'targetScore',
+                    'profile-neet-study-hours': 'dailyStudyHours',
+                    'profile-neet-weakest-subject': 'weakestSubject',
+                    'profile-neet-test-length': 'preferredTestLength',
+                    'profile-neet-board': 'board',
+                    'profile-neet-dream-college': 'dreamCollegeCategory',
+                    'profile-neet-dream-college-name': 'dreamCollegeName',
+                    'profile-neet-leaderboard-alias': 'leaderboardAlias',
+                    'profile-neet-referral-source': 'referralSource',
+                    'profile-neet-referral-other': 'referralSourceOther'
+                };
+                Object.entries(optionalProfileFields).forEach(([id, field]) => {
+                    const input = document.getElementById(id);
+                    if (input) input.value = neetProfile[field] || '';
+                });
+                document.getElementById('profile-neet-details').hidden = false;
+                document.getElementById('profile-progress-section').hidden = false;
                 this.updateProfilePreview();
                 this.showPage('profile-page');
             },
@@ -3358,6 +3426,12 @@
                 this.flashcardsLoading = true;
                 try {
                     await this.ensureFlashcardsLoaded(force);
+                    this.populatePracticeFilterSelects(
+                        'flashcard-subject-filter',
+                        'flashcard-chapter-filter',
+                        this.flashcards,
+                        this.flashcardFilters
+                    );
                     this.showNextFlashcard();
                 } catch (error) {
                     console.error('Could not load flashcards:', error);
@@ -3377,19 +3451,75 @@
                 this.flashcardsLoaded = true;
             },
 
+            populatePracticeFilterSelects(subjectId, chapterId, records, filters) {
+                const subjectSelect = document.getElementById(subjectId);
+                const chapterSelect = document.getElementById(chapterId);
+                if (!subjectSelect || !chapterSelect) return;
+
+                const subjects = Array.from(new Set(records.map(card => String(card.subject || '').trim()).filter(Boolean)))
+                    .sort((left, right) => left.localeCompare(right));
+                const selectedSubject = subjects.includes(filters.subject) ? filters.subject : 'all';
+                subjectSelect.replaceChildren(new Option('All subjects', 'all'));
+                subjects.forEach(subject => subjectSelect.appendChild(new Option(
+                    subject.charAt(0).toUpperCase() + subject.slice(1),
+                    subject
+                )));
+                subjectSelect.value = selectedSubject;
+
+                const availableChapters = Array.from(new Set(records
+                    .filter(card => selectedSubject === 'all' || String(card.subject || '').trim() === selectedSubject)
+                    .map(card => String(card.chapter || card.topic || 'Uncategorized').trim() || 'Uncategorized')))
+                    .sort((left, right) => left.localeCompare(right));
+                const selectedChapter = availableChapters.includes(filters.chapter) ? filters.chapter : 'all';
+                chapterSelect.replaceChildren(new Option('All chapters', 'all'));
+                availableChapters.forEach(chapter => chapterSelect.appendChild(new Option(chapter, chapter)));
+                chapterSelect.value = selectedChapter;
+                filters.subject = selectedSubject;
+                filters.chapter = selectedChapter;
+            },
+
+            updateFlashcardFilters() {
+                const subjectSelect = document.getElementById('flashcard-subject-filter');
+                const chapterSelect = document.getElementById('flashcard-chapter-filter');
+                if (!subjectSelect || !chapterSelect) return;
+                this.flashcardFilters.subject = subjectSelect.value;
+                this.flashcardFilters.chapter = chapterSelect.value;
+                this.populatePracticeFilterSelects(
+                    'flashcard-subject-filter',
+                    'flashcard-chapter-filter',
+                    this.flashcards,
+                    this.flashcardFilters
+                );
+                this.currentFlashcardId = null;
+                this.flashcardRetryId = null;
+                this.showNextFlashcard();
+            },
+
+            getFilteredFlashcards() {
+                return this.flashcards.filter(card => {
+                    const chapter = String(card.chapter || card.topic || '').trim() || 'Uncategorized';
+                    return (this.flashcardFilters.subject === 'all' ||
+                        String(card.subject || '').trim() === this.flashcardFilters.subject) &&
+                        (this.flashcardFilters.chapter === 'all' || chapter === this.flashcardFilters.chapter);
+                });
+            },
+
             showNextFlashcard() {
                 const progress = document.getElementById('flashcard-progress');
                 const content = document.getElementById('flashcard-content');
                 const nextButton = document.getElementById('next-flashcard-button');
                 if (!progress || !content || !nextButton) return;
                 const mastered = new Set(this.solvedCorrectIds);
-                const available = this.flashcards.filter(card => !mastered.has(card.id));
+                const filteredCards = this.getFilteredFlashcards();
+                const available = filteredCards.filter(card => !mastered.has(card.id));
                 if (!available.length) {
                     this.currentFlashcardId = null;
                     this.currentFlashcardStartedAt = null;
-                    progress.textContent = this.flashcards.length
-                        ? `You have mastered all ${this.flashcards.length} flashcards.`
-                        : 'No flashcards available yet.';
+                    progress.textContent = filteredCards.length
+                        ? `You have mastered all ${filteredCards.length} flashcards in this selection.`
+                        : (this.flashcards.length
+                            ? 'No flashcards match these filters.'
+                            : 'No flashcards available yet.');
                     content.replaceChildren();
                     nextButton.hidden = true;
                     document.getElementById('share-flashcard-challenge').hidden = true;
@@ -3411,12 +3541,14 @@
                 this.currentFlashcardId = card.id;
                 this.currentFlashcardStartedAt = Date.now();
                 this.lastFlashcardChallenge = null;
-                progress.textContent = `${this.solvedCorrectIds.length} mastered · ${this.wrongQueueIds.length} to revisit`;
+                const masteredInSelection = filteredCards.filter(item => mastered.has(item.id)).length;
+                const wrongInSelection = this.wrongQueueIds.filter(id => filteredCards.some(item => item.id === id)).length;
+                progress.textContent = `${masteredInSelection} mastered · ${wrongInSelection} to revisit`;
                 content.replaceChildren();
 
                 const heading = document.createElement('h2');
                 heading.className = 'page-title';
-                heading.textContent = card.topic || card.subject || 'Flashcard';
+                heading.textContent = card.chapter || card.topic || card.subject || 'Flashcard';
                 const question = document.createElement('div');
                 question.className = 'question-text';
                 question.style.margin = '18px 0';
@@ -3441,7 +3573,22 @@
                     const button = document.createElement('button');
                     button.type = 'button';
                     button.className = 'flashcard-option';
-                    button.textContent = `${index + 1}. ${typeof option === 'string' ? option : (option?.text || '')}`;
+                    const optionText = typeof option === 'string' ? option : (option?.text || '');
+                    const label = document.createElement('span');
+                    label.textContent = `${index + 1}. ${optionText}`;
+                    button.appendChild(label);
+                    const optionImagePath = typeof option === 'object' && option ? option.image : '';
+                    if (optionImagePath) {
+                        const optionImageUrl = this.getStorageImageUrl(String(optionImagePath));
+                        if (optionImageUrl) {
+                            const image = document.createElement('img');
+                            image.src = optionImageUrl;
+                            image.alt = `Image for option ${index + 1}`;
+                            image.loading = 'lazy';
+                            image.className = 'flashcard-option-image';
+                            button.appendChild(image);
+                        }
+                    }
                     button.addEventListener('click', () => this.answerFlashcard(index));
                     options.appendChild(button);
                 });
@@ -3485,8 +3632,11 @@
                     : (isCorrect ? 'Correct!' : 'Not quite. Review the highlighted correct answer.');
                 document.getElementById('flashcard-content').appendChild(explanation);
                 this.renderMath(explanation);
+                const filteredCards = this.getFilteredFlashcards();
+                const solvedInSelection = filteredCards.filter(item => this.solvedCorrectIds.includes(item.id)).length;
+                const wrongInSelection = this.wrongQueueIds.filter(id => filteredCards.some(item => item.id === id)).length;
                 document.getElementById('flashcard-progress').textContent =
-                    `${this.solvedCorrectIds.length} mastered · ${this.wrongQueueIds.length} to revisit`;
+                    `${solvedInSelection} mastered · ${wrongInSelection} to revisit`;
                 document.getElementById('next-flashcard-button').hidden = false;
                 document.getElementById('share-flashcard-challenge').hidden = false;
             },
@@ -3562,6 +3712,7 @@
                 return {
                     id: `${String(test.id)}::${questionIndex}`,
                     subject: String(question.subject || 'biology'),
+                    chapter: String(question.chapter || question.topic || 'Uncategorized').trim() || 'Uncategorized',
                     testTitle: String(test.title || 'Mock test'),
                     statement,
                     words,
@@ -3581,6 +3732,24 @@
                         this.normalizeTrapSpotterQuestion(question, test, index)
                     ).filter(Boolean);
                 });
+            },
+
+            shufflePracticeCards(cards) {
+                const shuffled = [...cards];
+                for (let index = shuffled.length - 1; index > 0; index--) {
+                    const swapIndex = Math.floor(Math.random() * (index + 1));
+                    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+                }
+                return shuffled;
+            },
+
+            updateTrapSpotterFilters() {
+                const subjectSelect = document.getElementById('trap-spotter-subject-filter');
+                const chapterSelect = document.getElementById('trap-spotter-chapter-filter');
+                if (!subjectSelect || !chapterSelect) return;
+                this.trapSpotterFilters.subject = subjectSelect.value;
+                this.trapSpotterFilters.chapter = chapterSelect.value;
+                this.startTrapSpotter();
             },
 
             trapSpotterProgressKey() {
@@ -3612,15 +3781,27 @@
             startTrapSpotter() {
                 this.loadTrapSpotterProgress();
                 const allCards = this.getTrapSpotterCards();
+                this.populatePracticeFilterSelects(
+                    'trap-spotter-subject-filter',
+                    'trap-spotter-chapter-filter',
+                    allCards,
+                    this.trapSpotterFilters
+                );
+                const filteredCards = allCards.filter(card =>
+                    (this.trapSpotterFilters.subject === 'all' ||
+                        card.subject === this.trapSpotterFilters.subject) &&
+                    (this.trapSpotterFilters.chapter === 'all' ||
+                        card.chapter === this.trapSpotterFilters.chapter)
+                );
                 const masteredIds = new Set(this.trapSpotterSolvedIds);
-                const cards = allCards.filter(card => !masteredIds.has(card.id));
-                if (this.trapSpotterRetryId) {
-                    cards.sort((left, right) => Number(right.id === this.trapSpotterRetryId) - Number(left.id === this.trapSpotterRetryId));
-                    this.trapSpotterRetryId = null;
-                }
+                const retryCard = filteredCards.find(card => card.id === this.trapSpotterRetryId);
+                const unmasteredCards = filteredCards.filter(card => !masteredIds.has(card.id));
+                const cards = this.shufflePracticeCards(unmasteredCards.filter(card => card.id !== retryCard?.id));
+                if (retryCard && !masteredIds.has(retryCard.id)) cards.unshift(retryCard);
+                this.trapSpotterRetryId = null;
                 this.trapSpotterSession = {
                     cards,
-                    totalCards: allCards.length,
+                    totalCards: filteredCards.length,
                     index: 0,
                     correct: 0,
                     streak: 0,

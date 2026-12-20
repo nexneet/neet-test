@@ -391,6 +391,84 @@
             margin-top: 16px;
         }
 
+        .admin-quick-nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin: 0 0 16px;
+            padding: 10px 0;
+            background: var(--background);
+        }
+
+        .admin-quick-nav a {
+            flex: 0 0 auto;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .admin-quick-nav a:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .admin-collapsible-panel {
+            scroll-margin-top: 70px;
+        }
+
+        .admin-collapsible-panel > h2 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .admin-panel-toggle {
+            flex: 0 0 auto;
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .admin-collapsed > :not(h2) {
+            display: none !important;
+        }
+
+        .admin-form-details {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #fbfcff;
+        }
+
+        .admin-form-details > summary {
+            color: var(--navy);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .admin-version {
+            display: inline-block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
         .metadata-fieldset {
             min-width: 0;
             padding: 12px;
@@ -784,15 +862,26 @@
     <div id="admin-app" class="admin-shell" hidden>
         <header class="topbar">
             <div>
-                <h1>Test &amp; Image Uploader</h1>
-                <p id="active-admin-label" class="subtle">Manage test documents and question images.</p>
+                <h1>NEET Content Admin</h1>
+                <p id="active-admin-label" class="subtle">Manage tests, practice cards, and images.</p>
+                <span class="admin-version">v1.4.0</span>
             </div>
             <button id="lock-button" class="btn btn-quiet" type="button">
                 <i class="fa-solid fa-lock" aria-hidden="true"></i> Lock / Logout
             </button>
         </header>
 
-        <section id="student-progress-panel" class="panel student-progress-panel" hidden
+        <nav class="admin-quick-nav" aria-label="Admin sections">
+            <a href="#test-upload-panel">Test setup</a>
+            <a href="#flashcard-upload-panel">Flashcards</a>
+            <a href="#flashcard-image-attach-panel">Flashcard images</a>
+            <a href="#test-image-attach-panel">Test images</a>
+            <a href="#doubt-moderation-panel">Doubts</a>
+            <a href="#student-progress-panel">Student lookup</a>
+            <a href="#existing-tests-panel">Existing tests</a>
+        </nav>
+
+        <section id="student-progress-panel" class="panel student-progress-panel admin-collapsible-panel admin-collapsed" hidden
             aria-labelledby="student-progress-heading">
             <h2 id="student-progress-heading">Student XP &amp; Attempt Lookup</h2>
             <p class="panel-intro">Read-only lookup by exact email for current rank progress and saved attempt XP/screen-leave details. Student profiles are not listable or editable from this tool.</p>
@@ -831,7 +920,7 @@
                     <div id="owner-admin-list" class="owner-user-list" aria-live="polite"></div>
                 </section>
 
-                <section class="panel" aria-labelledby="test-upload-heading">
+                <section id="test-upload-panel" class="panel admin-collapsible-panel" aria-labelledby="test-upload-heading">
                     <h2 id="test-upload-heading">Test Details &amp; JSON Upload</h2>
                     <p class="panel-intro">Set the student-facing details and categories here, then upload one or more question JSON files.</p>
                     <div class="two-column-fields">
@@ -859,7 +948,9 @@
                         <textarea id="admin-test-description" class="test-description-input" maxlength="500"
                             placeholder="A short note students will see on the test card."></textarea>
                     </div>
-                    <div class="test-metadata-grid" aria-label="Student test categories">
+                    <details class="admin-form-details">
+                        <summary>Test categories and chapters</summary>
+                        <div class="test-metadata-grid" aria-label="Student test categories">
                         <fieldset class="metadata-fieldset">
                             <legend>Subjects</legend>
                             <div class="metadata-options">
@@ -913,8 +1004,8 @@
                                 <label class="metadata-option"><input type="checkbox" name="admin-difficulty" value="difficult"> Difficult</label>
                             </div>
                         </fieldset>
-                    </div>
-                    <div class="two-column-fields" style="margin-top: 14px;">
+                        </div>
+                        <div class="two-column-fields" style="margin-top: 14px;">
                         <div class="field-group">
                             <label for="admin-test-chapters">Chapters / units</label>
                             <input id="admin-test-chapters" type="text" placeholder="Comma-separated, e.g. Kinematics, Laws of Motion">
@@ -923,8 +1014,11 @@
                             <label for="admin-test-tags">Extra filter tags</label>
                             <input id="admin-test-tags" type="text" placeholder="Comma-separated, e.g. formula practice, exam week">
                         </div>
-                    </div>
+                        </div>
+                    </details>
                     <p class="help-text">Question count is taken from the uploaded question set. Name, duration, and categories above are saved from this admin form, not from the JSON.</p>
+                    <details class="admin-form-details">
+                        <summary>Question JSON upload</summary>
                     <div id="sample-mark-field" class="field-group sample-test-field" hidden>
                         <label for="admin-is-sample">
                             <input id="admin-is-sample" type="checkbox">
@@ -945,9 +1039,10 @@
                         <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Upload JSON to Firestore
                     </button>
                     <div id="admin-status" class="status" role="status" aria-live="polite"></div>
+                    </details>
                 </section>
 
-                <section class="panel" style="margin-top:18px;" aria-labelledby="image-upload-heading">
+                <section id="flashcard-upload-panel" class="panel admin-collapsible-panel admin-collapsed" style="margin-top:18px;" aria-labelledby="flashcard-upload-heading">
                     <h2 id="flashcard-upload-heading">Single / Small-Batch Flashcard JSON</h2>
                     <p class="panel-intro">Upload one flashcard or a small JSON batch directly to the student practice collection. Common formatting mistakes are auto-fixed; invalid or ambiguous question data is rejected.</p>
                     <div class="field-group">
@@ -964,7 +1059,41 @@
                     <div id="flashcard-admin-status" class="status" role="status" aria-live="polite"></div>
                 </section>
 
-                <section id="doubt-moderation-panel" class="panel" style="margin-top:18px;" aria-labelledby="doubt-moderation-heading">
+                <section id="flashcard-image-attach-panel" class="panel admin-collapsible-panel admin-collapsed" style="margin-top:18px;" aria-labelledby="flashcard-image-attach-heading">
+                    <h2 id="flashcard-image-attach-heading">Attach an Image to a Flashcard</h2>
+                    <p class="panel-intro">Select an existing flashcard, then attach an image to its question or one of its answer options.</p>
+                    <div class="two-column-fields">
+                        <div class="field-group">
+                            <label for="attach-flashcard-card">Flashcard</label>
+                            <select id="attach-flashcard-card">
+                                <option value="">Select a flashcard</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="attach-flashcard-target">Attach image to</label>
+                            <select id="attach-flashcard-target">
+                                <option value="question">Question image</option>
+                                <option value="option">Answer option</option>
+                            </select>
+                        </div>
+                        <div class="field-group" id="attach-flashcard-option-group" hidden>
+                            <label for="attach-flashcard-option">Answer option</label>
+                            <select id="attach-flashcard-option" disabled>
+                                <option value="">Select a flashcard first</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-group" style="margin-top:14px;">
+                        <label for="attach-flashcard-file">Image file</label>
+                        <input id="attach-flashcard-file" type="file" accept="image/*">
+                    </div>
+                    <button id="attach-flashcard-button" class="btn btn-primary" type="button" style="margin-top:14px;">
+                        <i class="fa-solid fa-image" aria-hidden="true"></i> Upload and Attach Image
+                    </button>
+                    <div id="attach-flashcard-status" class="status" role="status" aria-live="polite"></div>
+                </section>
+
+                <section id="doubt-moderation-panel" class="panel admin-collapsible-panel admin-collapsed" style="margin-top:18px;" aria-labelledby="doubt-moderation-heading">
                     <h2 id="doubt-moderation-heading">Doubt &amp; Explanation Queue</h2>
                     <p class="panel-intro">Pending doubts are prioritized by student requests and wrong answers. Publish an official explanation or reject the request.</p>
                     <button id="refresh-doubt-queue" class="btn btn-quiet" type="button">Refresh queue</button>
@@ -972,7 +1101,7 @@
                     <div id="doubt-queue-list" class="test-list" aria-live="polite"></div>
                 </section>
 
-                <section class="panel" style="margin-top:18px;" aria-labelledby="attach-question-image-heading">
+                <section id="test-image-attach-panel" class="panel admin-collapsible-panel admin-collapsed" style="margin-top:18px;" aria-labelledby="attach-question-image-heading">
                     <h2 id="attach-question-image-heading">Attach an Image to a Question</h2>
                     <p class="panel-intro">Choose an existing test, question, and optionally an answer option. The uploaded image URL is saved directly on that question—no filename numbering or JSON edits needed.</p>
                     <div class="two-column-fields">
@@ -1012,7 +1141,7 @@
                     <div id="attach-image-status" class="status" role="status" aria-live="polite"></div>
                 </section>
 
-                <section class="panel" style="margin-top:18px;" aria-labelledby="image-upload-heading">
+                <section id="sequential-image-upload-panel" class="panel admin-collapsible-panel admin-collapsed" style="margin-top:18px;" aria-labelledby="image-upload-heading">
                     <h2 id="image-upload-heading">Sequential Image Uploader</h2>
                     <p class="panel-intro">Select a folder or image files. Uploads run one at a time, keep their subject subfolder paths, and save versioned image URLs to the test automatically.</p>
                     <div class="field-group">
@@ -1042,7 +1171,7 @@
                 </section>
             </div>
 
-            <aside class="panel existing-tests" aria-labelledby="existing-tests-heading">
+            <aside id="existing-tests-panel" class="panel existing-tests admin-collapsible-panel admin-collapsed" aria-labelledby="existing-tests-heading">
                 <h2 id="existing-tests-heading">Existing Tests</h2>
                 <p class="panel-intro">Select a test to pre-fill its details, categories, and image folder.</p>
                 <div id="existing-tests-list" class="test-list" aria-live="polite">
@@ -1244,6 +1373,7 @@
             role: null,
             pendingSampleDeletion: null,
             testsById: new Map(),
+            flashcardsById: new Map(),
 
             studentRankForXp(totalXp) {
                 const ranks = [
@@ -1458,6 +1588,7 @@
                 document.getElementById('upload-flashcards-button').disabled = isUploading;
                 document.getElementById('upload-images-button').disabled = isUploading;
                 document.getElementById('attach-image-button').disabled = isUploading;
+                document.getElementById('attach-flashcard-button').disabled = isUploading;
                 if (!isUploading && this.logoutAfterUpload) {
                     this.logoutAfterUpload = false;
                     this.lock();
@@ -1623,6 +1754,15 @@
                     document.getElementById('sample-cleanup-panel').hidden = this.role !== 'owner';
                     document.getElementById('student-progress-panel').hidden = false;
                     await this.loadExistingTests();
+                    try {
+                        await this.loadExistingFlashcards();
+                    } catch (error) {
+                        console.error('Could not load flashcards for image attachment:', error);
+                        this.setFlashcardImageAttachmentStatus(
+                            `Could not load flashcards: ${error.message || 'Firestore request failed.'}`,
+                            'error'
+                        );
+                    }
                     await this.loadDoubtQueue();
                     if (this.role === 'owner') {
                         await this.loadAdmins();
@@ -1852,6 +1992,52 @@
                     optionSelect.appendChild(new Option(`Option ${index + 1}${summary ? ` · ${summary}` : ''}`, String(index)));
                 });
                 optionSelect.disabled = false;
+            },
+
+            setFlashcardImageAttachmentStatus(message, type = 'info') {
+                const status = document.getElementById('attach-flashcard-status');
+                status.textContent = message;
+                status.dataset.type = type;
+            },
+
+            populateFlashcardImageAttachmentCards(selectedId = document.getElementById('attach-flashcard-card').value) {
+                const select = document.getElementById('attach-flashcard-card');
+                select.replaceChildren(new Option('Select a flashcard', ''));
+                Array.from(this.flashcardsById.values())
+                    .sort((a, b) => String(a.question || a.text || a.id).localeCompare(String(b.question || b.text || b.id)))
+                    .forEach(card => {
+                        const prompt = String(card.question || card.text || '').replace(/\s+/g, ' ').trim();
+                        const shortPrompt = prompt.length > 72 ? `${prompt.slice(0, 69)}...` : prompt;
+                        const label = `${String(card.subject || 'unknown')} · ${String(card.chapter || card.topic || 'Uncategorized')} · ${shortPrompt}`;
+                        select.appendChild(new Option(label, card.id));
+                    });
+                select.value = this.flashcardsById.has(selectedId) ? selectedId : '';
+                this.populateFlashcardImageAttachmentOptions();
+            },
+
+            populateFlashcardImageAttachmentOptions() {
+                const select = document.getElementById('attach-flashcard-option');
+                const card = this.flashcardsById.get(document.getElementById('attach-flashcard-card').value);
+                select.replaceChildren(new Option(card ? 'Select an option' : 'Select a flashcard first', ''));
+                if (!card || !Array.isArray(card.options)) {
+                    select.disabled = true;
+                    return;
+                }
+                card.options.forEach((option, index) => {
+                    const text = typeof option === 'string' ? option : String(option?.text || '');
+                    const summary = text.length > 60 ? `${text.slice(0, 57)}...` : text;
+                    select.appendChild(new Option(`Option ${index + 1}${summary ? ` · ${summary}` : ''}`, String(index)));
+                });
+                select.disabled = false;
+            },
+
+            async loadExistingFlashcards() {
+                const snapshot = await getDocs(collection(db, 'flashcards'));
+                this.flashcardsById = new Map(snapshot.docs.map(cardDoc => [
+                    cardDoc.id,
+                    { ...cardDoc.data(), id: cardDoc.id }
+                ]));
+                this.populateFlashcardImageAttachmentCards();
             },
 
             async loadExistingTests() {
@@ -2326,6 +2512,7 @@
                                 subject,
                                 explanation: String(raw.explanation || ''),
                                 topic: String(raw.topic || ''),
+                                chapter: String(raw.chapter || raw.topic || '').trim(),
                                 image,
                                 difficulty: String(raw.difficulty || '')
                             });
@@ -2334,12 +2521,18 @@
                     if (!questions.length) throw new Error('No flashcards were found in the selected JSON.');
                     if (questions.length > 500) throw new Error('Upload no more than 500 flashcards in a single batch.');
                     const batch = writeBatch(db);
-                    questions.forEach(question => batch.set(doc(collection(db, 'flashcards')), {
-                        ...question,
-                        createdAt: serverTimestamp(),
-                        createdBy: this.currentUser.uid
-                    }));
+                    const uploadedCards = questions.map(question => {
+                        const cardRef = doc(collection(db, 'flashcards'));
+                        batch.set(cardRef, {
+                            ...question,
+                            createdAt: serverTimestamp(),
+                            createdBy: this.currentUser.uid
+                        });
+                        return { ...question, id: cardRef.id };
+                    });
                     await batch.commit();
+                    uploadedCards.forEach(card => this.flashcardsById.set(card.id, card));
+                    this.populateFlashcardImageAttachmentCards();
                     fileInput.value = '';
                     pasteInput.value = '';
                     status.textContent = `Uploaded ${questions.length} flashcard${questions.length === 1 ? '' : 's'}.`;
@@ -2855,8 +3048,103 @@
                 } finally {
                     this.setUploading(false);
                 }
+            },
+
+            async uploadAndAttachFlashcardImage() {
+                if (this.isUploading) return;
+                const cardId = document.getElementById('attach-flashcard-card').value;
+                const target = document.getElementById('attach-flashcard-target').value;
+                const optionValue = document.getElementById('attach-flashcard-option').value;
+                const optionIndex = Number(optionValue);
+                const file = document.getElementById('attach-flashcard-file').files?.[0];
+                const card = this.flashcardsById.get(cardId);
+                if (!card) {
+                    this.setFlashcardImageAttachmentStatus('Select an existing flashcard.', 'error');
+                    return;
+                }
+                if (target === 'option' &&
+                    (!Array.isArray(card.options) || optionValue === '' || !Number.isInteger(optionIndex) ||
+                        optionIndex < 0 || optionIndex >= card.options.length)) {
+                    this.setFlashcardImageAttachmentStatus('Select an answer option.', 'error');
+                    return;
+                }
+                if (target === 'option') {
+                    const selectedOption = card.options[optionIndex];
+                    if (typeof selectedOption !== 'string' &&
+                        (!selectedOption || typeof selectedOption !== 'object' || Array.isArray(selectedOption))) {
+                        this.setFlashcardImageAttachmentStatus('The selected answer option cannot store an image.', 'error');
+                        return;
+                    }
+                }
+                if (target !== 'question' && target !== 'option') {
+                    this.setFlashcardImageAttachmentStatus('Choose whether the image belongs to the question or an option.', 'error');
+                    return;
+                }
+                if (!file || !file.type.startsWith('image/')) {
+                    this.setFlashcardImageAttachmentStatus('Choose a valid image file.', 'error');
+                    return;
+                }
+
+                this.setUploading(true);
+                this.setFlashcardImageAttachmentStatus('Uploading image and attaching it to the selected flashcard...', 'info');
+                try {
+                    const folder = this.normalizeStorageFolder('Flashcards');
+                    if (!folder) throw new Error('The flashcard image folder is invalid.');
+                    const publicId = `attached/flashcard_${target}_${Date.now()}`;
+                    const uploadResult = await this.uploadFileToCloudinary(file, publicId, folder);
+                    if (typeof uploadResult.secure_url !== 'string' || !uploadResult.secure_url || !uploadResult.version) {
+                        throw new Error('Cloudinary did not return a versioned image URL.');
+                    }
+
+                    let updatedCard;
+                    if (target === 'option') {
+                        const options = [...card.options];
+                        const selectedOption = options[optionIndex];
+                        options[optionIndex] = typeof selectedOption === 'string'
+                            ? { text: selectedOption, image: uploadResult.secure_url }
+                            : { ...selectedOption, image: uploadResult.secure_url };
+                        await setDoc(doc(db, 'flashcards', cardId), { options }, { merge: true });
+                        updatedCard = { ...card, options };
+                    } else {
+                        await setDoc(doc(db, 'flashcards', cardId), { image: uploadResult.secure_url }, { merge: true });
+                        updatedCard = { ...card, image: uploadResult.secure_url };
+                    }
+
+                    this.flashcardsById.set(cardId, updatedCard);
+                    document.getElementById('attach-flashcard-file').value = '';
+                    this.setFlashcardImageAttachmentStatus(
+                        `Image attached to the ${target === 'option' ? `option ${optionIndex + 1}` : 'question'} in this flashcard.`,
+                        'success'
+                    );
+                    this.populateFlashcardImageAttachmentCards(cardId);
+                } catch (error) {
+                    console.error('Could not upload and attach flashcard image:', error);
+                    this.setFlashcardImageAttachmentStatus(error.message || 'Image upload or attachment failed.', 'error');
+                } finally {
+                    this.setUploading(false);
+                }
             }
         };
+
+        document.querySelectorAll('.admin-collapsible-panel').forEach(panel => {
+            const heading = Array.from(panel.children).find(child => child.tagName === 'H2');
+            if (!heading) return;
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'admin-panel-toggle';
+            toggle.setAttribute('aria-controls', panel.id);
+            const updateToggle = () => {
+                const expanded = !panel.classList.contains('admin-collapsed');
+                toggle.textContent = expanded ? 'Collapse' : 'Expand';
+                toggle.setAttribute('aria-expanded', String(expanded));
+            };
+            toggle.addEventListener('click', () => {
+                panel.classList.toggle('admin-collapsed');
+                updateToggle();
+            });
+            heading.appendChild(toggle);
+            updateToggle();
+        });
 
         document.getElementById('access-form').addEventListener('submit', event => {
             event.preventDefault();
@@ -2885,6 +3173,16 @@
         });
         document.getElementById('attach-image-button').addEventListener('click', () => {
             void adminApp.uploadAndAttachQuestionImage();
+        });
+        document.getElementById('attach-flashcard-card').addEventListener('change', () => {
+            adminApp.populateFlashcardImageAttachmentOptions();
+        });
+        document.getElementById('attach-flashcard-target').addEventListener('change', event => {
+            document.getElementById('attach-flashcard-option-group').hidden = event.target.value !== 'option';
+            adminApp.populateFlashcardImageAttachmentOptions();
+        });
+        document.getElementById('attach-flashcard-button').addEventListener('click', () => {
+            void adminApp.uploadAndAttachFlashcardImage();
         });
         document.getElementById('upload-json-button').addEventListener('click', () => adminApp.uploadTestJson());
         document.getElementById('upload-flashcards-button').addEventListener('click', () => adminApp.uploadFlashcards());

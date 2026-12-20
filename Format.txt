@@ -76,6 +76,7 @@ correct : zero-based correct option index (0, 1, 2, ...)
 
 Optional question fields:
 
+- chapter: chapter label for filtering Trap Spotter practice (add it to every question when a test covers multiple chapters)
 - type: direct / assertion-reason / match / statement / passage / diagram / equation / numerical / scenario
 - assertion or assertionText; reason or reasonText
 - columnA, list1, or leftColumn; columnB, list2, or rightColumn
@@ -235,7 +236,9 @@ Optional fields:
 
 - explanation: explanation shown immediately after an answer (plain text or LaTeX)
 - topic: topic label
+- chapter: chapter label shown in practice filters; when omitted, the uploader uses topic as the chapter label
 - image: HTTPS image URL or relative Cloudinary public ID
+- options[i].image: HTTPS image URL or relative Cloudinary public ID for an answer-option image
 - difficulty: difficulty label
 
 Example:
@@ -253,6 +256,16 @@ Example:
 ]
 
 Do not include student/admin personal data, credentials, or app configuration in flashcard JSON.
+
+Flashcard images can also be attached after upload without changing JSON: open Admin > Flashcard images, select the existing card and Question image or Answer option, then upload an image. The Cloudinary URL is saved directly to that flashcard.
+
+Practice filters, profiles, and release v1.4.0
+
+- Flashcards and Trap Spotter have subject and chapter filters. Flashcards are selected randomly; Trap Spotter statements are shuffled at the start of each drill or restart.
+- Flashcard filters use `subject` plus `chapter`; if `chapter` is omitted, `topic` is used. Trap Spotter filters use each question's optional `chapter` (or `topic`). Questions without a chapter are listed as Uncategorized; a test's multi-chapter list is not used to guess an individual question's chapter.
+- XP and rank progress are shown in Edit Profile, not on the test dashboard. The profile theme selector is in the same section.
+- Optional preparation details are collected only when editing a complete profile, not during initial account setup. They are stored under the student's `neetProfile` object and may include target year, preparation mode, coaching institute, current stage, state/city, target score, daily self-study hours, weakest subject, preferred test length, board, college target, leaderboard alias, and referral source.
+- The admin page has section shortcuts and collapsible panels to reduce scrolling. Test categories and JSON upload controls are grouped in expandable sections.
 
 Doubt moderation data is app-managed and does not belong in question JSON. Student requests are grouped by test ID and question index. Only admins publish official explanations (text/LaTeX, HTTPS link, and/or HTTPS image).
 

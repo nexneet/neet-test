@@ -33,14 +33,6 @@
                     </div>
                 </div>
                 <div class="dashboard-profile-tools">
-                    <label class="theme-switcher-pill" for="dashboard-theme-switcher">
-                        <i class="fa fa-palette" aria-hidden="true"></i>
-                        <span>Theme</span>
-                        <select id="dashboard-theme-switcher" aria-label="Dashboard color theme"
-                            onchange="app.selectTheme(this.value)">
-                            <option value="default">Default</option>
-                        </select>
-                    </label>
                     <div class="dashboard-profile-wrap">
                     <button id="dashboard-profile-toggle" class="dashboard-profile-trigger" type="button"
                         aria-label="Open profile menu" title="Profile menu" aria-haspopup="menu" aria-expanded="false"
@@ -69,7 +61,6 @@
                 <button class="btn btn-ghost" type="button" style="margin-top:14px;"
                     onclick="app.startMistakeRetry()">Retry My Mistakes</button>
             </div>
-            <section id="rank-progress-card" class="rank-progress-card" aria-label="Future Doctor rank progress"></section>
             <div class="dashboard-filters" role="group" aria-label="Filter tests by status">
                 <button class="dashboard-filter active" type="button" data-status-filter="all" aria-pressed="true"
                     onclick="app.filterTestStatus('all')">
@@ -96,8 +87,8 @@
             <div id="test-selector-list" class="dashboard-grid"></div>
             <section id="app-about-section" class="page-card" style="margin-top:18px;">
                 <h2 class="page-title" style="font-size:1.15rem;">About NexNEET &amp; latest update</h2>
-                <p class="page-subtitle">Version <strong data-app-version>v1.3.3</strong></p>
-                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Students can access only their own test and session history.</span></p>
+                <p class="page-subtitle">Version <strong data-app-version>v1.4.0</strong></p>
+                <p class="page-subtitle">Latest changes: <span data-app-release-summary>Optional NEET profile details, randomized practice filters, and flashcard image attachments.</span></p>
             </section>
         </main>
     </div>
@@ -126,6 +117,18 @@
                 </div>
                 <button class="btn btn-ghost" type="button" onclick="app.loadFlashcards(true)">Refresh</button>
             </div>
+            <div class="practice-filter-bar" role="group" aria-label="Filter flashcards">
+                <label for="flashcard-subject-filter">Subject
+                    <select id="flashcard-subject-filter" onchange="app.updateFlashcardFilters()">
+                        <option value="all">All subjects</option>
+                    </select>
+                </label>
+                <label for="flashcard-chapter-filter">Chapter
+                    <select id="flashcard-chapter-filter" onchange="app.updateFlashcardFilters()">
+                        <option value="all">All chapters</option>
+                    </select>
+                </label>
+            </div>
             <section id="flashcard-card" class="card" style="max-width:760px;margin:0 auto;">
                 <div id="flashcard-progress" class="page-subtitle" role="status">Loading flashcards…</div>
                 <div id="flashcard-content"></div>
@@ -148,6 +151,18 @@
                     <p class="page-subtitle">Tap the incorrect word in each statement, or choose No Error.</p>
                 </div>
                 <button class="btn btn-ghost" type="button" onclick="app.startTrapSpotter()">Restart</button>
+            </div>
+            <div class="practice-filter-bar" role="group" aria-label="Filter Trap Spotter statements">
+                <label for="trap-spotter-subject-filter">Subject
+                    <select id="trap-spotter-subject-filter" onchange="app.updateTrapSpotterFilters()">
+                        <option value="all">All subjects</option>
+                    </select>
+                </label>
+                <label for="trap-spotter-chapter-filter">Chapter
+                    <select id="trap-spotter-chapter-filter" onchange="app.updateTrapSpotterFilters()">
+                        <option value="all">All chapters</option>
+                    </select>
+                </label>
             </div>
             <section class="page-card" style="max-width:820px;margin:0 auto;">
                 <div id="trap-spotter-progress" class="page-subtitle" role="status" aria-live="polite"></div>

@@ -217,6 +217,158 @@
                                 and exam screen.</div>
                         </div>
                     </div>
+                    <section id="profile-progress-section" class="profile-extra-section" hidden
+                        aria-labelledby="profile-progress-heading">
+                        <div class="profile-section-heading">
+                            <div>
+                                <h3 id="profile-progress-heading">Study rewards</h3>
+                                <p class="page-subtitle">Your practice XP, rank, and unlocked themes.</p>
+                            </div>
+                            <label class="theme-switcher-pill" for="dashboard-theme-switcher">
+                                <i class="fa fa-palette" aria-hidden="true"></i>
+                                <span>Theme</span>
+                                <select id="dashboard-theme-switcher" aria-label="Profile color theme"
+                                    onchange="app.selectTheme(this.value)">
+                                    <option value="default">Default</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="rank-progress-card" class="rank-progress-card"
+                            aria-label="Future Doctor rank progress"></div>
+                    </section>
+                    <section id="profile-neet-details" class="profile-extra-section" hidden
+                        aria-labelledby="profile-neet-details-heading">
+                        <div class="profile-section-heading">
+                            <div>
+                                <h3 id="profile-neet-details-heading">NEET preparation details <span class="optional-tag">Optional</span></h3>
+                                <p class="page-subtitle">Share only what you’re comfortable with. These details help personalize your preparation experience.</p>
+                            </div>
+                        </div>
+                        <div class="profile-details-grid">
+                            <div>
+                                <label class="profile-label" for="profile-neet-target-year">Target NEET year</label>
+                                <input id="profile-neet-target-year" type="number" min="2026" max="2040" placeholder="e.g. 2027">
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-preparation-mode">Preparation mode</label>
+                                <select id="profile-neet-preparation-mode">
+                                    <option value="">Select (optional)</option>
+                                    <option value="self-study">Self-study</option>
+                                    <option value="online-coaching">Online coaching</option>
+                                    <option value="offline-coaching">Offline coaching</option>
+                                    <option value="hybrid">Hybrid</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-stage">Current preparation stage</label>
+                                <select id="profile-neet-stage">
+                                    <option value="">Select (optional)</option>
+                                    <option value="class-11">Class 11</option>
+                                    <option value="class-12">Class 12</option>
+                                    <option value="dropper-1">Dropper (1st attempt)</option>
+                                    <option value="dropper-2-plus">Dropper (2nd+ attempt)</option>
+                                    <option value="exploring">Just exploring</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-coaching">Coaching institute</label>
+                                <input id="profile-neet-coaching" type="text" maxlength="100" placeholder="Optional">
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-state-city">State / city</label>
+                                <input id="profile-neet-state-city" type="text" maxlength="100" placeholder="Optional">
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-target-score">Target score range</label>
+                                <select id="profile-neet-target-score">
+                                    <option value="">Select (optional)</option>
+                                    <option value="650-plus">650+</option>
+                                    <option value="600-649">600–649</option>
+                                    <option value="550-599">550–599</option>
+                                    <option value="under-550">Under 550</option>
+                                    <option value="exploring">Still exploring</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-study-hours">Daily self-study hours</label>
+                                <select id="profile-neet-study-hours">
+                                    <option value="">Select (optional)</option>
+                                    <option value="under-2">Under 2 hours</option>
+                                    <option value="2-4">2–4 hours</option>
+                                    <option value="4-6">4–6 hours</option>
+                                    <option value="6-8">6–8 hours</option>
+                                    <option value="over-8">More than 8 hours</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-weakest-subject">Weakest subject</label>
+                                <select id="profile-neet-weakest-subject">
+                                    <option value="">Select (optional)</option>
+                                    <option value="physics">Physics</option>
+                                    <option value="physical-chemistry">Physical Chemistry</option>
+                                    <option value="organic-chemistry">Organic Chemistry</option>
+                                    <option value="inorganic-chemistry">Inorganic Chemistry</option>
+                                    <option value="botany">Botany</option>
+                                    <option value="zoology">Zoology</option>
+                                    <option value="none">None / balanced</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-test-length">Preferred test length</label>
+                                <select id="profile-neet-test-length">
+                                    <option value="">Select (optional)</option>
+                                    <option value="quick-drill">Quick drill (15–30 questions)</option>
+                                    <option value="chapter-test">Chapter test (30–60 questions)</option>
+                                    <option value="full-mock">Full mock test</option>
+                                    <option value="no-preference">No preference</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-board">School board</label>
+                                <select id="profile-neet-board">
+                                    <option value="">Select (optional)</option>
+                                    <option value="cbse">CBSE</option>
+                                    <option value="isc">ISC</option>
+                                    <option value="state-board">State board</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-dream-college">Dream college target</label>
+                                <select id="profile-neet-dream-college">
+                                    <option value="">Select (optional)</option>
+                                    <option value="aiims">AIIMS</option>
+                                    <option value="state-gmc">State government medical college</option>
+                                    <option value="private-deemed">Private / deemed college</option>
+                                    <option value="any-gmc">Any government medical college</option>
+                                    <option value="exploring">Still exploring</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-dream-college-name">Specific college (optional)</label>
+                                <input id="profile-neet-dream-college-name" type="text" maxlength="100" placeholder="e.g. KGMU">
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-leaderboard-alias">Leaderboard alias (optional)</label>
+                                <input id="profile-neet-leaderboard-alias" type="text" maxlength="32" placeholder="Display name for future leaderboards">
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-referral-source">How did you hear about NexNEET?</label>
+                                <select id="profile-neet-referral-source">
+                                    <option value="">Select (optional)</option>
+                                    <option value="friend">Friend / referral</option>
+                                    <option value="messaging-group">WhatsApp / Telegram group</option>
+                                    <option value="social-media">YouTube / Instagram</option>
+                                    <option value="search">Google search</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="profile-label" for="profile-neet-referral-other">Other referral source</label>
+                                <input id="profile-neet-referral-other" type="text" maxlength="100" placeholder="Optional">
+                            </div>
+                        </div>
+                    </section>
                 </div>
             </div>
         </main>
