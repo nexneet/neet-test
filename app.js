@@ -4312,9 +4312,12 @@
                 if (q?.hasImage !== true || !this.selectedTest?.imageFolder || !q.subject) return '';
                 const width = Math.max(20, Math.min(100, Math.round(this.state.imageScale * 100)));
                 const subject = q.subject.toLowerCase();
-                const src = this.getCloudinaryUrl(`${this.selectedTest.imageFolder}/${subject}/q${qIndex + 1}.png`);
+                const imagePath = `${this.selectedTest.imageFolder}/${subject}/q${qIndex + 1}`;
+                const srcCandidates = this.getStorageImageCandidates(imagePath, this.selectedTest);
+                if (!srcCandidates.length) return '';
                 this.imagePendingLoads += 1;
-                return `<img class="question-image" src="${src}" alt="Question ${qIndex + 1} figure" style="width:${width}%;display:none" data-render-token="${renderToken}" data-src-index="0" data-srcs="${src}" onload="app.handleImageLoaded(true,false,${renderToken},this)" onerror="app.tryNextImageSrc(this)">`;
+                const srcAttr = srcCandidates.map(src => src.replace(/"/g, '&quot;')).join('||');
+                return `<img class="question-image" src="${srcCandidates[0]}" alt="Question ${qIndex + 1} figure" style="width:${width}%;display:none" data-render-token="${renderToken}" data-src-index="0" data-srcs="${srcAttr}" onload="app.handleImageLoaded(true,false,${renderToken},this)" onerror="app.tryNextImageSrc(this)">`;
             },
 
             getOptionImageMarkup(qIndex, optIndex, renderToken = this.state.currentView === 'test-interface' ? this.imageRenderToken : -1) {
@@ -6038,7 +6041,10 @@
                 const imageFolder = test?.imageFolder || test?.imagePath || test?.id;
                 if (question?.hasImage === true && imageFolder && question.subject) {
                     const normalizedFolder = this.normalizeStorageFolder(imageFolder);
-                    return [this.getCloudinaryUrl(`${normalizedFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}.png`)];
+                    return this.getStorageImageCandidates(
+                        `${normalizedFolder}/${String(question.subject).toLowerCase()}/q${questionIndex + 1}`,
+                        test
+                    );
                 }
                 const explicitImage = question?.image || question?.img || question?.imageUrl || '';
                 return explicitImage ? this.getStorageImageCandidates(explicitImage, test) : [];
