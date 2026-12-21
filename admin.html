@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEET UG 2027 Admin Uploader</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
@@ -68,10 +69,19 @@
             height: 48px;
             margin-bottom: 18px;
             place-items: center;
-            border-radius: 14px;
-            background: #eef2ff;
-            color: var(--accent);
-            font-size: 20px;
+        }
+
+        .brand-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .site-logo {
+            width: 32px;
+            height: 32px;
+            flex: 0 0 auto;
+            object-fit: contain;
         }
 
         h1,
@@ -251,6 +261,9 @@
         }
 
         .topbar h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             margin-bottom: 5px;
             font-size: 25px;
         }
@@ -887,7 +900,7 @@
 <body>
     <main id="access-screen" class="access-screen">
         <form id="access-form" class="access-card">
-            <div class="brand-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="brand-icon"><img src="logo.png" alt="NexNEET logo"></div>
             <h1>Admin Sign In</h1>
             <p class="subtle">Sign in with the email and password for your Firebase Authentication admin account.</p>
             <label for="admin-email">Admin email</label>
@@ -903,7 +916,7 @@
     <div id="admin-app" class="admin-shell" hidden>
         <header class="topbar">
             <div>
-                <h1>NEET Content Admin</h1>
+                <h1><img class="site-logo" src="logo.png" alt="">NEET Content Admin</h1>
                 <p id="active-admin-label" class="subtle">Manage tests, practice cards, and images.</p>
                 <span class="admin-version">v2.0.0</span>
             </div>

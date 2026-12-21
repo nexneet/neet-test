@@ -32,6 +32,13 @@
             overflow-y: auto;
         }
 
+        .site-logo {
+            width: 32px;
+            height: 32px;
+            flex: 0 0 auto;
+            object-fit: contain;
+        }
+
         body[data-theme="scrubs-green"] {
             --accent: #15803d;
             --accent-soft: #dcfce7;
@@ -751,6 +758,9 @@
         }
 
         .dashboard-portal-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             color: var(--navy-deep);
             font-size: 13px;
             font-weight: 800;
@@ -2576,11 +2586,21 @@
         }
 
         .landing-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
             color: var(--navy-deep);
             font-size: 17px;
             font-weight: 700;
             text-decoration: none;
             white-space: nowrap;
+        }
+
+        .test-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
         }
 
         .landing-links,
