@@ -1,0 +1,268 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownerUid() {
+      return 'QZg3UxTHRdMLW972Mv67kLj6TpV2';
+    }
+
+    function isOwner() {
+      return signedIn()
+        && request.auth.uid == ownerUid()
+        && exists(/databases/$(database)/documents/admins/$(ownerUid()))
+        && get(/databases/$(database)/documents/admins/$(ownerUid())).data.role == 'owner';
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['owner', 'admin'];
+    }
+
+    function matchesSignedInEmail(value) {
+      return signedIn() && request.auth.token.email == value;
+    }
+
+    function testIsAvailable(testId) {
+      return exists(/databases/$(database)/documents/tests/$(testId));
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+
+      allow create: if (
+          signedIn()
+          && uid == ownerUid()
+          && request.auth.uid == ownerUid()
+          && request.resource.data.keys().hasOnly(['email', 'role', 'createdAt'])
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.role == 'owner'
+          && request.resource.data.createdAt == request.time
+        ) || (
+          isOwner()
+          && uid != ownerUid()
+          && request.resource.data.keys().hasOnly(['email', 'role', 'createdAt'])
+          && request.resource.data.email is string
+          && request.resource.data.role == 'admin'
+          && request.resource.data.createdAt == request.time
+        );
+
+      allow update: if false;
+      allow delete: if isOwner() && uid != ownerUid();
+    }
+
+    match /tests/{testId} {
+      allow read: if signedIn();
+      allow create: if isAdmin() && (
+        isOwner()
+        || !request.resource.data.keys().hasAny(['isSample', 'sampleMarkedAt'])
+      );
+      allow update: if isAdmin() && (
+        isOwner()
+        || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isSample', 'sampleMarkedAt'])
+      );
+      allow delete: if isOwner();
+    }
+
+    match /students/{email} {
+      allow get: if isAdmin() || matchesSignedInEmail(email);
+      allow list: if false;
+      allow create, update: if matchesSignedInEmail(email);
+      allow delete: if matchesSignedInEmail(email);
+    }
+
+    match /sessions/{sessionId} {
+      allow get: if signedIn() && (
+        isOwner()
+        ||
+        resource == null || resource.data.email == request.auth.token.email
+      );
+      allow list: if isOwner() || (
+        signedIn() && resource.data.email == request.auth.token.email
+      );
+      allow create: if matchesSignedInEmail(request.resource.data.email)
+        && testIsAvailable(request.resource.data.testId);
+      allow update: if matchesSignedInEmail(resource.data.email)
+        && request.resource.data.email == resource.data.email
+        && testIsAvailable(request.resource.data.testId);
+      allow delete: if matchesSignedInEmail(resource.data.email) || isOwner();
+    }
+
+    match /results/{resultId} {
+      allow get: if isAdmin() || (signedIn() && (
+        resource == null || resource.data.email == request.auth.token.email
+      ));
+      allow list: if isAdmin() || (
+        signedIn() && resource.data.email == request.auth.token.email
+      );
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && testIsAvailable(request.resource.data.testId);
+      allow update: if signedIn() && (
+        (
+          resource.data.keys().hasAny(['uid'])
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && resource.data.email == request.auth.token.email
+          && request.resource.data.email == resource.data.email
+        )
+        || (
+          !resource.data.keys().hasAny(['uid'])
+          && matchesSignedInEmail(resource.data.email)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == resource.data.email
+        )
+        || (
+          isAdmin()
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'rank',
+            'percentile',
+            'totalParticipants',
+            'physicsMarks',
+            'chemistryMarks',
+            'biologyMarks'
+          ])
+        )
+      );
+      allow delete: if matchesSignedInEmail(resource.data.email) || isOwner();
+    }
+
+    match /flashcards/{flashcardId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /doubts/{doubtId} {
+      allow get: if isAdmin()
+        || (signedIn()
+          && (resource == null
+            || !resource.data.keys().hasAny(['uid'])
+            || resource.data.uid == request.auth.uid));
+      allow list: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'email',
+          'testId',
+          'questionIndex',
+          'studentMessage',
+          'status',
+          'requestCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid',
+          'email',
+          'testId',
+          'questionIndex',
+          'studentMessage',
+          'status',
+          'requestCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.testId is string
+        && request.resource.data.questionIndex is int
+        && request.resource.data.questionIndex >= 0
+        && request.resource.data.studentMessage is string
+        && request.resource.data.studentMessage.size() <= 1000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.requestCount == 1
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && testIsAvailable(request.resource.data.testId);
+      allow update: if (isAdmin()
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.moderatedBy == request.auth.uid
+        && request.resource.data.moderatedAt == request.time
+        && (request.resource.data.status == 'rejected'
+          || (request.resource.data.officialExplanation is map
+            && request.resource.data.officialExplanation.keys().hasOnly(['text', 'link', 'image'])
+            && request.resource.data.officialExplanation.keys().hasAll(['text', 'link', 'image'])
+            && request.resource.data.officialExplanation.text is string
+            && request.resource.data.officialExplanation.link is string
+            && request.resource.data.officialExplanation.image is string))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'officialExplanation',
+          'moderatedAt',
+          'moderatedBy'
+        ])
+        ) || (signedIn()
+        && resource.data.uid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.testId == resource.data.testId
+        && request.resource.data.questionIndex == resource.data.questionIndex
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.studentMessage is string
+        && request.resource.data.studentMessage.size() <= 1000
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentMessage', 'updatedAt']))
+        || (signedIn()
+        && resource.data.uid == request.auth.uid
+        && resource.data.status != 'resolved'
+        && request.resource.data.status == 'resolved'
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    match /referralCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['code', 'uid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['code', 'uid', 'createdAt'])
+        && code.matches('^[A-Z0-9]{6,8}$')
+        && request.resource.data.code == code
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /referrals/{refereeUid} {
+      allow get: if signedIn() && (
+        resource == null
+        || resource.data.refereeUid == request.auth.uid
+        || resource.data.referrerUid == request.auth.uid
+      );
+      allow list: if signedIn() && resource.data.referrerUid == request.auth.uid;
+      allow create: if signedIn()
+        && refereeUid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'referralCode',
+          'referrerUid',
+          'refereeUid',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'referralCode',
+          'referrerUid',
+          'refereeUid',
+          'createdAt'
+        ])
+        && request.resource.data.refereeUid == request.auth.uid
+        && request.resource.data.referrerUid is string
+        && request.resource.data.referrerUid != request.auth.uid
+        && request.resource.data.referralCode is string
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/referralCodes/$(request.resource.data.referralCode))
+        && get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referralCode)).data.uid
+          == request.resource.data.referrerUid;
+      allow update, delete: if false;
+    }
+  }
+}

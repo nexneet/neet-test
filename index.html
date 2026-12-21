@@ -21,6 +21,866 @@
 
 
     <main id="landing-page" class="landing-page">
+        <style>
+            #landing-page {
+                padding-bottom: 0;
+            }
+
+            #landing-page .landing-cta-group {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            #landing-page .landing-cta-note {
+                color: var(--muted);
+                font-size: 12px;
+                line-height: 1.4;
+            }
+
+            #landing-page .preview-subjects {
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
+
+            #landing-page .preview-subjects span {
+                flex: 1 1 0;
+                padding: 8px 6px;
+                text-align: center;
+                white-space: nowrap;
+            }
+
+            #landing-page .preview-subjects .subject-divider {
+                flex: 0 0 auto;
+                padding: 8px 0;
+                background: transparent;
+                color: var(--muted);
+            }
+
+            #landing-page .preview-palette {
+                display: grid;
+                grid-template-columns: repeat(5, 28px);
+                justify-content: start;
+                gap: 7px;
+            }
+
+            #landing-page .preview-palette span {
+                width: 28px;
+                height: 28px;
+            }
+
+            #landing-page .sample-launch-card {
+                display: flex;
+                width: min(100%, 560px);
+                align-items: center;
+                gap: 16px;
+                margin: 0 0 18px;
+                padding: 18px 22px;
+                border: 1px solid #554ce8;
+                border-radius: 18px;
+                background: linear-gradient(120deg, #4f46e5, #3478e8);
+                color: #fff;
+                box-shadow: 0 14px 32px rgba(79, 70, 229, 0.22);
+                cursor: pointer;
+                text-align: left;
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+
+            #landing-page .sample-launch-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 18px 38px rgba(79, 70, 229, 0.28);
+            }
+
+            #landing-page .sample-launch-icon {
+                display: grid;
+                width: 46px;
+                height: 46px;
+                flex: 0 0 46px;
+                place-items: center;
+                border: 1px solid rgba(255,255,255,0.3);
+                border-radius: 14px;
+                background: rgba(255,255,255,0.13);
+                font-size: 19px;
+            }
+
+            #landing-page .sample-launch-copy {
+                display: grid;
+                flex: 1 1 auto;
+                gap: 4px;
+            }
+
+            #landing-page .sample-launch-copy strong {
+                font-size: 17px;
+            }
+
+            #landing-page .sample-launch-copy span {
+                color: #e7eaff;
+                font-size: 12px;
+                line-height: 1.45;
+            }
+
+            #landing-page .sample-launch-status {
+                min-height: 0;
+                margin: -8px 0 16px;
+                color: var(--danger);
+                font-size: 12px;
+            }
+
+            #landing-page .sample-launch-arrow {
+                font-size: 18px;
+            }
+
+            #landing-page .proof-grid,
+            #landing-page .steps-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+            }
+
+            #landing-page .proof-card,
+            #landing-page .attempt-step {
+                padding: 18px;
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                background: #fff;
+                box-shadow: 0 8px 24px rgba(17, 38, 61, 0.045);
+            }
+
+            #landing-page .proof-card h3,
+            #landing-page .attempt-step h3 {
+                margin-bottom: 7px;
+                color: var(--navy-deep);
+                font-size: 15px;
+            }
+
+            #landing-page .proof-card p,
+            #landing-page .attempt-step p {
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.55;
+            }
+
+            #landing-page .proof-card .proof-symbol {
+                display: inline-block;
+                margin-bottom: 12px;
+                padding: 6px 9px;
+                border-radius: 8px;
+                background: var(--accent-soft);
+                color: var(--accent);
+                font-size: 13px;
+                font-weight: 700;
+            }
+
+            #landing-page .question-format-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            #landing-page .format-card {
+                min-width: 0;
+                padding: 22px;
+                border: 1px solid var(--border);
+                border-radius: 18px;
+                background: #fff;
+                box-shadow: 0 10px 28px rgba(17, 38, 61, 0.05);
+            }
+
+            #landing-page .format-card-kicker {
+                display: inline-flex;
+                margin-bottom: 11px;
+                padding: 5px 9px;
+                border-radius: 7px;
+                background: var(--accent-soft);
+                color: var(--accent);
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+
+            #landing-page .format-card h3 {
+                margin-bottom: 9px;
+                color: var(--navy-deep);
+                font-size: 17px;
+            }
+
+            #landing-page .format-card p,
+            #landing-page .format-card li {
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            #landing-page .line-trap-example,
+            #landing-page .assertion-example,
+            #landing-page .mistake-example,
+            #landing-page .equation-example {
+                margin: 12px 0;
+                padding: 13px;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                background: #f8faff;
+                color: var(--navy);
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            #landing-page .line-trap-example mark {
+                padding: 1px 4px;
+                border-radius: 4px;
+                background: #fff0c2;
+                color: #6a4b00;
+                font-weight: 700;
+            }
+
+            #landing-page .statement-pair {
+                display: grid;
+                gap: 7px;
+                margin: 12px 0;
+            }
+
+            #landing-page .statement-pair p {
+                padding: 9px 10px;
+                border-left: 3px solid var(--accent);
+                border-radius: 5px;
+                background: #f8faff;
+            }
+
+            #landing-page .logic-options {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+                margin: 10px 0 0;
+                padding: 0;
+                list-style: none;
+            }
+
+            #landing-page .logic-options li {
+                padding: 7px 8px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                font-size: 11px;
+            }
+
+            #landing-page .match-table-wrap {
+                width: 100%;
+                overflow-x: auto;
+                margin: 12px 0;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            #landing-page .match-table {
+                width: 100%;
+                min-width: 0;
+                margin: 0;
+                table-layout: fixed;
+                border-collapse: collapse;
+                font-size: 12px;
+            }
+
+            #landing-page .match-table th,
+            #landing-page .match-table td {
+                width: 50%;
+                padding: 8px 9px;
+                border: 1px solid var(--border);
+                overflow-wrap: anywhere;
+                color: var(--navy);
+                text-align: left;
+            }
+
+            #landing-page .match-table th {
+                background: #eef2ff;
+                color: var(--navy-deep);
+            }
+
+            #landing-page .equation-example strong {
+                display: block;
+                margin: 4px 0;
+                color: var(--navy-deep);
+                font-size: 17px;
+                letter-spacing: 0.015em;
+            }
+
+            #landing-page .unit-check {
+                display: inline-block;
+                margin-top: 5px;
+                padding: 4px 8px;
+                border-radius: 999px;
+                background: #e8f7ed;
+                color: #087a53;
+                font-size: 11px;
+                font-weight: 700;
+            }
+
+            #landing-page .diagram-viewport {
+                max-width: 100%;
+                overflow: auto;
+                margin: 10px 0;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                background: #f8fbff;
+            }
+
+            #landing-page .diagram-viewport svg {
+                display: block;
+                width: 100%;
+                min-width: 240px;
+                height: 155px;
+                margin: 0 auto;
+                transition: width 0.2s;
+            }
+
+            #landing-page .diagram-viewport.is-zoomed svg {
+                width: 360px;
+                max-width: none;
+            }
+
+            #landing-page .diagram-zoom-button {
+                padding: 6px 10px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                background: #fff;
+                color: var(--accent);
+                cursor: pointer;
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+            #landing-page .mistake-example {
+                border-left: 3px solid var(--danger);
+            }
+
+            #landing-page .mistake-example strong {
+                color: var(--navy-deep);
+            }
+
+            #landing-page .feature-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            #landing-page .attempt-step {
+                position: relative;
+                padding-top: 20px;
+            }
+
+            #landing-page .attempt-step-number {
+                display: grid;
+                width: 30px;
+                height: 30px;
+                margin-bottom: 13px;
+                place-items: center;
+                border-radius: 10px;
+                background: var(--accent-soft);
+                color: var(--accent);
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            #landing-page .faq-list {
+                display: grid;
+                gap: 10px;
+                max-width: 820px;
+                margin: 0 auto;
+            }
+
+            #landing-page .faq-list details,
+            #landing-page .legal-details details {
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                background: #fff;
+            }
+
+            #landing-page .faq-list summary,
+            #landing-page .legal-details summary {
+                padding: 14px 16px;
+                color: var(--navy-deep);
+                font-size: 14px;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            #landing-page .faq-list p,
+            #landing-page .legal-details p {
+                padding: 0 16px 14px;
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            #landing-page .landing-footer {
+                padding: 36px 0 28px;
+                border-top: 1px solid var(--border);
+                background: #f4f7fb;
+            }
+
+            #landing-page .landing-footer-grid {
+                display: grid;
+                grid-template-columns: 1.3fr 1fr 1fr 1.2fr;
+                gap: 28px;
+            }
+
+            #landing-page .landing-footer h2,
+            #landing-page .landing-footer h3 {
+                margin-bottom: 12px;
+                color: var(--navy-deep);
+                font-size: 15px;
+            }
+
+            #landing-page .landing-footer h2 {
+                font-size: 19px;
+            }
+
+            #landing-page .landing-footer p,
+            #landing-page .landing-footer li {
+                color: var(--muted);
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            #landing-page .landing-footer ul {
+                display: grid;
+                gap: 8px;
+                padding: 0;
+                list-style: none;
+            }
+
+            #landing-page .landing-footer a {
+                color: var(--muted);
+                font-size: 12px;
+                text-decoration: none;
+            }
+
+            #landing-page .landing-footer a:hover {
+                color: var(--accent);
+            }
+
+            #landing-page .landing-footer .footer-mission {
+                margin: 10px 0;
+            }
+
+            #landing-page .founder-attribution {
+                padding: 12px 0 14px;
+                border-top: 1px solid var(--border);
+                border-bottom: 1px solid var(--border);
+            }
+
+            #landing-page .founder-attribution strong {
+                display: block;
+                margin-bottom: 4px;
+                color: var(--navy-deep);
+                font-size: 13px;
+            }
+
+            #landing-page .landing-footer .footer-link-button {
+                padding: 0;
+                border: 0;
+                background: transparent;
+                color: var(--muted);
+                cursor: pointer;
+                font: inherit;
+                font-size: 12px;
+                text-align: left;
+            }
+
+            #landing-page .landing-footer .footer-link-button:hover {
+                color: var(--accent);
+            }
+
+            #landing-page .landing-footer .footer-email-placeholder {
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            #landing-page .landing-footer-bottom {
+                margin-top: 26px;
+                padding-top: 16px;
+                border-top: 1px solid var(--border);
+                color: var(--muted);
+                font-size: 11px;
+            }
+
+            #landing-page .sample-preview-dialog {
+                width: min(900px, calc(100% - 32px));
+                max-width: none;
+                max-height: min(92dvh, 900px);
+                margin: auto;
+                padding: 0;
+                overflow: auto;
+                border: 1px solid var(--border);
+                border-radius: 22px;
+                background: #f6f8fc;
+                color: var(--navy);
+                box-shadow: 0 28px 90px rgba(14, 29, 49, 0.32);
+            }
+
+            #landing-page .sample-preview-dialog::backdrop {
+                background: rgba(15, 29, 47, 0.72);
+                backdrop-filter: blur(4px);
+            }
+
+            #landing-page .sample-dialog-inner {
+                padding: clamp(18px, 4vw, 32px);
+            }
+
+            #landing-page .sample-dialog-header {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 14px;
+                margin-bottom: 8px;
+            }
+
+            #landing-page .sample-dialog-header h2 {
+                margin: 0;
+                color: var(--navy-deep);
+                font-size: clamp(1.35rem, 3vw, 1.8rem);
+                text-align: left;
+            }
+
+            #landing-page .sample-dialog-subtitle,
+            #landing-page .sample-privacy-note {
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.55;
+            }
+
+            #landing-page .sample-privacy-note {
+                margin: 10px 0 18px;
+                padding: 10px 12px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                background: #fff;
+            }
+
+            #landing-page .sample-close {
+                display: grid;
+                width: 40px;
+                height: 40px;
+                flex: 0 0 40px;
+                place-items: center;
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                background: #fff;
+                color: var(--navy);
+                cursor: pointer;
+                font-size: 20px;
+            }
+
+            #landing-page .sample-progress-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin: 14px 0 8px;
+                color: var(--muted);
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            #landing-page .sample-progress {
+                display: block;
+                width: 100%;
+                height: 8px;
+                margin: 0 0 16px;
+                overflow: hidden;
+                border: 0;
+                border-radius: 99px;
+                background: #e3e9f2;
+                accent-color: var(--accent);
+            }
+
+            #landing-page .sample-question-card {
+                padding: clamp(16px, 3vw, 24px);
+                border: 1px solid var(--border);
+                border-radius: 18px;
+                background: #fff;
+                box-shadow: 0 8px 26px rgba(17, 38, 61, 0.05);
+            }
+
+            #landing-page .sample-question-meta {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-bottom: 14px;
+            }
+
+            #landing-page .sample-question-meta span {
+                padding: 5px 8px;
+                border-radius: 7px;
+                background: var(--accent-soft);
+                color: var(--accent);
+                font-size: 11px;
+                font-weight: 700;
+            }
+
+            #landing-page .sample-question-prompt {
+                margin-bottom: 12px;
+                color: var(--navy-deep);
+                font-size: 16px;
+                font-weight: 600;
+                line-height: 1.6;
+            }
+
+            #landing-page .sample-structured-block {
+                display: grid;
+                gap: 8px;
+                margin: 12px 0;
+                padding: 12px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                background: #f8faff;
+                font-size: 13px;
+                line-height: 1.55;
+            }
+
+            #landing-page .sample-options {
+                display: grid;
+                gap: 9px;
+                margin: 16px 0 0;
+            }
+
+            #landing-page .sample-option {
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 11px 12px;
+                border: 1px solid var(--border);
+                border-radius: 11px;
+                background: #fff;
+                color: var(--navy);
+                cursor: pointer;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+
+            #landing-page .sample-option:hover,
+            #landing-page .sample-option.selected {
+                border-color: var(--accent);
+                background: var(--accent-soft);
+            }
+
+            #landing-page .sample-option input {
+                width: 16px;
+                height: 16px;
+                flex: 0 0 16px;
+                margin: 2px 0 0;
+                accent-color: var(--accent);
+            }
+
+            #landing-page .sample-match-table {
+                width: 100%;
+                margin: 4px 0;
+                border-collapse: collapse;
+                table-layout: fixed;
+                font-size: 13px;
+            }
+
+            #landing-page .sample-match-table th,
+            #landing-page .sample-match-table td {
+                padding: 8px;
+                border: 1px solid var(--border);
+                color: var(--navy);
+                text-align: left;
+                overflow-wrap: anywhere;
+            }
+
+            #landing-page .sample-match-table th {
+                background: #eef2ff;
+            }
+
+            #landing-page .sample-diagram {
+                display: block;
+                width: min(100%, 460px);
+                height: auto;
+                margin: 0 auto;
+            }
+
+            #landing-page .sample-review {
+                margin-top: 16px;
+                padding: 14px;
+                border-left: 4px solid var(--accent);
+                border-radius: 9px;
+                background: #f5f7ff;
+            }
+
+            #landing-page .sample-review.is-correct {
+                border-color: var(--success);
+                background: #effaf5;
+            }
+
+            #landing-page .sample-review.is-incorrect {
+                border-color: var(--danger);
+                background: #fff5f4;
+            }
+
+            #landing-page .sample-review strong {
+                display: block;
+                margin-bottom: 5px;
+                color: var(--navy-deep);
+                font-size: 13px;
+            }
+
+            #landing-page .sample-review p {
+                margin-top: 5px;
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            #landing-page .sample-question-palette {
+                display: grid;
+                grid-template-columns: repeat(10, minmax(32px, 1fr));
+                gap: 7px;
+                margin: 16px 0;
+            }
+
+            #landing-page .sample-palette-button {
+                min-width: 0;
+                min-height: 38px;
+                border: 1px solid var(--border);
+                border-radius: 9px;
+                background: #fff;
+                color: var(--navy);
+                cursor: pointer;
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+            #landing-page .sample-palette-button.is-answered {
+                border-color: #9dcdb8;
+                background: #e8f7ed;
+            }
+
+            #landing-page .sample-palette-button.is-current {
+                outline: 2px solid var(--accent);
+                outline-offset: 1px;
+            }
+
+            #landing-page .sample-palette-button.is-correct {
+                border-color: var(--success);
+                background: #d7f4e7;
+            }
+
+            #landing-page .sample-palette-button.is-incorrect {
+                border-color: var(--danger);
+                background: #ffe4e1;
+            }
+
+            #landing-page .sample-submit-summary {
+                margin: 12px 0;
+                padding: 14px 16px;
+                border-radius: 12px;
+                background: var(--navy-deep);
+                color: #fff;
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            #landing-page .sample-control-row {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 10px;
+            }
+
+            #landing-page .sample-control-group {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            #landing-page .sample-control-row .btn {
+                min-height: 42px;
+            }
+
+            #landing-page .sample-status {
+                min-height: 20px;
+                margin-top: 10px;
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            @media (max-width: 860px) {
+                #landing-page .feature-grid,
+                #landing-page .landing-footer-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                #landing-page .question-format-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                #landing-page .landing-footer {
+                    padding-bottom: calc(var(--app-bottom-nav-space) + 24px);
+                }
+            }
+
+            @media (max-width: 560px) {
+                #landing-page .proof-grid,
+                #landing-page .steps-grid,
+                #landing-page .feature-grid,
+                #landing-page .question-format-grid,
+                #landing-page .landing-footer-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                #landing-page .preview-subjects {
+                    gap: 5px;
+                }
+
+                #landing-page .preview-subjects span {
+                    padding: 7px 3px;
+                    font-size: 10px;
+                }
+
+                #landing-page .preview-subjects .subject-divider {
+                    padding-right: 0;
+                    padding-left: 0;
+                }
+
+                #landing-page .sample-launch-card {
+                    gap: 11px;
+                    padding: 15px;
+                }
+
+                #landing-page .sample-launch-icon {
+                    width: 40px;
+                    height: 40px;
+                    flex-basis: 40px;
+                }
+
+                #landing-page .sample-launch-copy strong {
+                    font-size: 15px;
+                }
+
+                #landing-page .sample-launch-copy span {
+                    font-size: 11px;
+                }
+
+                #landing-page .sample-preview-dialog {
+                    width: 100%;
+                    max-height: 100dvh;
+                    min-height: 100dvh;
+                    margin: 0;
+                    border-right: 0;
+                    border-left: 0;
+                    border-radius: 0;
+                }
+
+                #landing-page .sample-question-palette {
+                    grid-template-columns: repeat(5, minmax(36px, 1fr));
+                }
+
+                #landing-page .logic-options {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
         <nav class="landing-nav" aria-label="Main navigation">
             <a class="landing-brand" href="#landing-page">NexNEET</a>
             <div class="landing-links">
@@ -45,6 +905,16 @@
                     <span><i class="fa fa-circle-check"></i> Instant performance insights</span>
                     <span><i class="fa fa-circle-check"></i> Track your progress</span>
                 </div>
+                <button id="sample-preview-open" class="sample-launch-card" type="button" aria-haspopup="dialog"
+                    aria-controls="sample-preview-dialog">
+                    <span class="sample-launch-icon" aria-hidden="true"><i class="fa fa-play"></i></span>
+                    <span class="sample-launch-copy">
+                        <strong>Start 10-Q Live Sample</strong>
+                        <span>No signup required • Try a CBT-style preview instantly</span>
+                    </span>
+                    <i class="fa fa-arrow-right sample-launch-arrow" aria-hidden="true"></i>
+                </button>
+                <p id="sample-preview-load-status" class="sample-launch-status" role="status"></p>
                 <div class="landing-cta">
                     <button class="btn btn-primary" onclick="app.openLogin('signup')">Create free account</button>
                     <button class="btn btn-ghost" onclick="app.openLogin('login')">I already have an account</button>
@@ -57,8 +927,9 @@
                         <span>02:48:16</span>
                     </div>
                     <div class="preview-content">
-                        <div class="preview-subjects">
-                            <span>PHYSICS</span><span>CHEMISTRY</span><span>BIOLOGY</span>
+                        <div class="preview-subjects" aria-label="Physics · Chemistry · Biology">
+                            <span>Physics</span><span class="subject-divider" aria-hidden="true">·</span><span>Chemistry</span><span
+                                class="subject-divider" aria-hidden="true">·</span><span>Biology</span>
                         </div>
                         <p class="preview-question">Question 12 · Which quantity is conserved in an isolated system?</p>
                         <div class="preview-answer">A. Force</div>
@@ -73,6 +944,111 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <section id="ncert-formats" class="landing-container landing-section" aria-labelledby="ncert-formats-title">
+            <h2 id="ncert-formats-title">Question formats, clearly laid out</h2>
+            <p class="landing-section-intro">See how NexNEET separates close wording, structured logic, calculations, images, and post-test review.</p>
+            <div class="question-format-grid">
+                <article class="format-card">
+                    <span class="format-card-kicker">NCERT precision</span>
+                    <h3>Line-Traps &amp; Exceptions</h3>
+                    <p>A small qualifier can change what a statement means.</p>
+                    <div class="line-trap-example">
+                        Fertilisation in humans <mark>usually</mark> occurs at the ampullary–isthmic junction.
+                        <br><strong>Usually</strong> is not the same as <strong>always</strong>.
+                    </div>
+                    <p>Condensed notes can blur qualifiers or exceptions. Check the original chapter wording before treating an absolute statement as universally true.</p>
+                </article>
+
+                <article class="format-card">
+                    <span class="format-card-kicker">Two-part logic</span>
+                    <h3>Assertion–Reason &amp; Statement I/II</h3>
+                    <div class="assertion-example">
+                        <strong>Assertion:</strong> A catalyst changes the equilibrium constant.
+                        <br><strong>Reason:</strong> A catalyst lowers activation energy for forward and reverse reactions.
+                    </div>
+                    <div class="statement-pair">
+                        <p><strong>Statement I:</strong> In grasses, guard cells are dumb-bell shaped.</p>
+                        <p><strong>Statement II:</strong> Guard cells lack chloroplasts.</p>
+                    </div>
+                    <p>Judge each statement independently, then check whether the reason explains the assertion.</p>
+                    <ul class="logic-options">
+                        <li>Both true; reason explains</li>
+                        <li>Both true; no explanation</li>
+                        <li>Assertion true; reason false</li>
+                        <li>Assertion false; reason true</li>
+                    </ul>
+                </article>
+
+                <article class="format-card">
+                    <span class="format-card-kicker">Structured matching</span>
+                    <h3>Match-the-Column</h3>
+                    <p>Lists stay in their own columns with readable labels and compact answer codes.</p>
+                    <div class="match-table-wrap">
+                        <table class="match-table">
+                            <thead><tr><th>List I</th><th>List II</th></tr></thead>
+                            <tbody>
+                                <tr><td>A. Species</td><td>(i) Carnivora</td></tr>
+                                <tr><td>B. Genus</td><td>(ii) Panthera leo</td></tr>
+                                <tr><td>C. Family</td><td>(iii) Felidae</td></tr>
+                                <tr><td>D. Order</td><td>(iv) Panthera</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="match-code">Code: A–(ii), B–(iv), C–(iii), D–(i)</p>
+                </article>
+
+                <article class="format-card">
+                    <span class="format-card-kicker">Numerical &amp; multi-step</span>
+                    <h3>Physics &amp; Physical Chemistry</h3>
+                    <p>Keep the equation readable, substitute carefully, and check units before choosing.</p>
+                    <div class="equation-example">
+                        <span>For constant acceleration:</span>
+                        <strong>v = u + at</strong>
+                        <strong>s = ut + ½at²</strong>
+                        <span class="unit-check">Check: m/s · s = m</span>
+                    </div>
+                    <p>Dimensional checks catch answer choices that look plausible but use the wrong unit.</p>
+                </article>
+
+                <article class="format-card">
+                    <span class="format-card-kicker">Visual questions</span>
+                    <h3>Diagram &amp; Image-Based</h3>
+                    <p>Botany, Zoology, and Organic Chemistry questions can include crisp images that remain legible when zoomed.</p>
+                    <div id="landing-diagram-viewport" class="diagram-viewport">
+                        <svg viewBox="0 0 360 200" role="img" aria-labelledby="flower-diagram-title flower-diagram-desc">
+                            <title id="flower-diagram-title">Simplified pistil diagram</title>
+                            <desc id="flower-diagram-desc">A labelled pistil showing stigma A, style B, ovary C, and ovule D.</desc>
+                            <g fill="#e8edff" stroke="#4f46e5" stroke-width="3">
+                                <ellipse cx="176" cy="27" rx="29" ry="15"></ellipse>
+                                <path d="M166 42 L169 111 Q176 119 183 111 L186 42 Z"></path>
+                                <ellipse cx="176" cy="151" rx="51" ry="34"></ellipse>
+                                <ellipse cx="176" cy="151" rx="11" ry="17" fill="#fff"></ellipse>
+                            </g>
+                            <g stroke="#657387" stroke-width="1.5">
+                                <path d="M205 27 H248"></path><path d="M188 77 H248"></path>
+                                <path d="M217 146 H270"></path><path d="M187 151 H270"></path>
+                            </g>
+                            <g fill="#18283e" font-size="15" font-weight="700">
+                                <text x="255" y="32">A · Stigma</text><text x="255" y="82">B · Style</text>
+                                <text x="276" y="151">C · Ovary</text><text x="276" y="174">D · Ovule</text>
+                            </g>
+                        </svg>
+                    </div>
+                    <button id="landing-diagram-zoom" class="diagram-zoom-button" type="button" aria-expanded="false">Zoom diagram</button>
+                </article>
+
+                <article class="format-card">
+                    <span class="format-card-kicker">Review loop</span>
+                    <h3>Trap &amp; Mistake Review</h3>
+                    <div class="mistake-example">
+                        <strong>Trap note · Watch the qualifier</strong>
+                        <p>Why it missed: the option changed “usually” to “always”. Recheck the NCERT exception before retrying.</p>
+                    </div>
+                    <p>After submission, review the questions you missed or spent longer on, with a concise note where available. Target those items and related flashcards instead of repeating mastered questions.</p>
+                </article>
             </div>
         </section>
 
@@ -99,23 +1075,568 @@
                     <p>Understand your Physics, Chemistry, and Biology scores with clear breakdowns and question
                         review.</p>
                 </article>
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="fa fa-layer-group"></i></div>
+                    <h3>Flashcards &amp; Trap Drills</h3>
+                    <p>Revisit key facts and sharpen your eye for common NEET question traps.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="fa fa-cloud-arrow-down"></i></div>
+                    <h3>Offline-Safe Attempts</h3>
+                    <p>Keep an active attempt saved locally and sync pending progress when you reconnect.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon"><i class="fa fa-clock"></i></div>
+                    <h3>2:00–5:20 PM Slot Readiness</h3>
+                    <p>Build focus and pacing habits for a long afternoon exam session.</p>
+                </article>
             </div>
         </section>
 
-        <section id="pattern" class="landing-container landing-section">
-            <div class="pattern-strip">
-                <strong>Know the pattern. Focus on the practice.</strong>
-                <span class="pattern-details">Physics, Chemistry, Biology &nbsp; • &nbsp; +4 / -1 &nbsp; • &nbsp; 180
-                    Mins</span>
+        <section id="how-it-works" class="landing-container landing-section">
+            <h2>How 1 Attempt Works</h2>
+            <p class="landing-section-intro">A simple practice loop, from first question to your next study target.</p>
+            <div class="steps-grid">
+                <article class="attempt-step">
+                    <span class="attempt-step-number">1</span>
+                    <h3>Pick a sample or mock</h3>
+                    <p>Choose an attempt that matches the time and practice you want today.</p>
+                </article>
+                <article class="attempt-step">
+                    <span class="attempt-step-number">2</span>
+                    <h3>Attempt in CBT mode</h3>
+                    <p>Answer in the exam-style interface; progress is auto-saved offline.</p>
+                </article>
+                <article class="attempt-step">
+                    <span class="attempt-step-number">3</span>
+                    <h3>Review traps &amp; weak chapters</h3>
+                    <p>Use your review to decide what to revise and practise next.</p>
+                </article>
             </div>
         </section>
 
-        <section id="founder" class="landing-container landing-section">
-            <div class="pattern-strip">
-                <strong>Founded by Mayank Soni</strong>
-                <span class="pattern-details">2nd Year MBBS · KGMU · MBBS 2025 Batch</span>
+        <section id="faq" class="landing-container landing-section">
+            <h2>Real Aspirant FAQs</h2>
+            <div class="faq-list">
+                <details>
+                    <summary>Are these questions genuinely NCERT-line accurate, or random recycled coaching MCQs?</summary>
+                    <p>NexNEET is designed around NEET-relevant NCERT concepts, with attention to qualifiers, exceptions, and chapter-level coverage rather than unrelated filler. The question format supports NCERT references where supplied, but not every item currently carries a verifiable page-and-line citation, and we do not claim every question is a verbatim NCERT line. Cross-check a reference when shown; flag a suspected mismatch through the contact link so it can be reviewed.</p>
+                </details>
+                <details>
+                    <summary>What exact question formats do NexNEET mocks include?</summary>
+                    <p>Depending on the test, you may see single-choice questions, Assertion–Reason, Statement I/II, Match-the-Column tables, numerical or equation-based items, passages, scenarios, and diagram/image-based questions. Not every mock contains every format; the question preview above shows examples of their layout.</p>
+                </details>
+                <details id="pattern">
+                    <summary>How is scoring handled—+4 / -1, skipped questions, and Mark for Review?</summary>
+                    <p>A correct answer earns +4, an incorrect answer earns -1, and an unanswered question earns 0. “Mark for Review” is a navigation/review status, not a score: if an option is selected, it is scored normally at submission; if it is left blank, it earns 0. Review your palette before submitting so you know which marked questions still need an answer.</p>
+                </details>
+                <details>
+                    <summary>What if Wi-Fi drops, my phone battery dies, or I refresh mid-mock?</summary>
+                    <p>Full mock definitions are cached after they are loaded online. Answers are saved to local browser storage as you work, and the app attempts to sync the session to Firebase when connected. A pending result can sync after you reconnect and sign in to the same account. A sudden power loss, browser storage cleanup, or device failure can still lose changes that have not finished saving; after reconnecting, check the attempt/result status and do not clear site data while a result is pending.</p>
+                </details>
+                <details>
+                    <summary>Will CBT practice hurt my speed with a physical OMR sheet?</summary>
+                    <p>CBT practice is useful for decision stamina, quick trap recognition, and disciplined time splits, including practice in the 2:00–5:20 PM window. It does not replace OMR mechanics. Pair online mocks with occasional timed paper practice so bubbling, question transfer, and checking also feel routine.</p>
+                </details>
+                <details>
+                    <summary>How reliable are rank and percentile right now?</summary>
+                    <p>Rank and percentile are only as useful as the submitted cohort data available for that test. NexNEET does not publish a stable cohort size for every mock, and early or small cohorts can shift as more valid attempts arrive; some tests may not show comparison figures. Treat your marks, accuracy, subject split, and progress across attempts as the more dependable signals.</p>
+                </details>
+                <details>
+                    <summary>Do flashcards and mistake logs mean I must retake the whole paper?</summary>
+                    <p>No. The review loop is meant to be selective: revisit incorrect answers, questions that took unusually long, and the related trap notes or flashcards. Use another full mock when you want a fresh timed attempt; you do not need to repeat questions you have already mastered just to work on a weak area.</p>
+                </details>
+                <details>
+                    <summary>Do I need to enter coaching, dream college, or personal details before a mock?</summary>
+                    <p>You can start the no-signup sample immediately. To save and submit full mocks through an account, the current onboarding requires basic profile fields (name, date of birth, mobile number, and class). Coaching, target year, dream-college, and other preparation details are optional and can be skipped.</p>
+                </details>
+                <details>
+                    <summary>Are mocks free, and what do referral codes do?</summary>
+                    <p>The current NexNEET practice features are free to access and do not use an in-app checkout. A referral link records which code was used when an account is created; it does not unlock a guaranteed reward unless a specific offer is shown in the app. Do not create extra accounts or use your own code to inflate referral activity.</p>
+                </details>
             </div>
         </section>
+
+        <section id="contact" class="landing-footer" aria-label="NexNEET information and links">
+            <div class="landing-container">
+                <div class="landing-footer-grid">
+                    <div id="founder">
+                        <h2>NexNEET</h2>
+                        <p class="founder-attribution">
+                            <strong>Founded by Mayank Soni</strong>
+                            2nd Year MBBS · KGMU · 2025 Batch
+                        </p>
+                        <p class="footer-mission">Focused NCERT practice to help every attempt become a clearer next step.</p>
+                        <ul>
+                            <li><a href="https://wa.me/919410671739">WhatsApp support: +91 9410671739</a></li>
+                            <li><span class="footer-email-placeholder">Email: coming soon</span></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Quick Access</h3>
+                        <ul>
+                            <li><button class="footer-link-button" type="button" data-open-sample>10-Q Free Mock Preview</button></li>
+                            <li><a href="dashboard.html#flashcards">Flashcards</a></li>
+                            <li><a href="#pattern">Exam Pattern</a></li>
+                            <li><a href="#login">Login</a></li>
+                            <li><a href="#signup" onclick="event.preventDefault(); app.openLogin('signup')">Create Account</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Information &amp; Resources</h3>
+                        <ul>
+                            <li><a href="#features">Features</a></li>
+                            <li><a href="#founder">About the Founder</a></li>
+                            <li><a href="#faq">FAQ</a></li>
+                            <li><a href="#ncert-formats">NCERT Formats</a></li>
+                            <li><a href="https://wa.me/919410671739">Feedback / Contact</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Legal &amp; Trust</h3>
+                        <ul>
+                            <li><a href="privacy.html">Privacy Policy</a></li>
+                            <li><a href="terms.html">Terms of Service</a></li>
+                            <li><a href="cookies.html">Cookies &amp; Local Storage</a></li>
+                            <li><a href="terms.html#fair-use">Referral &amp; Fair-Use Info</a></li>
+                            <li><a href="policies.html">Policies &amp; Support</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="landing-footer-bottom">© NexNEET · Learn consistently. Review honestly. Improve one attempt at a time.</div>
+            </div>
+        </section>
+        <script id="sample-preview-data" type="application/json">
+            {
+                "title": "10-Q Live Sample",
+                "questions": [
+                    {
+                        "subject": "biology",
+                        "type": "ncert-line",
+                        "question": "In human reproduction, fertilisation most commonly occurs at the:",
+                        "options": ["Fundus of the uterus", "Ampullary–isthmic junction of the oviduct", "Cervix", "Infundibulum"],
+                        "correct": 1,
+                        "explanation": "The ampullary–isthmic junction is the usual site of fertilisation described in human reproduction.",
+                        "trapNote": "Keep the site specific, and do not turn “usually” into “always.”"
+                    },
+                    {
+                        "subject": "chemistry",
+                        "type": "assertion-reason",
+                        "question": "Choose the correct relationship between the assertion and reason.",
+                        "assertion": "A catalyst changes the equilibrium constant of a reversible reaction.",
+                        "reason": "A catalyst provides a pathway with lower activation energy for both forward and reverse reactions.",
+                        "options": ["Both are true, and the reason explains the assertion.", "Both are true, but the reason does not explain the assertion.", "The assertion is true, but the reason is false.", "The assertion is false, but the reason is true."],
+                        "correct": 3,
+                        "explanation": "A catalyst changes how quickly equilibrium is reached, not the equilibrium constant. It lowers the activation energy for both directions.",
+                        "trapNote": "Assess the truth of each sentence before checking the explanatory link."
+                    },
+                    {
+                        "subject": "biology",
+                        "type": "statement",
+                        "question": "Which option correctly evaluates these statements?",
+                        "statements": ["Statement I: In grasses, guard cells are dumb-bell shaped.", "Statement II: Guard cells lack chloroplasts."],
+                        "options": ["Statement I only", "Statement II only", "Both statements", "Neither statement"],
+                        "correct": 0,
+                        "explanation": "Grass guard cells are dumb-bell shaped. Guard cells contain chloroplasts, so Statement II is false.",
+                        "trapNote": "Check Statement I and Statement II separately; one true statement does not make both true."
+                    },
+                    {
+                        "subject": "biology",
+                        "type": "match",
+                        "question": "Match each taxonomic rank in List I with its example in List II.",
+                        "columnA": [{"label": "A", "text": "Species"}, {"label": "B", "text": "Genus"}, {"label": "C", "text": "Family"}, {"label": "D", "text": "Order"}],
+                        "columnB": [{"label": "i", "text": "Carnivora"}, {"label": "ii", "text": "Panthera leo"}, {"label": "iii", "text": "Felidae"}, {"label": "iv", "text": "Panthera"}],
+                        "options": ["A–(ii), B–(iv), C–(iii), D–(i)", "A–(iv), B–(ii), C–(i), D–(iii)", "A–(iii), B–(i), C–(iv), D–(ii)", "A–(i), B–(iii), C–(ii), D–(iv)"],
+                        "correct": 0,
+                        "explanation": "Panthera leo is a species, Panthera is its genus, Felidae is the family, and Carnivora is the order.",
+                        "trapNote": "Match each rank first; then check the complete code against every pair."
+                    },
+                    {
+                        "subject": "physics",
+                        "type": "numerical",
+                        "question": "An object starts from rest and accelerates uniformly at 2 m s^-2 for 3 s. What displacement does it cover?",
+                        "equations": ["s = ut + 1/2 at^2", "u = 0, a = 2 m s^-2, t = 3 s"],
+                        "options": ["3 m", "9 m", "12 m", "18 m"],
+                        "correct": 1,
+                        "explanation": "s = 0 + 1/2 × 2 × 3^2 = 9 m.",
+                        "trapNote": "Substitute the square of time and check that the final unit is metres."
+                    },
+                    {
+                        "subject": "chemistry",
+                        "type": "numerical",
+                        "question": "How many moles are present in 9.0 g of water? Use molar mass H2O = 18.0 g mol^-1.",
+                        "equations": ["n = mass / molar mass"],
+                        "options": ["0.25 mol", "0.50 mol", "1.0 mol", "2.0 mol"],
+                        "correct": 1,
+                        "explanation": "n = 9.0 g / 18.0 g mol^-1 = 0.50 mol.",
+                        "trapNote": "Keep the given mass and molar mass in the same units before dividing."
+                    },
+                    {
+                        "subject": "chemistry",
+                        "type": "direct",
+                        "question": "Propene reacts with HBr in the absence of peroxide. What is the major product?",
+                        "options": ["1-bromopropane", "1,2-dibromopropane", "2-bromopropane", "Propane"],
+                        "correct": 2,
+                        "explanation": "In the absence of peroxide, addition of HBr to propene follows Markovnikov orientation, giving 2-bromopropane as the major product.",
+                        "trapNote": "Check the peroxide condition before choosing the orientation of HBr addition."
+                    },
+                    {
+                        "subject": "biology",
+                        "type": "diagram",
+                        "question": "In this simplified pistil diagram, which labelled part is the pollen-receptive surface?",
+                        "diagram": "pistil",
+                        "options": ["A · Stigma", "B · Style", "C · Ovary", "D · Ovule"],
+                        "correct": 0,
+                        "explanation": "The stigma is the pollen-receptive surface at the top of the pistil.",
+                        "trapNote": "Read the label and identify the function; the ovary and ovule are lower structures."
+                    },
+                    {
+                        "subject": "physics",
+                        "type": "equation",
+                        "question": "A body has initial velocity 5 m s^-1 and constant acceleration 2 m s^-2 for 4 s. Which pair gives its final velocity and displacement?",
+                        "equations": ["v = u + at", "s = ut + 1/2 at^2"],
+                        "options": ["13 m s^-1; 36 m", "13 m s^-1; 26 m", "8 m s^-1; 36 m", "8 m s^-1; 26 m"],
+                        "correct": 0,
+                        "explanation": "v = 5 + 2 × 4 = 13 m s^-1; s = 5 × 4 + 1/2 × 2 × 4^2 = 36 m.",
+                        "trapNote": "Use both equations with consistent units; do not confuse velocity with displacement."
+                    },
+                    {
+                        "subject": "biology",
+                        "type": "direct",
+                        "question": "Ultrafiltration of blood in a nephron occurs from the glomerulus into the:",
+                        "options": ["Collecting duct", "Bowman's capsule", "Loop of Henle", "Distal convoluted tubule"],
+                        "correct": 1,
+                        "explanation": "Filtrate passes from the glomerular capillaries into Bowman's capsule.",
+                        "trapNote": "Separate the filtration site from the later segments that modify the filtrate."
+                    }
+                ]
+            }
+        </script>
+        <dialog id="sample-preview-dialog" class="sample-preview-dialog" aria-labelledby="sample-preview-title"
+            aria-describedby="sample-preview-intro">
+            <div class="sample-dialog-inner">
+                <div class="sample-dialog-header">
+                    <div>
+                        <p class="legal-kicker">No account · 10 original preview questions</p>
+                        <h2 id="sample-preview-title">10-Q Live Sample</h2>
+                    </div>
+                    <button id="sample-preview-close" class="sample-close" type="button" aria-label="Close sample preview">×</button>
+                </div>
+                <p id="sample-preview-intro" class="sample-dialog-subtitle">Try a CBT-style question flow with mixed Biology, Chemistry, and Physics formats.</p>
+                <p class="sample-privacy-note">This standalone preview is not a full mock attempt. Your answers stay in this open page only; they are not saved to Firebase, synced, or attached to an account.</p>
+                <div class="sample-progress-row">
+                    <span id="sample-question-position">Question 1 of 10</span>
+                    <span id="sample-answered-count">0 answered</span>
+                </div>
+                <progress id="sample-preview-progress" class="sample-progress" max="10" value="1" aria-label="Sample question position"></progress>
+                <div id="sample-submit-summary" class="sample-submit-summary" hidden tabindex="-1" aria-live="polite"></div>
+                <section id="sample-question-stage" class="sample-question-card" tabindex="-1" aria-live="polite" aria-atomic="true"></section>
+                <div id="sample-question-palette" class="sample-question-palette" role="group" aria-label="Sample question navigation"></div>
+                <div class="sample-control-row">
+                    <div class="sample-control-group">
+                        <button id="sample-previous" class="btn btn-ghost" type="button">Previous</button>
+                        <button id="sample-next" class="btn btn-ghost" type="button">Next</button>
+                    </div>
+                    <div class="sample-control-group">
+                        <button id="sample-finish" class="btn btn-primary" type="button">Finish &amp; review</button>
+                        <button id="sample-retake" class="btn btn-primary" type="button" hidden>Try again</button>
+                    </div>
+                </div>
+                <p id="sample-preview-status" class="sample-status" role="status"></p>
+            </div>
+        </dialog>
+        <script>
+            document.querySelectorAll('#landing-page a[href^="#"]').forEach(link => {
+                const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+                if (!target) return;
+                link.addEventListener('click', event => {
+                    event.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            const sampleDialog = document.getElementById('sample-preview-dialog');
+            const sampleStatus = document.getElementById('sample-preview-status');
+            const sampleLoadStatus = document.getElementById('sample-preview-load-status');
+            const sampleStage = document.getElementById('sample-question-stage');
+            const samplePalette = document.getElementById('sample-question-palette');
+            const sampleSummary = document.getElementById('sample-submit-summary');
+            const sampleProgress = document.getElementById('sample-preview-progress');
+            const samplePosition = document.getElementById('sample-question-position');
+            const sampleAnswered = document.getElementById('sample-answered-count');
+            const sampleFinish = document.getElementById('sample-finish');
+            const sampleRetake = document.getElementById('sample-retake');
+            const samplePrevious = document.getElementById('sample-previous');
+            const sampleNext = document.getElementById('sample-next');
+            let sampleQuestions = [];
+            let sampleAnswers = [];
+            let sampleCurrentQuestion = 0;
+            let sampleSubmitted = false;
+
+            function sampleTextElement(tagName, className, text) {
+                const element = document.createElement(tagName);
+                if (className) element.className = className;
+                element.textContent = text;
+                return element;
+            }
+
+            function validateSampleQuestions(questions) {
+                if (!Array.isArray(questions) || questions.length !== 10) {
+                    throw new Error('The preview needs exactly ten questions.');
+                }
+                questions.forEach((question, index) => {
+                    if (!question || typeof question.question !== 'string' ||
+                        !Array.isArray(question.options) || question.options.length < 2 ||
+                        !Number.isInteger(question.correct) || question.correct < 0 ||
+                        question.correct >= question.options.length) {
+                        throw new Error(`Sample question ${index + 1} has invalid answer data.`);
+                    }
+                });
+            }
+
+            function sampleAnswerCount() {
+                return sampleAnswers.filter(answer => answer !== null).length;
+            }
+
+            function updateSampleProgress() {
+                samplePosition.textContent = `Question ${sampleCurrentQuestion + 1} of ${sampleQuestions.length}`;
+                sampleAnswered.textContent = `${sampleAnswerCount()} answered`;
+                sampleProgress.value = sampleCurrentQuestion + 1;
+            }
+
+            function renderSamplePalette() {
+                samplePalette.replaceChildren();
+                sampleQuestions.forEach((question, index) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'sample-palette-button';
+                    button.textContent = String(index + 1);
+                    button.setAttribute('aria-label', `Go to question ${index + 1}`);
+                    if (sampleAnswers[index] !== null) button.classList.add('is-answered');
+                    if (index === sampleCurrentQuestion) {
+                        button.classList.add('is-current');
+                        button.setAttribute('aria-current', 'step');
+                    }
+                    if (sampleSubmitted) {
+                        if (sampleAnswers[index] === question.correct) button.classList.add('is-correct');
+                        else if (sampleAnswers[index] !== null) button.classList.add('is-incorrect');
+                    }
+                    button.addEventListener('click', () => {
+                        sampleCurrentQuestion = index;
+                        renderSampleQuestion();
+                        samplePalette.querySelectorAll('button')[index]?.focus();
+                    });
+                    samplePalette.appendChild(button);
+                });
+            }
+
+            function renderSampleQuestion() {
+                const question = sampleQuestions[sampleCurrentQuestion];
+                if (!question) return;
+                sampleStage.replaceChildren();
+                const meta = document.createElement('div');
+                meta.className = 'sample-question-meta';
+                const sampleTypeLabels = {
+                    'ncert-line': 'NCERT line-trap',
+                    'assertion-reason': 'Assertion–Reason',
+                    statement: 'Statement I/II',
+                    match: 'Match-the-Column',
+                    numerical: 'Numerical',
+                    equation: 'Equation / multi-step',
+                    diagram: 'Diagram-based',
+                    direct: 'Single-choice'
+                };
+                meta.append(
+                    sampleTextElement('span', '', question.subject.charAt(0).toUpperCase() + question.subject.slice(1)),
+                    sampleTextElement('span', '', sampleTypeLabels[question.type] || question.type)
+                );
+                sampleStage.append(meta, sampleTextElement('p', 'sample-question-prompt', question.question));
+
+                if (question.assertion && question.reason) {
+                    const logic = document.createElement('div');
+                    logic.className = 'sample-structured-block';
+                    logic.append(
+                        sampleTextElement('p', '', `Assertion: ${question.assertion}`),
+                        sampleTextElement('p', '', `Reason: ${question.reason}`)
+                    );
+                    sampleStage.appendChild(logic);
+                }
+
+                if (Array.isArray(question.statements)) {
+                    const statements = document.createElement('div');
+                    statements.className = 'sample-structured-block';
+                    question.statements.forEach(statement => statements.appendChild(sampleTextElement('p', '', statement)));
+                    sampleStage.appendChild(statements);
+                }
+
+                if (Array.isArray(question.columnA) && Array.isArray(question.columnB)) {
+                    const table = document.createElement('table');
+                    table.className = 'sample-match-table';
+                    const caption = document.createElement('caption');
+                    caption.textContent = 'Match List I with List II';
+                    table.appendChild(caption);
+                    const head = document.createElement('thead');
+                    const headerRow = document.createElement('tr');
+                    headerRow.append(sampleTextElement('th', '', 'List I'), sampleTextElement('th', '', 'List II'));
+                    head.appendChild(headerRow);
+                    table.appendChild(head);
+                    const body = document.createElement('tbody');
+                    const rowCount = Math.max(question.columnA.length, question.columnB.length);
+                    for (let index = 0; index < rowCount; index++) {
+                        const row = document.createElement('tr');
+                        const left = question.columnA[index];
+                        const right = question.columnB[index];
+                        row.append(
+                            sampleTextElement('td', '', left ? `${left.label}. ${left.text}` : ''),
+                            sampleTextElement('td', '', right ? `(${right.label}) ${right.text}` : '')
+                        );
+                        body.appendChild(row);
+                    }
+                    table.appendChild(body);
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'sample-structured-block';
+                    wrapper.appendChild(table);
+                    sampleStage.appendChild(wrapper);
+                }
+
+                if (Array.isArray(question.equations)) {
+                    const equations = document.createElement('div');
+                    equations.className = 'sample-structured-block';
+                    question.equations.forEach(equation => equations.appendChild(sampleTextElement('strong', '', equation)));
+                    sampleStage.appendChild(equations);
+                }
+
+                if (question.diagram === 'pistil') {
+                    const sourceDiagram = document.querySelector('#landing-diagram-viewport svg');
+                    if (sourceDiagram) {
+                        const figure = document.createElement('div');
+                        figure.className = 'sample-structured-block';
+                        const diagram = sourceDiagram.cloneNode(true);
+                        diagram.classList.add('sample-diagram');
+                        diagram.setAttribute('aria-label', 'Pistil diagram labelled stigma A, style B, ovary C, and ovule D');
+                        diagram.removeAttribute('aria-labelledby');
+                        diagram.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+                        figure.appendChild(diagram);
+                        sampleStage.appendChild(figure);
+                    }
+                }
+
+                const options = document.createElement('div');
+                options.className = 'sample-options';
+                options.setAttribute('role', 'radiogroup');
+                options.setAttribute('aria-label', 'Answer options');
+                question.options.forEach((option, index) => {
+                    const label = document.createElement('label');
+                    label.className = 'sample-option';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = 'sample-answer';
+                    radio.value = String(index);
+                    radio.checked = sampleAnswers[sampleCurrentQuestion] === index;
+                    radio.disabled = sampleSubmitted;
+                    if (radio.checked) label.classList.add('selected');
+                    radio.addEventListener('change', () => {
+                        if (sampleSubmitted) return;
+                        sampleAnswers[sampleCurrentQuestion] = index;
+                        options.querySelectorAll('.sample-option').forEach((choice, choiceIndex) =>
+                            choice.classList.toggle('selected', choiceIndex === index)
+                        );
+                        updateSampleProgress();
+                        renderSamplePalette();
+                    });
+                    label.append(radio, sampleTextElement('span', '', option));
+                    options.appendChild(label);
+                });
+                sampleStage.appendChild(options);
+
+                if (sampleSubmitted) {
+                    const selectedAnswer = sampleAnswers[sampleCurrentQuestion];
+                    const review = document.createElement('div');
+                    review.className = `sample-review ${selectedAnswer === question.correct ? 'is-correct' : 'is-incorrect'}`;
+                    review.appendChild(sampleTextElement('strong', '', selectedAnswer === question.correct
+                        ? 'Correct answer'
+                        : selectedAnswer === null ? 'Not answered' : 'Review this answer'));
+                    review.appendChild(sampleTextElement('p', '', `Answer: ${question.options[question.correct]}`));
+                    review.appendChild(sampleTextElement('p', '', question.explanation));
+                    if (question.trapNote) {
+                        review.appendChild(sampleTextElement('p', '', `Trap note: ${question.trapNote}`));
+                    }
+                    sampleStage.appendChild(review);
+                }
+
+                samplePrevious.disabled = sampleCurrentQuestion === 0;
+                sampleNext.disabled = sampleCurrentQuestion === sampleQuestions.length - 1;
+                sampleFinish.hidden = sampleSubmitted;
+                sampleRetake.hidden = !sampleSubmitted;
+                updateSampleProgress();
+                renderSamplePalette();
+            }
+
+            function finishSamplePreview() {
+                sampleSubmitted = true;
+                const correct = sampleAnswers.reduce((total, answer, index) =>
+                    total + (answer === sampleQuestions[index].correct ? 1 : 0), 0);
+                const answered = sampleAnswerCount();
+                const incorrect = answered - correct;
+                const skipped = sampleQuestions.length - answered;
+                const score = correct * 4 - incorrect;
+                sampleSummary.textContent = `Score ${score} / 40 · ${correct} correct · ${incorrect} incorrect · ${skipped} unattempted. This preview was not saved or submitted.`;
+                sampleSummary.hidden = false;
+                sampleStatus.textContent = 'Review the answer and trap note for each question using the numbered palette.';
+                renderSampleQuestion();
+                sampleSummary.focus();
+            }
+
+            function resetSamplePreview() {
+                sampleAnswers = sampleQuestions.map(() => null);
+                sampleCurrentQuestion = 0;
+                sampleSubmitted = false;
+                sampleSummary.hidden = true;
+                sampleSummary.textContent = '';
+                sampleStatus.textContent = '';
+                renderSampleQuestion();
+                sampleStage.focus();
+            }
+
+            try {
+                const sampleData = JSON.parse(document.getElementById('sample-preview-data').textContent);
+                validateSampleQuestions(sampleData.questions);
+                sampleQuestions = sampleData.questions;
+                sampleAnswers = sampleQuestions.map(() => null);
+                renderSampleQuestion();
+            } catch (error) {
+                console.error('Could not initialize the public sample preview:', error);
+                sampleLoadStatus.textContent = 'The sample preview could not be loaded. Please reload the page and try again.';
+                document.querySelectorAll('#sample-preview-open, [data-open-sample]').forEach(button => {
+                    button.disabled = true;
+                });
+            }
+
+            document.querySelectorAll('#sample-preview-open, [data-open-sample]').forEach(button => {
+                button.addEventListener('click', () => {
+                    if (sampleQuestions.length && !sampleDialog.open) sampleDialog.showModal();
+                });
+            });
+            document.getElementById('sample-preview-close').addEventListener('click', () => sampleDialog.close());
+            samplePrevious.addEventListener('click', () => {
+                sampleCurrentQuestion = Math.max(0, sampleCurrentQuestion - 1);
+                renderSampleQuestion();
+            });
+            sampleNext.addEventListener('click', () => {
+                sampleCurrentQuestion = Math.min(sampleQuestions.length - 1, sampleCurrentQuestion + 1);
+                renderSampleQuestion();
+            });
+            sampleFinish.addEventListener('click', finishSamplePreview);
+            sampleRetake.addEventListener('click', resetSamplePreview);
+
+            document.getElementById('landing-diagram-zoom').addEventListener('click', event => {
+                const button = event.currentTarget;
+                const viewport = document.getElementById('landing-diagram-viewport');
+                const zoomed = viewport.classList.toggle('is-zoomed');
+                button.setAttribute('aria-expanded', String(zoomed));
+                button.textContent = zoomed ? 'Reset diagram size' : 'Zoom diagram';
+            });
+        </script>
     </main>
 
     <!-- 1. LOGIN -->
@@ -380,7 +1901,7 @@
             <span>PERFORMANCE CARD</span>
         </div>
         <div id="score-card-test" class="share-score-card-test">Mock Test</div>
-        <div id="score-card-score" class="share-score-card-score">0/0</div>
+        <div id="score-card-score" class="share-score-card-score">—</div>
         <div class="share-score-card-caption">Correct answers</div>
         <div class="share-score-card-stats">
             <div class="share-score-card-stat"><span>Rank</span><strong id="score-card-rank">—</strong></div>
